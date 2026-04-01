@@ -1,0 +1,83 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+out/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Testing
+coverage/
+.nyc_output/
+
+# TypeScript
+*.tsbuildinfo
+
+# Vite
+vite.config.ts.timestamp-*
+
+# Package manager lock files (keep only one — uncomment the one you use)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# IDE — VSCode
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# IDE — JetBrains / WebStorm
+.idea/
+*.iml
+*.iws
+
+# IDE — Vim / Neovim
+*.swp
+*.swo
+.nvim/
+
+# OS — macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V100
+.Trashes
+
+# OS — Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# OS — Linux
+*~
+
+# shadcn/ui — generated component registry cache
+.shadcn/
+
+# Claude Code
+.claude/
+CLAUDE.md
