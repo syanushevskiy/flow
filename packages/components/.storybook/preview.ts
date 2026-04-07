@@ -1,4 +1,4 @@
-import type { Preview } from "storybook/preview";
+import type { Preview } from "@storybook/react-vite";
 import "../src/globals.css";
 import "@xyflow/react/dist/style.css";
 
