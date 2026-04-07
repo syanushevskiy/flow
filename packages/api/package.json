@@ -17,10 +17,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@flow/core": "workspace:*",
-    "zod": "3.24.3"
+    "@flow/core": "workspace:*"
   },
   "devDependencies": {
+    "@types/react": "19.1.2",
     "tsup": "8.4.0",
     "typescript": "5.8.3"
   }

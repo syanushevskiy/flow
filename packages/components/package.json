@@ -15,7 +15,9 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
   },
   "dependencies": {
     "@flow/core": "workspace:*",
@@ -24,13 +26,18 @@
     "@radix-ui/react-separator": "1.1.2",
     "@radix-ui/react-slot": "1.1.2",
     "@radix-ui/react-tooltip": "1.1.8",
+    "@xyflow/react": "12.4.4",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "lucide-react": "0.468.0",
     "tailwind-merge": "3.0.2"
   },
   "devDependencies": {
+    "@storybook/addon-docs": "^10.3.4",
+    "@storybook/react-vite": "^10.3.4",
     "@types/react": "19.1.2",
     "@types/react-dom": "19.1.2",
+    "storybook": "^10.3.4",
     "tsup": "8.4.0",
     "typescript": "5.8.3"
   },

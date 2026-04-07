@@ -1,3 +1,32 @@
-export type { FlowMessage, FlowMessagePayload } from "./cross-iframe";
-export { flowMessageSchema, type ValidatedFlowMessage } from "./cross-iframe";
-export { sendMessage, onMessage } from "./cross-iframe";
+// Flow data type
+export type { FlowData } from "./flow-data.types";
+
+// Message types (host -> iframe)
+export type { FlowMessage, FlowMessagePayload } from "./messages";
+
+// Event types (iframe -> host)
+export type {
+  FlowEvent,
+  FlowEventType,
+  FlowEventPayloadMap,
+  FlowLoadedPayload,
+  FlowUpdatedPayload,
+  NodeSelectedPayload,
+  NodeDeletedPayload,
+  NodeAddedPayload,
+  NodeMovedPayload,
+  ViewportChangedPayload,
+  ModeChangedPayload,
+  UndoPayload,
+  RedoPayload,
+  NodeSettingsClickPayload,
+  NodeLinkStageClickPayload,
+  NodeClosePayload,
+  FlowErrorPayload,
+} from "./events";
+
+// Shared types
+export type { HistoryEntry } from "./history.types";
+
+// Contract interfaces
+export type { IFlowClient, IFlowEditorProps } from "./interfaces";

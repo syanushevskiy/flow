@@ -10,6 +10,7 @@
 | **axe-core / vitest-axe** | Automated accessibility testing |
 | **Playwright** | End-to-end (E2E) tests |
 | **MSW (Mock Service Worker)** | API mocking for integration tests |
+| **playwright-bdd** | BDD/Gherkin step definitions for Playwright E2E tests |
 
 ---
 
@@ -34,22 +35,23 @@ stores/
 │   ├── delete-node.action.ts
 │   └── delete-node.action.test.ts
 services/
-├── cross-iframe.service.ts
-├── cross-iframe.service.test.ts  # service test
+├── message-receiver.service.ts
+├── message-receiver.service.test.ts  # service test
 ```
 
 ### E2E Tests
 
-E2E tests live in a top-level `e2e/` directory:
+E2E tests use **playwright-bdd** with Gherkin `.feature` files for human-readable test scenarios:
 
 ```
 e2e/
-├── flow-canvas.spec.ts
-├── editor-toolbar.spec.ts
-├── iframe-messaging.spec.ts
-└── fixtures/
-    └── flow-data.json
+├── features/
+│   └── playground.feature       # Gherkin scenarios (Given/When/Then)
+└── steps/
+    └── playground.ts            # Step definitions
 ```
+
+Feature files are compiled by `npx bddgen` into Playwright test specs at `.features-gen/`.
 
 ---
 
@@ -243,7 +245,7 @@ Use `renderHook` from `@testing-library/react` with a wrapper that provides valt
 // hooks/use-node-label.test.ts
 import { renderHook, act } from "@testing-library/react";
 import { useNodeLabel } from "./use-node-label";
-import { flowState, addNode, resetFlow } from "@flow/client/stores";
+import { flowState, addNode, resetFlow } from "@flow/editor/stores";
 
 beforeEach(() => {
   resetFlow();
@@ -276,30 +278,30 @@ it("updates the label via setLabel", () => {
 });
 ```
 
-### GOOD — Testing a hook that requires Context (iframe provider)
+### GOOD — Testing a hook that requires Context (editor provider)
 
 ```tsx
-// hooks/use-cross-iframe.test.ts
+// hooks/use-editor.test.ts
 import { renderHook } from "@testing-library/react";
-import { CrossIframeProvider } from "../providers/cross-iframe.provider";
-import { useCrossIframe } from "./use-cross-iframe";
+import { EditorProvider } from "../providers/editor.provider";
+import { useEditor } from "./use-editor";
 
 function createWrapper() {
   return function Wrapper({ children }: { children: React.ReactNode }) {
     return (
-      <CrossIframeProvider allowedOrigins={["https://test.example.com"]}>
+      <EditorProvider allowedOrigins={["https://test.example.com"]}>
         {children}
-      </CrossIframeProvider>
+      </EditorProvider>
     );
   };
 }
 
-it("returns send function", () => {
-  const { result } = renderHook(() => useCrossIframe(), {
+it("returns editor state", () => {
+  const { result } = renderHook(() => useEditor(), {
     wrapper: createWrapper(),
   });
 
-  expect(result.current.send).toBeInstanceOf(Function);
+  expect(result.current.mode).toBe("select");
 });
 ```
 
@@ -316,7 +318,7 @@ Test **behavior and accessibility**, not implementation. Use `@testing-library/r
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EditorToolbar } from "./editor-toolbar";
-import { editorState, resetEditor } from "@flow/client/stores";
+import { editorState, resetEditor } from "@flow/editor/stores";
 
 beforeEach(() => {
   resetEditor();
@@ -429,20 +431,20 @@ test("flow editor has no accessibility violations", async ({ page }) => {
 
 ## Service Testing (Framework-Agnostic)
 
-Services like `CrossIframeService` are tested without React:
+Services like `MessageReceiverService` (in `@flow/editor`) are tested without React:
 
 ```tsx
-// services/cross-iframe.service.test.ts
-import { CrossIframeService } from "./cross-iframe.service";
+// services/message-receiver.service.test.ts
+import { MessageReceiverService } from "./message-receiver.service";
 
 it("validates origin before processing message", () => {
-  const service = new CrossIframeService({ allowedOrigins: ["https://allowed.com"] });
+  const service = new MessageReceiverService({ allowedOrigins: ["https://allowed.com"] });
   const callback = vi.fn();
-  service.subscribe(callback);
+  service.onMessage(callback);
 
   // Simulate postMessage from allowed origin
   const event = new MessageEvent("message", {
-    data: { type: "INIT_FLOW", payload: { nodes: [], edges: [], viewport: { x: 0, y: 0, zoom: 1 } } },
+    data: { type: "FLOW_DATA", payload: { data: { nodes: [] } } },
     origin: "https://allowed.com",
   });
   window.dispatchEvent(event);
@@ -451,12 +453,12 @@ it("validates origin before processing message", () => {
 });
 
 it("rejects messages from disallowed origins", () => {
-  const service = new CrossIframeService({ allowedOrigins: ["https://allowed.com"] });
+  const service = new MessageReceiverService({ allowedOrigins: ["https://allowed.com"] });
   const callback = vi.fn();
-  service.subscribe(callback);
+  service.onMessage(callback);
 
   const event = new MessageEvent("message", {
-    data: { type: "INIT_FLOW", payload: {} },
+    data: { type: "FLOW_DATA", payload: { data: { nodes: [] } } },
     origin: "https://evil.com",
   });
   window.dispatchEvent(event);
@@ -465,9 +467,9 @@ it("rejects messages from disallowed origins", () => {
 });
 
 it("rejects malformed payloads", () => {
-  const service = new CrossIframeService({ allowedOrigins: ["https://allowed.com"] });
+  const service = new MessageReceiverService({ allowedOrigins: ["https://allowed.com"] });
   const callback = vi.fn();
-  service.subscribe(callback);
+  service.onMessage(callback);
 
   const event = new MessageEvent("message", {
     data: { type: "UNKNOWN_TYPE", payload: "not an object" },
@@ -479,7 +481,7 @@ it("rejects malformed payloads", () => {
 });
 
 it("cleans up listener on destroy", () => {
-  const service = new CrossIframeService({ allowedOrigins: ["https://allowed.com"] });
+  const service = new MessageReceiverService({ allowedOrigins: ["https://allowed.com"] });
   const spy = vi.spyOn(window, "removeEventListener");
 
   service.destroy();
@@ -490,52 +492,77 @@ it("cleans up listener on destroy", () => {
 
 ---
 
-## E2E Testing (Playwright)
+## E2E Testing (Playwright + BDD)
 
 ### Conventions
 
-- E2E tests cover full user journeys, not individual components.
+- E2E tests are written in **Gherkin** (`.feature` files) using `playwright-bdd` for human-readable BDD scenarios.
+- Feature files live in `e2e/features/`, step definitions in `e2e/steps/`.
+- `npx bddgen` compiles Gherkin features into Playwright test specs.
 - Use `page.getByRole()`, `page.getByLabel()`, `page.getByText()` — same accessible query philosophy as RTL.
-- Test against a running dev server or a Playwright-managed preview build.
+- Test against running dev servers managed by Playwright config.
 
-### Example — Flow editor E2E
+### Gherkin Feature File
 
-```tsx
-// e2e/flow-canvas.spec.ts
-import { test, expect } from "@playwright/test";
+```gherkin
+# e2e/features/playground.feature
+Feature: Flow Data Playground
 
-test.describe("Flow Canvas", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-  });
+  As a host application developer
+  I want to send different FlowData examples to the editor
+  So that I can verify the editor renders them correctly
 
-  test("renders initial nodes from iframe message", async ({ page }) => {
-    // Simulate host sending INIT_FLOW via postMessage
-    await page.evaluate(() => {
-      window.postMessage(
-        {
-          type: "INIT_FLOW",
-          payload: {
-            nodes: [{ id: "1", type: "action", position: { x: 100, y: 100 }, data: { label: "Start" } }],
-            edges: [],
-            viewport: { x: 0, y: 0, zoom: 1 },
-          },
-        },
-        "*"
-      );
-    });
+  Background:
+    Given the playground is open
+    And the editor iframe is ready
 
-    await expect(page.getByText("Start")).toBeVisible();
-  });
+  Scenario: Send Org Chart example
+    When I select the "Org Chart" example from the dropdown
+    And I click the "Send" button
+    Then the editor should display 5 nodes
+```
 
-  test("selects a node via keyboard", async ({ page }) => {
-    // ... setup nodes
-    await page.keyboard.press("Tab"); // focus canvas
-    await page.keyboard.press("Tab"); // focus first node
-    await page.keyboard.press("Space"); // select
-    // Assert selection visual or state
-  });
+### Step Definitions
+
+```typescript
+// e2e/steps/playground.ts
+import { expect } from "@playwright/test";
+import { createBdd } from "playwright-bdd";
+
+const { Given: given, When: when, Then: then } = createBdd();
+
+given("the playground is open", async ({ page }) => {
+  await page.goto("/?flow=local");
 });
+
+given("the editor iframe is ready", async ({ page }) => {
+  await expect(page.getByText("Editor ready: Yes")).toBeVisible({ timeout: 15000 });
+});
+
+when("I select the {string} example from the dropdown", async ({ page }, name: string) => {
+  const select = page.getByLabel("Select example");
+  await select.selectOption({ label: name });
+});
+
+when("I click the {string} button", async ({ page }, name: string) => {
+  await page.getByRole("button", { name }).click();
+});
+
+then("the editor should display {int} node(s)", async ({ page }, count: number) => {
+  const iframe = page.frameLocator("iframe[title='Flow Editor']");
+  const nodes = iframe.locator(".react-flow__node");
+  await expect(nodes).toHaveCount(count, { timeout: 10000 });
+});
+```
+
+### Running E2E Tests
+
+```bash
+# Generate + run
+pnpm test:e2e
+
+# This runs: npx bddgen && npx playwright test
+# Playwright automatically starts both dev servers (main:5773, playground:5774)
 ```
 
 ---

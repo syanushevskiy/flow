@@ -1,31 +1,81 @@
-import { useCoreFlow } from "@flow/client";
+import { useCallback, useContext, useMemo } from "react";
+import {
+  ReactFlow,
+  Controls,
+  MiniMap,
+  Background,
+  BackgroundVariant,
+  type OnSelectionChangeFunc,
+  type Viewport,
+} from "@xyflow/react";
+import "@xyflow/react/dist/style.css";
+import { nodeTypes, edgeTypes, NodeActionContext } from "@flow/components";
+import type { NodeActionCallbacks } from "@flow/components";
+import { useInternalFlow } from "../hooks/use-flow";
+import { EditorContext } from "../providers/editor.provider";
 
 export function FlowCanvas() {
-  const { nodes, edges, viewport, nodeCount, edgeCount } = useCoreFlow();
+  const { nodes, edges, viewport, selectNodes, setViewport } = useInternalFlow();
+  const editorCtx = useContext(EditorContext);
+
+  const onSelectionChange: OnSelectionChangeFunc = useCallback(
+    ({ nodes: selectedNodes }) => {
+      selectNodes(selectedNodes.map((n) => n.id));
+    },
+    [selectNodes],
+  );
+
+  const onViewportChange = useCallback(
+    (vp: Viewport) => {
+      setViewport(vp);
+    },
+    [setViewport],
+  );
+
+  const nodeActionCallbacks = useMemo<NodeActionCallbacks>(
+    () => ({
+      onSettingsClick: (nodeId: string) => {
+        editorCtx?.sendEvent({
+          type: "NODE_SETTINGS_CLICK",
+          payload: { nodeId },
+        });
+      },
+      onLinkStageClick: (nodeId: string) => {
+        editorCtx?.sendEvent({
+          type: "NODE_LINK_STAGE_CLICK",
+          payload: { nodeId },
+        });
+      },
+      onClose: (nodeId: string) => {
+        editorCtx?.sendEvent({
+          type: "NODE_CLOSE",
+          payload: { nodeId },
+        });
+      },
+    }),
+    [editorCtx],
+  );
 
   return (
-    <div className="flex-1 relative bg-muted/30">
-      <div
-        className="absolute inset-0 overflow-hidden"
-        style={{
-          transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
-          transformOrigin: "0 0",
-        }}
-      >
-        {nodes.map((node) => (
-          <div
-            key={node.id}
-            className="absolute rounded-lg border bg-card p-3 shadow-sm"
-            style={{ left: node.position.x, top: node.position.y, width: 200 }}
-          >
-            <p className="text-sm font-medium">{String(node.data.label ?? node.id)}</p>
-            <p className="text-xs text-muted-foreground">{node.type}</p>
-          </div>
-        ))}
-      </div>
-      <div className="absolute bottom-2 left-2 text-xs text-muted-foreground">
-        {nodeCount} nodes, {edgeCount} edges
-      </div>
+    <div className="flex-1 relative" style={{ minHeight: 0 }}>
+      <NodeActionContext.Provider value={nodeActionCallbacks}>
+        <ReactFlow
+          nodes={nodes}
+          edges={edges}
+          defaultViewport={viewport}
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          defaultEdgeOptions={{ type: "animated" }}
+          onSelectionChange={onSelectionChange}
+          onViewportChange={onViewportChange}
+          fitView
+          fitViewOptions={{ padding: 0.2 }}
+        >
+          <Controls />
+          <MiniMap />
+          <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
+        </ReactFlow>
+      </NodeActionContext.Provider>
     </div>
   );
 }

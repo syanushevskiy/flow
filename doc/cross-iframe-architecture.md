@@ -1,8 +1,12 @@
- # Cross-Iframe Architecture
+# Cross-Iframe Architecture
 
 ## Overview
 
-The Flow application runs inside an **internal iframe** embedded within a **host (parent) window**. The host controls what the Flow app renders by sending structured messages via `postMessage`. The internal iframe receives these messages, processes them through a layered provider architecture, and renders a React Flow canvas with an Editor.
+The Flow editor runs inside an **iframe** embedded within a **host (parent) window**. Host applications embed the editor using the `@flow/client` library and communicate via `postMessage`. The iframe-side runtime (`@flow/editor`) receives messages, validates them, updates internal state, and sends events back to the host.
+
+Communication is **asymmetric**:
+- **Host → Iframe:** A single message type (`FlowMessage`) containing `FlowData` (node hierarchy with optional edges and viewport) and optional config.
+- **Iframe → Host:** Multiple typed events (`FlowEvent`) reporting state changes, user actions, and errors.
 
 ---
 
@@ -10,69 +14,75 @@ The Flow application runs inside an **internal iframe** embedded within a **host
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────┐
-│  HOST (Parent Window)                                                    │
+│  HOST (Parent Window) — 3rd-party application                            │
 │                                                                          │
-│  Any external application or page that embeds Flow.                      │
-│  Sends a single message type containing the node hierarchy.              │
+│  Uses @flow/client to embed and communicate with the editor.             │
 │                                                                          │
 │  ┌────────────────────────────────────────────────────────────────────┐  │
-│  │  postMessage(FlowMessage)                                          │  │
+│  │  FlowProvider (React context)                                      │  │
 │  │                                                                    │  │
-│  │  Single payload type — FlowMessagePayload:                         │  │
-│  │   • nodes: NodeHierarchy — tree of nodes with parent/children      │  │
-│  │   • config?: editor settings, theme, read-only mode                │  │
+│  │  • Manages postMessage listener for incoming FlowEvent             │  │
+│  │  • Tracks iframe readiness via FLOW_LOADED event                   │  │
+│  │  • Validates event origin against allowedOrigins                   │  │
+│  │  • Exposes sendFlowData() to post FlowMessage to iframe           │  │
 │  │                                                                    │  │
-│  │  Edges, viewport, and layout are NOT in the payload.               │  │
-│  │  They are internal concerns derived by packages/core.              │  │
-│  └────────────────────────────┬───────────────────────────────────────┘  │
-│                               │                                          │
-│                               │  window.postMessage()                    │
-│                               ▼                                          │
+│  │  FlowEditor (React component)                                      │  │
+│  │  • Renders <iframe src="/xsight-flow/">                            │  │
+│  │  • Registers iframe ref with FlowProvider                          │  │
+│  │                                                                    │  │
+│  │  useFlow() hook                                                    │  │
+│  │  • Returns { sendFlowData, lastEvent, isReady }                   │  │
+│  └────────┬───────────────────────────────────────────────┬───────────┘  │
+│           │                                               ▲              │
+│           │  FlowMessage (postMessage)                    │ FlowEvent    │
+│           ▼                                               │ (postMessage)│
 │  ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐  │
-│  │                    <iframe src="/flow">                            │  │
+│  │                    <iframe src="/xsight-flow/">                    │  │
 │  │                                                                    │  │
 │  │  ┌─────────────────────────────────────────────────────────────┐   │  │
-│  │  │  LAYER 1: packages/api — Cross-Iframe API                  │   │  │
+│  │  │  LAYER 1: @flow/editor — MessageReceiverService             │   │  │
 │  │  │                                                             │   │  │
 │  │  │  • window.addEventListener("message", handler)              │   │  │
 │  │  │  • Validates origin against allowed origins list            │   │  │
-│  │  │  • Deserializes and validates FlowMessagePayload            │   │  │
-│  │  │  • Emits typed FlowMessage event                            │   │  │
-│  │  │  • Provides sendMessage() to post replies back to host      │   │  │
+│  │  │  • Validates FlowMessage payload with Zod schemas           │   │  │
+│  │  │  • Emits validated FlowMessage to subscribers               │   │  │
+│  │  │  • sendEvent(FlowEvent) posts events to host                │   │  │
 │  │  └──────────────────────────┬──────────────────────────────────┘   │  │
 │  │                             │                                      │  │
 │  │                             │  validated FlowMessage               │  │
 │  │                             ▼                                      │  │
 │  │  ┌─────────────────────────────────────────────────────────────┐   │  │
-│  │  │  LAYER 2: packages/client — CrossIframeProvider             │   │  │
+│  │  │  LAYER 2: @flow/editor — EditorProvider                     │   │  │
 │  │  │                                                             │   │  │
-│  │  │  • Dispatches FlowMessage to valtio store actions           │   │  │
-│  │  │  • Exposes useCrossIframe() hook: { lastEvent, send }      │   │  │
+│  │  │  • Creates MessageReceiverService on mount                  │   │  │
+│  │  │  • Wires incoming FlowMessage to valtio store actions       │   │  │
+│  │  │  • Sends FLOW_LOADED event on mount                         │   │  │
+│  │  │  • Manages lifecycle (cleanup on unmount)                   │   │  │
 │  │  └──────────────────────────┬──────────────────────────────────┘   │  │
 │  │                             │                                      │  │
 │  │                             │  node hierarchy stored in valtio     │  │
 │  │                             ▼                                      │  │
 │  │  ┌─────────────────────────────────────────────────────────────┐   │  │
-│  │  │  LAYER 3: packages/core — Node-to-Flow transformation      │   │  │
+│  │  │  LAYER 3: @flow/core — Node-to-Flow transformation          │   │  │
 │  │  │                                                             │   │  │
 │  │  │  • Receives node hierarchy from valtio store                │   │  │
 │  │  │  • Derives React Flow nodes (Node[]) with positions/layout  │   │  │
 │  │  │  • Derives React Flow edges (Edge[]) from parent→child      │   │  │
 │  │  │  • Computes viewport (auto-fit, zoom, pan)                  │   │  │
-│  │  │  • Derives editor configuration                             │   │  │
 │  │  └──────────┬───────────────────────────────┬──────────────────┘   │  │
 │  │             │                               │                      │  │
 │  │             ▼                               ▼                      │  │
 │  │  ┌──────────────────────┐    ┌──────────────────────────────┐     │  │
-│  │  │  React Flow Canvas   │    │  Editor (packages/editor)    │     │  │
+│  │  │  FlowCanvas          │    │  EditorToolbar + Sidebar     │     │  │
 │  │  │                      │    │                              │     │  │
-│  │  │  • Reads derived     │    │  • Reads editor config from  │     │  │
-│  │  │    nodes and edges   │    │    useCoreEditor()           │     │  │
-│  │  │    from useCoreFlow()│    │  • Renders toolbar, panels,  │     │  │
-│  │  │  • Renders the node  │    │    and node property editors │     │  │
-│  │  │    graph visually    │    │  • User actions update node  │     │  │
-│  │  │  • Handles viewport  │    │    hierarchy → sent back to  │     │  │
-│  │  │    pan/zoom          │    │    host via postMessage       │     │  │
+│  │  │  • Reads derived     │    │  • Reads editor state from   │     │  │
+│  │  │    nodes and edges   │    │    useEditor()               │     │  │
+│  │  │    from              │    │  • Renders toolbar, panels,  │     │  │
+│  │  │    useInternalFlow() │    │    and node property editors │     │  │
+│  │  │  • Renders the node  │    │  • User actions update node  │     │  │
+│  │  │    graph visually    │    │    hierarchy → events sent   │     │  │
+│  │  │  • Handles viewport  │    │    back to host              │     │  │
+│  │  │    pan/zoom          │    │                              │     │  │
 │  │  └──────────────────────┘    └──────────────────────────────┘     │  │
 │  │                                                                    │  │
 │  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘  │
@@ -86,132 +96,221 @@ The Flow application runs inside an **internal iframe** embedded within a **host
 
 ```mermaid
 sequenceDiagram
-    participant Host as Host (Parent Window)
-    participant API as packages/api<br/>Cross-Iframe API
-    participant Service as CrossIframeService
-    participant Context as CrossIframeProvider<br/>(Context)
+    participant Host as Host App<br/>@flow/client
+    participant Provider as FlowProvider
+    participant Iframe as <iframe>
+    participant MRS as MessageReceiverService<br/>@flow/editor
+    participant EP as EditorProvider
     participant Store as Valtio Store<br/>(flowState)
-    participant CoreTransform as packages/core<br/>Node→Flow Transform
-    participant RF as React Flow Canvas
-    participant Editor as Editor
+    participant Core as @flow/core<br/>deriveFlowState()
+    participant UI as FlowCanvas + Editor
 
-    Note over Host: User triggers action in host app
+    Note over Host: User triggers sendFlowData()
 
-    Host->>+API: window.postMessage(FlowMessage)
-    API->>API: Validate origin against allowlist
-    API->>API: Validate FlowMessagePayload<br/>(node hierarchy + optional config)
+    Host->>+Provider: sendFlowData(data, config)
+    Provider->>+Iframe: postMessage(FlowMessage, origin)
+    Iframe->>+MRS: message event fires
+
+    MRS->>MRS: Validate origin against allowlist
+    MRS->>MRS: Validate FlowMessage with Zod schema
 
     alt Invalid origin or malformed payload
-        API-->>Host: silently dropped
+        MRS-->>Iframe: silently dropped
     end
 
-    API->>+Service: emit(FlowMessage)
-    Service->>Service: Notify subscribers
+    MRS->>+EP: onMessage callback(FlowMessage)
+    EP->>+Store: syncFromIframe(payload.data)
+    EP->>EP: Apply config if present
 
-    Service->>+Context: onMessage(FlowMessage)
-    Context->>+Store: setNodeHierarchy(payload.nodes)
+    Note over Core: @flow/core derives<br/>edges, positions, viewport<br/>from node hierarchy
 
-    Note over CoreTransform: packages/core derives<br/>edges, positions, viewport<br/>from node hierarchy
+    Store->>+Core: node hierarchy changed
+    Core->>Core: flattenHierarchy() → Node[] with positions
+    Core->>Core: deriveEdges() → Edge[] from parent→child
+    Core->>Core: computeAutoFitViewport()
 
-    Store->>+CoreTransform: node hierarchy changed
-    CoreTransform->>CoreTransform: Derive Edge[] from parent→child relationships
-    CoreTransform->>CoreTransform: Compute Node[] positions (layout algorithm)
-    CoreTransform->>CoreTransform: Compute viewport (auto-fit)
-    CoreTransform->>CoreTransform: Derive editor config
-
-    par Render React Flow
-        CoreTransform->>+RF: useCoreFlow() → { nodes, edges, viewport }
-        RF->>RF: Render node graph, apply viewport
-        RF-->>-CoreTransform: done
+    par Render Canvas
+        Core->>+UI: useInternalFlow() → { nodes, edges, viewport }
+        UI->>UI: Render node graph, apply viewport
     and Render Editor
-        CoreTransform->>+Editor: useCoreEditor() → { config, mode, selection }
-        Editor->>Editor: Render toolbar, panels, node editors
-        Editor-->>-CoreTransform: done
+        Core->>+UI: useEditor() → { mode, config, selection }
+        UI->>UI: Render toolbar, panels, node editors
     end
 
-    deactivate CoreTransform
+    deactivate UI
+    deactivate Core
     deactivate Store
-    deactivate Context
-    deactivate Service
-    deactivate API
+    deactivate EP
+    deactivate MRS
+    deactivate Iframe
+    deactivate Provider
 ```
 
-### UML Sequence Diagram — Iframe → Host (Reverse Flow)
+### UML Sequence Diagram — Iframe → Host (Events)
 
 ```mermaid
 sequenceDiagram
     participant User as User
-    participant RF as React Flow Canvas
+    participant UI as FlowCanvas / Editor
     participant Store as Valtio Store<br/>(flowState)
-    participant CoreTransform as packages/core<br/>Node→Flow Transform
-    participant Service as CrossIframeService
-    participant API as packages/api<br/>Cross-Iframe API
-    participant Host as Host (Parent Window)
+    participant Core as @flow/core<br/>deriveFlowState()
+    participant MRS as MessageReceiverService<br/>@flow/editor
+    participant Iframe as <iframe>
+    participant Provider as FlowProvider<br/>@flow/client
+    participant Host as Host App
 
-    User->>+RF: Modifies node (edit label, reorder, etc.)
-    RF->>+Store: Update node hierarchy in valtio store
+    User->>+UI: Interacts (edit, delete, select, move)
+    UI->>+Store: Store action (e.g., deleteNodeWithHistory)
 
-    Note over CoreTransform: Internal state (edges, viewport)<br/>re-derived automatically—<br/>NOT sent to host
+    Note over Core: Internal state (edges, viewport)<br/>re-derived automatically—<br/>NOT sent to host
 
-    Store->>+CoreTransform: Re-derive edges, positions, viewport
-    CoreTransform-->>-RF: UI re-renders with new derived state
+    Store->>+Core: Re-derive edges, positions, viewport
+    Core-->>-UI: UI re-renders with new derived state
 
-    Store->>+Service: subscribe() fires — node hierarchy changed
-    Service->>+API: sendMessage(FlowMessage with updated node hierarchy)
-    API->>API: Serialize FlowMessage
-    API->>+Host: window.parent.postMessage(FlowMessage, origin)
-    Host->>Host: Process updated node hierarchy
+    Store->>+MRS: Action triggers event dispatch
+    MRS->>+Iframe: window.parent.postMessage(FlowEvent, origin)
+
+    Iframe->>+Provider: message event fires
+    Provider->>Provider: Validate origin
+    Provider->>Provider: Update lastEvent state
+    Provider->>+Host: useFlow().lastEvent updates
+
+    Note over Host: Host reacts to event<br/>(e.g., NODE_SELECTED, FLOW_UPDATED)
 
     deactivate Host
-    deactivate API
-    deactivate Service
+    deactivate Provider
+    deactivate Iframe
+    deactivate MRS
     deactivate Store
-    deactivate RF
+    deactivate UI
 ```
 
 ---
 
-## Service → Context → Hook Pattern
+## Package Responsibilities
 
-Each cross-iframe feature in `packages/client` follows this layered pattern:
+### Host-Side: `@flow/client`
+
+The library that 3rd-party host applications import. Zero knowledge of editor internals.
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  CrossIframeService (class)                                  │
-│  Framework-agnostic. Owns the postMessage listener.          │
-│  Methods: subscribe(), send(), destroy()                     │
-│  Testable in isolation — no React dependency.                │
+│  FlowProvider (React context provider)                       │
+│  • Listens for FlowEvent messages from iframe               │
+│  • Validates event.origin against allowedOrigins             │
+│  • Tracks isReady (set true on FLOW_LOADED event)           │
+│  • Exposes sendFlowData() via context                       │
+│  • Manages iframe ref for postMessage targeting              │
 ├─────────────────────────────────────────────────────────────┤
-│  CrossIframeContext + CrossIframeProvider (React context)     │
-│  Creates and owns a CrossIframeService instance.             │
-│  Bridges service events into React state (useState/useRef).  │
-│  Handles cleanup on unmount.                                 │
+│  FlowEditor (React component)                                │
+│  • Renders <iframe> element                                  │
+│  • Default src: /xsight-flow/ (or localhost:5773 if local)  │
+│  • Registers ref with FlowProvider                           │
+│  • Passes through style/className props                      │
 ├─────────────────────────────────────────────────────────────┤
-│  useCrossIframe() (React hook)                               │
-│  Consumes CrossIframeContext.                                 │
-│  Returns { messages, lastEvent, send }.                      │
-│  The only public API for components and other hooks.         │
+│  useFlow() (React hook)                                      │
+│  • Consumes FlowContext                                      │
+│  • Returns { sendFlowData, lastEvent, isReady }             │
+│  • The only public API for host application code            │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Iframe-Side: `@flow/editor`
+
+The full editor runtime inside the iframe. Manages all state, services, and UI.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  MessageReceiverService (class — framework-agnostic)         │
+│  • Listens for postMessage events from host                 │
+│  • Validates origin against allowed origins list            │
+│  • Validates FlowMessage payload with Zod schemas           │
+│  • onMessage(callback) — subscribe to validated messages    │
+│  • sendEvent(FlowEvent) — post typed events to host         │
+│  • destroy() — cleanup listeners                            │
+├─────────────────────────────────────────────────────────────┤
+│  EditorProvider (React context provider)                     │
+│  • Creates MessageReceiverService on mount                  │
+│  • Wires incoming FlowMessage → syncFromIframe() action     │
+│  • Sends FLOW_LOADED event on mount (signals readiness)     │
+│  • Cleans up service on unmount                             │
+├─────────────────────────────────────────────────────────────┤
+│  Valtio Stores                                               │
+│  • flowState — node hierarchy, derived nodes/edges/viewport │
+│  • editorState — mode, selection, panels, toolbar config    │
+│  • historyState — undo/redo stacks                          │
+├─────────────────────────────────────────────────────────────┤
+│  Hooks                                                       │
+│  • useInternalFlow() — flow state snapshot                  │
+│  • useEditor() — editor state snapshot                      │
+│  • useHistory() — undo/redo state and actions               │
+│  • useEditorToolbar() — toolbar-specific derived state      │
+│  • useEditorSidebar() — sidebar-specific derived state      │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Single Message Type — FlowMessage
+## Message Protocol
 
-The cross-iframe contract uses a **single message type** with a **single payload shape**. The payload contains only the **node hierarchy** — a tree of domain nodes with parent/child relationships. Everything else (edges, viewport, positions, layout) is an internal concern derived by `packages/core` inside the iframe.
+### Host → Iframe: `FlowMessage` (single command)
 
-### Why a Single Payload
-
-- **The host knows about domain data, not visualization.** The host sends a tree of business entities (e.g., workflow steps, decision branches). It should not know about React Flow edges, viewport coordinates, or layout algorithms.
-- **Edges are implicit.** A parent→child relationship in the node hierarchy IS the edge. `packages/core` derives `Edge[]` from the tree structure.
-- **Viewport and layout are local.** Zoom, pan, and node positioning are user-driven within the iframe. The host has no reason to set or receive them.
-- **Single payload = simpler contract.** One schema to validate, one type to version, one shape to document.
-
-### Type Definitions
+The host sends a **single message type** containing `FlowData` and optional config. `FlowData` wraps the node hierarchy with optional edges and viewport — when omitted, they are derived from the hierarchy by `@flow/core`.
 
 ```typescript
-// packages/api — message types
+// @flow/api — type definitions only
 
+interface FlowMessage {
+  type: "FLOW_DATA";
+  payload: FlowMessagePayload;
+}
+
+interface FlowMessagePayload {
+  data: FlowData;           // { nodes, edges?, viewport? }
+  config?: FlowConfig;      // optional editor configuration
+}
+```
+
+### Iframe → Host: `FlowEvent` (typed events)
+
+The iframe sends **typed events** back to the host for every meaningful state change or user action.
+
+```typescript
+// @flow/api — type definitions only
+
+type FlowEventType =
+  | "FLOW_LOADED"        // Editor is ready to receive data
+  | "FLOW_UPDATED"       // Node hierarchy was modified
+  | "NODE_SELECTED"      // User selected a node
+  | "NODE_DELETED"       // User deleted a node
+  | "NODE_ADDED"         // User added a node
+  | "NODE_MOVED"         // User moved a node
+  | "VIEWPORT_CHANGED"   // Viewport pan/zoom changed
+  | "MODE_CHANGED"       // Editor mode changed (select/pan/connect)
+  | "UNDO"               // User triggered undo
+  | "REDO"               // User triggered redo
+  | "FLOW_ERROR";        // An error occurred
+
+interface FlowEvent<T extends FlowEventType = FlowEventType> {
+  type: T;
+  payload: FlowEventPayloadMap[T];
+}
+```
+
+### Why Asymmetric Communication
+
+- **Host → Iframe is a single command** because the host knows about domain data, not visualization. It sends a tree of business entities and optional config.
+- **Iframe → Host is multiple events** because the editor has rich interactions (selection, deletion, movement, undo/redo) that the host needs to react to individually.
+- **Edges are derived by default.** `@flow/core` derives `Edge[]` from parent→child relationships. Hosts may optionally include explicit edges in `FlowData.edges` to override the derived edges.
+- **Viewport is local by default.** Zoom and pan are user-driven within the iframe, but hosts may include `FlowData.viewport` to restore an exact view state.
+
+---
+
+## Type Definitions
+
+### Node Hierarchy (shared via `@flow/core`)
+
+```typescript
 /** A single node in the hierarchy. Children define the tree structure. */
 interface HierarchyNode {
   id: string;
@@ -227,53 +326,171 @@ interface FlowConfig {
   readOnly?: boolean;
   toolbar?: ToolbarConfig;
 }
+```
 
-/** The single payload type for all iframe messages. */
-interface FlowMessagePayload {
-  nodes: HierarchyNode[];          // root-level nodes (the tree)
-  config?: FlowConfig;             // optional editor configuration
-}
+### FlowData (sent by host via `@flow/api`)
 
-/** The single message type sent via postMessage. */
-interface FlowMessage {
-  type: "FLOW_DATA";
-  payload: FlowMessagePayload;
+```typescript
+interface FlowData {
+  nodes: HierarchyNode[];      // required — the node hierarchy
+  edges?: FlowEdge[];          // optional — override derived edges
+  viewport?: Viewport;         // optional — restore exact viewport
 }
 ```
 
-### What `packages/core` Derives Internally
+When `edges` or `viewport` are omitted, `@flow/core` derives them from the node hierarchy.
 
-The following are **never part of the iframe payload** — they are computed by `packages/core` from the node hierarchy:
+### Derived State (internal to iframe, via `@flow/core`)
 
 ```typescript
-// packages/core — internal transformation (NOT exposed to iframe API)
+// Computed by @flow/core — used when FlowData.edges or FlowData.viewport are not provided
 
 interface DerivedFlowState {
-  /** React Flow nodes with computed positions from layout algorithm */
-  nodes: ReactFlowNode[];
-  /** React Flow edges derived from parent→child relationships in HierarchyNode */
-  edges: ReactFlowEdge[];
-  /** Viewport auto-fitted to the current node layout */
-  viewport: { x: number; y: number; zoom: number };
+  nodes: ReactFlowNode[];       // Flattened with computed positions
+  edges: ReactFlowEdge[];       // Derived from parent→child relationships
+  viewport: Viewport;           // Auto-fitted to current layout
 }
 
-/**
- * Pure function: transforms the node hierarchy into React Flow state.
- * This is the boundary between the external API (HierarchyNode[]) and
- * the internal visualization (React Flow nodes/edges/viewport).
- */
 function deriveFlowState(hierarchy: HierarchyNode[]): DerivedFlowState {
-  const nodes = flattenHierarchy(hierarchy);   // recursive flatten with positions
-  const edges = deriveEdges(hierarchy);         // parent.id → child.id for each parent→child
+  const nodes = flattenHierarchy(hierarchy);
+  const edges = deriveEdges(hierarchy);
   const viewport = computeAutoFitViewport(nodes);
   return { nodes, edges, viewport };
 }
 ```
 
-### Edge Derivation Example
+---
+
+## Provider Nesting
+
+### Host-Side (3rd-party application)
+
+```tsx
+// Uses @flow/client
+import { FlowProvider, FlowEditor, useFlow } from "@flow/client";
+
+<FlowProvider allowedOrigins={["https://editor.bank.example.com"]}>
+  <HostControls />           {/* Uses useFlow() to send data / receive events */}
+  <FlowEditor style={{ flex: 1 }} />   {/* Renders <iframe> */}
+</FlowProvider>
+```
+
+### Iframe-Side (`apps/main`)
+
+```tsx
+// Uses @flow/editor and @flow/components
+import { EditorProvider } from "@flow/editor";
+import { ThemeProvider } from "@flow/components";
+
+<EditorProvider allowedOrigins={["https://host.bank.example.com"]}>
+  <ThemeProvider>
+    <EditorToolbar />
+    <FlowCanvas />
+    <EditorSidebar />
+  </ThemeProvider>
+</EditorProvider>
+```
+
+---
+
+## Message Lifecycle
+
+### Host → Iframe (sending data)
+
+```
+1. HOST calls useFlow().sendFlowData(data, config)
+   ┌────────────────────────────────────────────────────────────────────┐
+   │  FlowProvider posts FlowMessage to iframe:                         │
+   │  iframe.contentWindow.postMessage({                                │
+   │    type: "FLOW_DATA",                                              │
+   │    payload: {                                                      │
+   │      data: {                                                       │
+   │        nodes: [{ id: "start", type: "trigger", label: "On Submit",│
+   │          data: { formId: "kyc" }, children: [...] }],              │
+   │      },                                                            │
+   │      config: { readOnly: false }                                   │
+   │    }                                                               │
+   │  }, targetOrigin)                                                  │
+   └────────────────────────────────────────────────────────────────────┘
+
+2. @flow/editor MessageReceiverService receives and validates
+   • Checks event.origin against allowed origins
+   • Validates FlowMessage against Zod schemas (runtime)
+   • Emits validated message to EditorProvider callback
+
+3. EditorProvider dispatches to valtio store
+   • Calls syncFromIframe(payload.data) → flowState.hierarchy updated
+   • Applies config if present → editorState updated
+
+4. @flow/core derives React Flow state (internal)
+   • flattenHierarchy() → React Flow Node[] with computed positions
+   • deriveEdges() → Edge[] from parent→child relationships
+   • computeAutoFitViewport() → auto-fit viewport
+   • Result stored in valtio flowState
+
+5. UI renders
+   • FlowCanvas renders derived nodes/edges via useInternalFlow()
+   • EditorToolbar/Sidebar render based on useEditor()
+```
+
+### Iframe → Host (sending events)
+
+```
+1. User interacts with editor (e.g., selects a node)
+       │
+       ▼
+2. Store action executes (e.g., selectNode(nodeId))
+       │
+       ├──────────────────────────────────────────────────┐
+       │ (internal)                                       │ (external)
+       ▼                                                  ▼
+3. @flow/core re-derives                        4. MessageReceiverService.sendEvent()
+   edges, positions, viewport                      posts FlowEvent to host:
+   → UI re-renders                                 window.parent.postMessage({
+                                                     type: "NODE_SELECTED",
+                                                     payload: { nodeId, node }
+                                                   }, targetOrigin)
+                                                         │
+                                                         ▼
+                                                5. HOST FlowProvider receives event
+                                                   • Validates origin
+                                                   • Updates lastEvent state
+                                                   • useFlow().lastEvent reflects
+                                                     the NODE_SELECTED event
+```
+
+---
+
+## Iframe URL Resolution
+
+`FlowEditor` uses smart defaults for the iframe `src`:
+
+| Condition | URL |
+|-----------|-----|
+| `src` prop provided | Uses the provided URL |
+| `window.location.href` contains `flow=local` | `http://localhost:5773/xsight-flow/` |
+| Default | `/xsight-flow/` |
+
+This allows development against a locally running editor app while production deployments use the relative path.
+
+---
+
+## Security
+
+- **Origin validation (both directions):**
+  - **Iframe-side:** `MessageReceiverService` checks `event.origin` against `allowedOrigins` before processing any `FlowMessage`. Unknown origins are silently dropped.
+  - **Host-side:** `FlowProvider` checks `event.origin` against `allowedOrigins` before processing any `FlowEvent`.
+- **Message schema validation:** `MessageReceiverService` validates incoming `FlowMessage` payloads against Zod schemas at runtime. Malformed messages are rejected before reaching stores.
+- **No `eval` or dynamic code execution:** Message payloads contain data only, never executable code.
+- **`sandbox` attribute:** The host can further restrict the iframe using the HTML `sandbox` attribute if needed.
+- **Types-only contract:** `@flow/api` contains zero runtime code — it defines only TypeScript types and interfaces. All runtime validation lives in `@flow/editor` (Zod schemas).
+
+---
+
+## Edge Derivation Example
 
 ```typescript
-// packages/core — edge derivation (internal)
+// @flow/core — internal transformation
 
 function deriveEdges(hierarchy: HierarchyNode[]): ReactFlowEdge[] {
   const edges: ReactFlowEdge[] = [];
@@ -298,149 +515,72 @@ function deriveEdges(hierarchy: HierarchyNode[]): ReactFlowEdge[] {
 }
 ```
 
-### Example: Host Sends Node Hierarchy
+---
+
+## Example: Host Sends Data, Receives Events
 
 ```typescript
-// Host application sends the node tree — no edges, no viewport, no positions
-window.postMessage({
-  type: "FLOW_DATA",
-  payload: {
-    nodes: [
-      {
-        id: "start",
-        type: "trigger",
-        label: "On Form Submit",
-        data: { formId: "kyc-form" },
-        children: [
-          {
-            id: "validate",
-            type: "action",
-            label: "Validate Identity",
-            data: { service: "id-verification" },
-            children: [
-              {
-                id: "approved",
-                type: "condition",
-                label: "Is Approved?",
-                data: { field: "status", operator: "eq", value: "approved" },
-                children: [
-                  { id: "notify-success", type: "action", label: "Send Approval Email", data: {} },
-                ],
-              },
-              {
-                id: "rejected",
-                type: "action",
-                label: "Flag for Review",
-                data: { queue: "manual-review" },
-              },
-            ],
-          },
-        ],
-      },
-    ],
-    config: {
-      readOnly: false,
-      theme: "light",
-    },
-  },
-}, "https://flow.bank.example.com");
+// Host application using @flow/client
+import { FlowProvider, FlowEditor, useFlow } from "@flow/client";
 
-// Inside the iframe, packages/core automatically derives:
-// - 5 React Flow nodes with computed positions (layout algorithm)
-// - 4 React Flow edges: start→validate, validate→approved, validate→rejected,
-//   approved→notify-success
-// - Auto-fitted viewport
+function HostApp() {
+  return (
+    <FlowProvider allowedOrigins={["https://editor.bank.example.com"]}>
+      <Controls />
+      <FlowEditor style={{ flex: 1 }} />
+    </FlowProvider>
+  );
+}
+
+function Controls() {
+  const { sendFlowData, lastEvent, isReady } = useFlow();
+
+  // Send node hierarchy to editor
+  const handleLoad = () => {
+    sendFlowData({
+      nodes: [
+        {
+          id: "start",
+          type: "trigger",
+          label: "On Form Submit",
+          data: { formId: "kyc-form" },
+          children: [
+            {
+              id: "validate",
+              type: "action",
+              label: "Validate Identity",
+              data: { service: "id-verification" },
+              children: [
+                { id: "approved", type: "condition", label: "Is Approved?", data: {} },
+                { id: "rejected", type: "action", label: "Flag for Review", data: {} },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+  };
+
+  // React to events from editor
+  useEffect(() => {
+    if (!lastEvent) return;
+    switch (lastEvent.type) {
+      case "NODE_SELECTED":
+        console.log("User selected:", lastEvent.payload.nodeId);
+        break;
+      case "FLOW_UPDATED":
+        console.log("Hierarchy changed:", lastEvent.payload.nodes);
+        break;
+      case "FLOW_ERROR":
+        console.error("Editor error:", lastEvent.payload.message);
+        break;
+    }
+  }, [lastEvent]);
+
+  return (
+    <button onClick={handleLoad} disabled={!isReady}>
+      Load Flow
+    </button>
+  );
+}
 ```
-
----
-
-## Provider Nesting (inside the iframe)
-
-```tsx
-// apps/main — App.tsx
-<CrossIframeProvider allowedOrigins={["https://host.example.com"]}>
-  <CoreProvider>
-    <ThemeProvider>
-      <FlowCanvas />    {/* React Flow — reads useCoreFlow() */}
-      <Editor />         {/* Editor UI — reads useCoreEditor() */}
-    </ThemeProvider>
-  </CoreProvider>
-</CrossIframeProvider>
-```
-
----
-
-## Message Lifecycle
-
-```
-1. HOST sends postMessage with node hierarchy
-   ┌────────────────────────────────────────────────────────────────────┐
-   │  window.postMessage({                                              │
-   │    type: "FLOW_DATA",                                              │
-   │    payload: {                                                      │
-   │      nodes: [                                                      │
-   │        { id: "start", type: "trigger", label: "On Submit",         │
-   │          data: { formId: "kyc" },                                  │
-   │          children: [                                               │
-   │            { id: "validate", type: "action", label: "Validate",    │
-   │              data: {}, children: [...] }                           │
-   │          ]                                                         │
-   │        }                                                           │
-   │      ],                                                            │
-   │      config: { readOnly: false }                                   │
-   │    }                                                               │
-   │  }, "https://flow.bank.example.com")                               │
-   └────────────────────────────────────────────────────────────────────┘
-
-2. packages/api receives and validates
-   • Checks event.origin against allowed origins
-   • Validates FlowMessagePayload against Zod schema (runtime)
-   • Emits validated FlowMessage
-
-3. CrossIframeProvider dispatches to valtio store
-   • Calls setNodeHierarchy(payload.nodes) on flowState
-   • Applies config if present
-
-4. packages/core derives React Flow state (internal)
-   • Flattens HierarchyNode[] → React Flow Node[] with computed positions
-   • Derives Edge[] from parent→child relationships
-   • Computes auto-fit viewport
-   • Derives editor configuration
-
-5. UI renders
-   • React Flow canvas renders the derived node/edge graph
-   • Editor renders toolbars and panels based on derived config
-```
-
----
-
-## Reverse Flow (iframe → host)
-
-```
-User modifies node hierarchy (edit label, reorder children, delete node)
-       │
-       ▼
-  Valtio store action updates node hierarchy
-       │
-       ├──────────────────────────────────────────────────┐
-       │ (internal)                                       │ (external)
-       ▼                                                  ▼
-  packages/core re-derives edges,              subscribe() fires —
-  positions, viewport from updated             sends updated node hierarchy
-  hierarchy → UI re-renders                    back to host via postMessage
-                                                         │
-                                                         ▼
-                                               HOST receives FlowMessage
-                                               with updated node hierarchy
-                                               (NO edges, NO viewport —
-                                                those are internal)
-```
-
----
-
-## Security
-
-- **Origin validation** — every incoming message is checked against a configurable allowlist of trusted origins. Messages from unknown origins are silently dropped.
-- **Message schema validation** — payloads are validated against TypeScript-defined schemas at runtime. Malformed messages are rejected.
-- **No `eval` or dynamic code execution** — message payloads contain data only, never executable code.
-- **`sandbox` attribute** — the host can further restrict the iframe using the `sandbox` attribute if needed.

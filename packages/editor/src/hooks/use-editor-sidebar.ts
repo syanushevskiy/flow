@@ -1,8 +1,9 @@
-import { useCoreEditor, useCoreFlow } from "@flow/client";
+import { useEditor } from "./use-editor";
+import { useInternalFlow } from "./use-flow";
 
 export function useEditorSidebar() {
-  const { selectedNodeId, expandedPanels, togglePanel } = useCoreEditor();
-  const { nodes } = useCoreFlow();
+  const { selectedNodeId, expandedPanels, togglePanel } = useEditor();
+  const { nodes } = useInternalFlow();
 
   const selectedNode = selectedNodeId ? nodes.find((n) => n.id === selectedNodeId) ?? null : null;
 

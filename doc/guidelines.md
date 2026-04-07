@@ -363,8 +363,8 @@ export function IconButton({ icon }: { icon: React.ReactNode }) {
 ```tsx
 // hooks/use-node-panel.ts — ALL logic lives here
 export function useNodePanel(nodeId: string) {
-  const { nodes, updateNode, removeNode } = useCoreFlow();
-  const { send } = useCrossIframe();
+  const { nodes, updateNode, removeNode } = useInternalFlow();
+  const { sendEvent } = useMessageService();
 
   const node = useMemo(
     () => nodes.find((n) => n.id === nodeId) ?? null,
@@ -374,23 +374,23 @@ export function useNodePanel(nodeId: string) {
   const updateLabel = useCallback(
     (label: string) => {
       updateNode(nodeId, { data: { ...node?.data, label } });
-      send({ type: "NODE_UPDATED", payload: { id: nodeId, data: { label } } });
+      sendEvent({ type: "NODE_UPDATED", payload: { id: nodeId, data: { label } } });
     },
-    [nodeId, node, updateNode, send]
+    [nodeId, node, updateNode, sendEvent]
   );
 
   const updatePosition = useCallback(
     (position: { x: number; y: number }) => {
       updateNode(nodeId, { position });
-      send({ type: "NODE_MOVED", payload: { id: nodeId, position } });
+      sendEvent({ type: "NODE_MOVED", payload: { nodeId, position } });
     },
-    [nodeId, updateNode, send]
+    [nodeId, updateNode, sendEvent]
   );
 
   const deleteNode = useCallback(() => {
     removeNode(nodeId);
-    send({ type: "NODE_DELETED", payload: { id: nodeId } });
-  }, [nodeId, removeNode, send]);
+    sendEvent({ type: "NODE_DELETED", payload: { nodeId } });
+  }, [nodeId, removeNode, sendEvent]);
 
   return { node, updateLabel, updatePosition, deleteNode };
 }
@@ -429,8 +429,8 @@ export function NodePanel({ nodeId }: NodePanelProps) {
 // BAD: everything in one component
 export function NodePanel({ nodeId }: { nodeId: string }) {
   const [node, setNode] = useState(null);
-  const { nodes } = useCoreFlow();
-  const { send } = useCrossIframe();
+  const { nodes } = useInternalFlow();
+  const { sendEvent } = useMessageService();
 
   useEffect(() => {
     setNode(nodes.find((n) => n.id === nodeId) ?? null);
@@ -439,11 +439,11 @@ export function NodePanel({ nodeId }: { nodeId: string }) {
   const handleLabelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const updated = { ...node, data: { ...node.data, label: e.target.value } };
     setNode(updated);
-    send({ type: "NODE_UPDATED", payload: { id: nodeId, data: { label: e.target.value } } });
+    sendEvent({ type: "NODE_UPDATED", payload: { id: nodeId, data: { label: e.target.value } } });
   };
 
   const handleDelete = () => {
-    send({ type: "NODE_DELETED", payload: { id: nodeId } });
+    sendEvent({ type: "NODE_DELETED", payload: { id: nodeId } });
   };
 
   if (!node) return <div>No node selected</div>;
@@ -469,7 +469,7 @@ export function NodePanel({ nodeId }: { nodeId: string }) {
 ```tsx
 // hooks/use-editor-toolbar.ts
 export function useEditorToolbar() {
-  const { mode, setMode } = useCoreEditor();
+  const { mode, setMode } = useEditor();
   const { undo, redo, canUndo, canRedo } = useHistory();
   const { zoomIn, zoomOut, fitView } = useViewport();
 
@@ -999,22 +999,24 @@ Valtio is the **only permitted state management library** in this project. It pr
 Each domain has its own store module under a `stores/` directory:
 
 ```
-packages/client/stores/
+packages/editor/src/stores/
 ├── index.ts                 # barrel export
 ├── editor.store.ts          # editor mode, selection, toolbar config
 ├── flow.store.ts            # nodes, edges, viewport
 ├── history.store.ts         # undo/redo stack
-└── sidebar.store.ts         # panel visibility, active tab
+└── actions/                 # cross-store composite actions
+    ├── index.ts
+    ├── delete-node.action.ts
+    └── sync-from-iframe.action.ts
 ```
 
 #### GOOD — Defining a store
 
-Each store file exports: (1) the proxy state, (2) **actions** as plain functions, and (3) **derived values** via `derive`.
+Each store file exports: (1) the proxy state, (2) **actions** as plain functions, and (3) **helper functions** for derived values.
 
 ```tsx
-// packages/client/stores/flow.store.ts
+// packages/editor/src/stores/flow.store.ts
 import { proxy } from "valtio";
-import { derive } from "valtio/utils";
 import type { FlowNode, FlowEdge, Viewport } from "@flow/core";
 
 // 1. State — single proxy object, strictly typed
@@ -1032,14 +1034,14 @@ export const flowState = proxy<FlowState>({
   selectedNodeIds: new Set(),
 });
 
-// 2. Derived state — computed values that auto-update
-export const flowDerived = derive({
-  selectedNodes: (get) =>
-    get(flowState).nodes.filter((n) => get(flowState).selectedNodeIds.has(n.id)),
-  nodeCount: (get) => get(flowState).nodes.length,
-  edgeCount: (get) => get(flowState).edges.length,
-  hasSelection: (get) => get(flowState).selectedNodeIds.size > 0,
-});
+// 2. Derived state helpers — used in hooks with useMemo
+export function getSelectedNodes(state: FlowState): FlowNode[] {
+  return state.nodes.filter((n) => state.selectedNodeIds.has(n.id));
+}
+
+export function getHasSelection(state: FlowState): boolean {
+  return state.selectedNodeIds.size > 0;
+}
 
 // 3. Actions — plain functions that mutate the proxy directly
 export function addNode(node: FlowNode) {
@@ -1134,14 +1136,15 @@ export function useFlowActions() {
 ```tsx
 // hooks/use-flow-canvas.ts
 import { useSnapshot } from "valtio";
-import { flowState, flowDerived, selectNodes, setViewport } from "@flow/client/stores";
+import { useMemo } from "react";
+import { flowState, getHasSelection, selectNodes, setViewport } from "@flow/editor/stores";
 
 export function useFlowCanvas() {
-  const { nodes, edges, viewport } = useSnapshot(flowState);
-  const { hasSelection } = useSnapshot(flowDerived);
+  const snap = useSnapshot(flowState);
+  const hasSelection = useMemo(() => getHasSelection(snap), [snap]);
 
-  return { nodes, edges, viewport, hasSelection, selectNodes, setViewport };
-  //       ↑ readonly snapshots                     ↑ actions (plain functions, stable refs)
+  return { nodes: snap.nodes, edges: snap.edges, viewport: snap.viewport, hasSelection, selectNodes, setViewport };
+  //       ↑ readonly snapshots (nodes/edges/viewport from FlowData)      ↑ actions (plain functions, stable refs)
 }
 
 // components/flow-canvas.tsx — ONLY presentation
@@ -1166,7 +1169,7 @@ export function FlowCanvas() {
 // hooks/use-node-label.ts
 // Subscribe to a single node's label — only re-renders when THAT label changes
 import { useSnapshot } from "valtio";
-import { flowState, updateNodeLabel } from "@flow/client/stores";
+import { flowState, updateNodeLabel } from "@flow/editor/stores";
 
 export function useNodeLabel(nodeId: string) {
   const snap = useSnapshot(flowState);
@@ -1205,10 +1208,10 @@ export function NodeCount() {
   return <span>{snap.nodes.length}</span>;
 }
 
-// GOOD: use derived state
-export function NodeCount() {
-  const { nodeCount } = useSnapshot(flowDerived); // ✅ only re-renders when count changes
-  return <span>{nodeCount}</span>;
+// GOOD: use a focused hook with narrow subscription
+export function useNodeCount() {
+  const snap = useSnapshot(flowState);
+  return snap.nodes.length;
 }
 ```
 
@@ -1219,7 +1222,7 @@ export function NodeCount() {
 #### GOOD — Actions that coordinate across stores
 
 ```tsx
-// packages/client/stores/actions/delete-node.action.ts
+// packages/editor/src/stores/actions/delete-node.action.ts
 import { flowState, removeNode } from "../flow.store";
 import { pushHistory } from "../history.store";
 import { editorState } from "../editor.store";
@@ -1254,7 +1257,7 @@ export function deleteNodeWithHistory(nodeId: string) {
 #### GOOD — File structure for composite actions
 
 ```
-packages/client/stores/
+packages/editor/src/stores/
 ├── actions/                      # cross-store composite actions
 │   ├── index.ts
 │   ├── delete-node.action.ts
@@ -1287,23 +1290,21 @@ export function removeNode(nodeId: string) {
 #### GOOD — `subscribe()` for side effects and iframe sync
 
 ```tsx
-// packages/client/services/iframe-sync.service.ts
+// packages/editor/src/services/iframe-sync.service.ts
 import { subscribe } from "valtio";
 import { flowState } from "../stores/flow.store";
-import type { CrossIframeService } from "./cross-iframe.service";
+import type { MessageReceiverService } from "./message-receiver.service";
 
 /**
- * Subscribes to flow state changes and pushes them to the parent iframe.
+ * Subscribes to flow state changes and sends events to the host.
  * Runs outside of React — no hooks, no components.
  */
-export function createIframeSyncService(iframe: CrossIframeService) {
+export function createIframeSyncService(service: MessageReceiverService) {
   const unsubscribe = subscribe(flowState, () => {
-    iframe.send({
-      type: "SYNC_STATE",
+    service.sendEvent({
+      type: "FLOW_UPDATED",
       payload: {
         nodes: flowState.nodes,
-        edges: flowState.edges,
-        viewport: flowState.viewport,
       },
     });
   });
@@ -1379,9 +1380,9 @@ export const editorState = proxy({
 |------|-------------|
 | **One store per domain** | Split state by concern: `flow.store.ts`, `editor.store.ts`, `history.store.ts`. Never a single monolith. |
 | **Actions are plain exported functions** | Not methods on a class. Not defined inside hooks. Always importable and testable. |
-| **Derived state via `derive()`** | Computed values belong in `derive()`, not in hooks or components. |
+| **Derived state via helper functions** | Computed values belong in helper functions consumed by hooks with `useMemo`, not inlined in components. |
 | **`useSnapshot()` only in hooks** | Components consume stores through custom hooks, never directly. |
-| **Narrow subscriptions** | Subscribe to the smallest possible slice. Use `derive()` or per-field hooks to avoid over-rendering. |
+| **Narrow subscriptions** | Subscribe to the smallest possible slice. Use per-field hooks to avoid over-rendering. |
 | **Mutate the proxy, read the snapshot** | Write to `flowState.nodes.push(...)`. Read from `useSnapshot(flowState).nodes`. Never mutate a snapshot. |
 | **Cross-store logic in action files** | Composite actions that touch multiple stores live in `stores/actions/`. Individual stores stay decoupled. |
 | **`subscribe()` for non-React side effects** | Iframe sync, logging, persistence — use `subscribe()` / `subscribeKey()` outside of React. |
@@ -1402,7 +1403,7 @@ export const editorState = proxy({
 ```tsx
 // GOOD — hook bridges valtio to React, actions imported from store
 import { useSnapshot } from "valtio";
-import { editorState, setMode, togglePanel } from "@flow/client/stores";
+import { editorState, setMode, togglePanel } from "../stores/editor.store";
 
 export function useEditorSidebar() {
   const { mode, expandedPanels, selectedNodeId } = useSnapshot(editorState);
@@ -1454,7 +1455,7 @@ Consistent naming enables LLMs and developers to predict file locations and unde
 | Hook name | `camelCase` with `use` prefix | `useFlowCanvas` |
 | Store file | `<domain>.store.ts` | `flow.store.ts` |
 | Composite action file | `<verb>-<noun>.action.ts` | `delete-node.action.ts` |
-| Service file | `<name>.service.ts` | `cross-iframe.service.ts` |
+| Service file | `<name>.service.ts` | `message-receiver.service.ts` |
 | Type file | `<domain>.types.ts` | `flow.types.ts` |
 | Constant file | `<domain>.constants.ts` | `editor.constants.ts` |
 | Utility file | `<domain>.utils.ts` | `node.utils.ts` |

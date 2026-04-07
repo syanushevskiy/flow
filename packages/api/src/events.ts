@@ -1,0 +1,100 @@
+import type { HierarchyNode, Viewport } from "@flow/core";
+import type { HistoryEntry } from "./history.types";
+
+export type FlowEventType =
+  | "FLOW_LOADED"
+  | "FLOW_UPDATED"
+  | "NODE_SELECTED"
+  | "NODE_DELETED"
+  | "NODE_ADDED"
+  | "NODE_MOVED"
+  | "NODE_SETTINGS_CLICK"
+  | "NODE_LINK_STAGE_CLICK"
+  | "NODE_CLOSE"
+  | "VIEWPORT_CHANGED"
+  | "MODE_CHANGED"
+  | "UNDO"
+  | "REDO"
+  | "FLOW_ERROR";
+
+export interface FlowLoadedPayload {
+  version: string;
+}
+
+export interface FlowUpdatedPayload {
+  nodes: HierarchyNode[];
+}
+
+export interface NodeSelectedPayload {
+  nodeId: string;
+  node: HierarchyNode;
+}
+
+export interface NodeDeletedPayload {
+  nodeId: string;
+}
+
+export interface NodeAddedPayload {
+  node: HierarchyNode;
+  parentId?: string;
+}
+
+export interface NodeMovedPayload {
+  nodeId: string;
+  position: { x: number; y: number };
+}
+
+export interface ViewportChangedPayload {
+  viewport: Viewport;
+}
+
+export interface ModeChangedPayload {
+  mode: "select" | "pan" | "connect";
+}
+
+export interface UndoPayload {
+  entry: HistoryEntry;
+}
+
+export interface RedoPayload {
+  entry: HistoryEntry;
+}
+
+export interface NodeSettingsClickPayload {
+  nodeId: string;
+}
+
+export interface NodeLinkStageClickPayload {
+  nodeId: string;
+}
+
+export interface NodeClosePayload {
+  nodeId: string;
+}
+
+export interface FlowErrorPayload {
+  code: string;
+  message: string;
+}
+
+export interface FlowEventPayloadMap {
+  FLOW_LOADED: FlowLoadedPayload;
+  FLOW_UPDATED: FlowUpdatedPayload;
+  NODE_SELECTED: NodeSelectedPayload;
+  NODE_DELETED: NodeDeletedPayload;
+  NODE_ADDED: NodeAddedPayload;
+  NODE_MOVED: NodeMovedPayload;
+  NODE_SETTINGS_CLICK: NodeSettingsClickPayload;
+  NODE_LINK_STAGE_CLICK: NodeLinkStageClickPayload;
+  NODE_CLOSE: NodeClosePayload;
+  VIEWPORT_CHANGED: ViewportChangedPayload;
+  MODE_CHANGED: ModeChangedPayload;
+  UNDO: UndoPayload;
+  REDO: RedoPayload;
+  FLOW_ERROR: FlowErrorPayload;
+}
+
+export interface FlowEvent<T extends FlowEventType = FlowEventType> {
+  type: T;
+  payload: FlowEventPayloadMap[T];
+}

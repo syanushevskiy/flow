@@ -21,10 +21,15 @@ Every piece of data entering the application — iframe messages, URL parameters
 // GOOD — runtime validation at iframe boundary
 import { z } from "zod";
 
-const initFlowPayloadSchema = z.object({
-  nodes: z.array(flowNodeSchema),
-  edges: z.array(flowEdgeSchema),
-  viewport: z.object({ x: z.number(), y: z.number(), zoom: z.number().positive() }),
+const flowDataSchema = z.object({
+  nodes: z.array(hierarchyNodeSchema),
+  edges: z.array(flowEdgeSchema).optional(),
+  viewport: z.object({ x: z.number(), y: z.number(), zoom: z.number() }).optional(),
+});
+
+const flowMessagePayloadSchema = z.object({
+  data: flowDataSchema,
+  config: z.object({ /* ... */ }).optional(),
 });
 
 function validateMessage(raw: unknown): IframeMessage | null {
@@ -160,7 +165,7 @@ For banking applications, critical user actions must be logged for audit:
 | Configuration change | Theme changed, editor mode changed |
 | Security event | Invalid iframe origin rejected, malformed message received |
 
-Audit events should be dispatched via a dedicated `AuditService` (in `packages/client/services/`):
+Audit events should be dispatched via a dedicated `AuditService` (in `packages/editor/src/services/`):
 
 ```tsx
 // services/audit.service.ts

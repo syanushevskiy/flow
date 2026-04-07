@@ -18,14 +18,15 @@
 ```
 flow/
 ├── apps/
-│   └── main/                  # Main application (React + Vite)
+│   └── main/                  # Iframe editor app (React + Vite)
 ├── packages/
-│   ├── api/                   # API layer, cross-iframe messaging protocol
-│   ├── client/                # Valtio stores, providers, hooks, services
-│   ├── core/                  # Domain models, types, pure utilities
-│   ├── playground/            # Interactive sandbox (not shipped)
-│   ├── components/            # Shared UI library (shadcn/ui + Tailwind)
-│   └── editor/                # Rich editor (shadcn/ui + Tailwind)
+│   ├── api/                   # Types and interfaces only — the contract between host and iframe
+│   ├── client/                # Host-side library — FlowProvider, FlowEditor, useFlow()
+│   ├── core/                  # Domain models, types, pure transformation functions
+│   ├── components/            # Shared UI component library (shadcn/ui + Tailwind)
+│   ├── editor/                # Editor internals — stores, services, providers, UI components
+│   ├── flow-data-examples/       # Hardcoded FlowData examples for testing and playground
+│   └── playground/            # 3rd-party host app simulator
 ├── doc/                       # This documentation folder
 ├── pnpm-workspace.yaml
 ├── package.json
@@ -44,7 +45,7 @@ flow/
 | Hook name | `camelCase` with `use` prefix | `useFlowCanvas` |
 | Store file | `<domain>.store.ts` | `flow.store.ts` |
 | Action file | `<verb>-<noun>.action.ts` | `delete-node.action.ts` |
-| Service file | `<name>.service.ts` | `cross-iframe.service.ts` |
+| Service file | `<name>.service.ts` | `message-receiver.service.ts` |
 | Test file | `<source>.test.ts(x)` | `flow.store.test.ts` |
 | Type file | `<domain>.types.ts` | `flow.types.ts` |
 | Style file | `<domain>.ts` (in `lib/styles/`) | `surfaces.ts` |
@@ -65,7 +66,7 @@ packages/<package>/
 │   │   └── index.ts          # barrel export
 │   ├── hooks/                # shared/global hooks
 │   │   └── use-<name>.ts
-│   ├── stores/               # valtio stores (packages/client only)
+│   ├── stores/               # valtio stores (packages/editor only)
 │   │   ├── <domain>.store.ts
 │   │   ├── actions/
 │   │   │   └── <verb>-<noun>.action.ts

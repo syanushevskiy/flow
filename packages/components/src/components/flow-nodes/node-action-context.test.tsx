@@ -1,0 +1,107 @@
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent } from "@testing-library/react";
+import { ReactFlowProvider } from "@xyflow/react";
+import { NodeActionContext, type NodeActionCallbacks } from "./node-action-context";
+import { RegularNode } from "./regular-node";
+
+function renderNode(
+  callbacks: NodeActionCallbacks,
+  nodeProps?: Partial<{ id: string; data: Record<string, unknown>; selected: boolean }>,
+) {
+  const props = {
+    id: "node-1",
+    data: { label: "Test Node", type: "regular" },
+    selected: false,
+    type: "regular",
+    ...nodeProps,
+    // Required by NodeProps but not used in our rendering
+    zIndex: 0,
+    isConnectable: true,
+    positionAbsoluteX: 0,
+    positionAbsoluteY: 0,
+    dragging: false,
+    dragHandle: undefined,
+    parentId: undefined,
+    deletable: true,
+    selectable: true,
+    sourcePosition: undefined,
+    targetPosition: undefined,
+    width: 240,
+    height: 100,
+    measured: { width: 240, height: 100 },
+  };
+
+  return render(
+    <ReactFlowProvider>
+      <NodeActionContext.Provider value={callbacks}>
+        <RegularNode {...(props as any)} />
+      </NodeActionContext.Provider>
+    </ReactFlowProvider>,
+  );
+}
+
+describe("NodeActionContext", () => {
+  it("renders Settings and Link stage buttons when callbacks are provided", () => {
+    renderNode({
+      onSettingsClick: vi.fn(),
+      onLinkStageClick: vi.fn(),
+      onClose: vi.fn(),
+    });
+
+    expect(screen.getByLabelText("Settings")).toBeInTheDocument();
+    expect(screen.getByLabelText("Link stage")).toBeInTheDocument();
+    expect(screen.getByLabelText("Close node")).toBeInTheDocument();
+  });
+
+  it("renders all buttons even when no callbacks are provided", () => {
+    renderNode({});
+
+    expect(screen.getByLabelText("Settings")).toBeInTheDocument();
+    expect(screen.getByLabelText("Link stage")).toBeInTheDocument();
+    expect(screen.getByLabelText("Close node")).toBeInTheDocument();
+  });
+
+  it("buttons are safe to click without callbacks", () => {
+    renderNode({});
+
+    expect(() => {
+      fireEvent.click(screen.getByLabelText("Settings"));
+      fireEvent.click(screen.getByLabelText("Link stage"));
+      fireEvent.click(screen.getByLabelText("Close node"));
+    }).not.toThrow();
+  });
+
+  it("calls onSettingsClick with node id when Settings is clicked", () => {
+    const onSettingsClick = vi.fn();
+    renderNode({ onSettingsClick }, { id: "node-42" });
+
+    fireEvent.click(screen.getByLabelText("Settings"));
+    expect(onSettingsClick).toHaveBeenCalledWith("node-42");
+  });
+
+  it("calls onLinkStageClick with node id when Link stage is clicked", () => {
+    const onLinkStageClick = vi.fn();
+    renderNode({ onLinkStageClick }, { id: "node-99" });
+
+    fireEvent.click(screen.getByLabelText("Link stage"));
+    expect(onLinkStageClick).toHaveBeenCalledWith("node-99");
+  });
+
+  it("calls onClose with node id when close button is clicked", () => {
+    const onClose = vi.fn();
+    renderNode({ onClose }, { id: "node-7" });
+
+    fireEvent.click(screen.getByLabelText("Close node"));
+    expect(onClose).toHaveBeenCalledWith("node-7");
+  });
+
+  it("renders node title and subtitle from data", () => {
+    renderNode(
+      { onSettingsClick: vi.fn() },
+      { data: { label: "My Node", subtitle: "custom sub" } },
+    );
+
+    expect(screen.getByText("My Node")).toBeInTheDocument();
+    expect(screen.getByText("custom sub")).toBeInTheDocument();
+  });
+});

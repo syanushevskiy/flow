@@ -1,8 +1,10 @@
-import { useCoreEditor, useCoreFlow, useHistory } from "@flow/client";
+import { useEditor } from "./use-editor";
+import { useInternalFlow } from "./use-flow";
+import { useHistory } from "./use-history";
 
 export function useEditorToolbar() {
-  const { mode, setMode } = useCoreEditor();
-  const { setViewport, viewport } = useCoreFlow();
+  const { mode, setMode } = useEditor();
+  const { setViewport, viewport } = useInternalFlow();
   const { canUndo, canRedo, undo, redo } = useHistory();
 
   return {

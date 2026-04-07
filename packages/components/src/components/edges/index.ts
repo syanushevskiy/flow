@@ -1,0 +1,13 @@
+import { AnimatedEdge } from "./animated-edge";
+import { SuccessEdge } from "./success-edge";
+import { RunningEdge } from "./running-edge";
+
+export { AnimatedEdge } from "./animated-edge";
+export { SuccessEdge } from "./success-edge";
+export { RunningEdge } from "./running-edge";
+
+export const edgeTypes = {
+  animated: AnimatedEdge,
+  success: SuccessEdge,
+  running: RunningEdge,
+} as const;

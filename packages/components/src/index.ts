@@ -27,3 +27,25 @@ export {
   DropdownMenuGroup,
   DropdownMenuSeparator,
 } from "./components/dropdown-menu";
+
+// Flow node types (React Flow)
+export {
+  BaseNode,
+  InitiationNode,
+  EndingNode,
+  RegularNode,
+  RunningNode,
+  NodeActionContext,
+  useNodeActions,
+  nodeTypes,
+} from "./components/flow-nodes";
+export type { BaseNodeProps } from "./components/flow-nodes";
+export type { NodeActionCallbacks } from "./components/flow-nodes";
+
+// Edge types (React Flow)
+export {
+  AnimatedEdge,
+  SuccessEdge,
+  RunningEdge,
+  edgeTypes,
+} from "./components/edges";

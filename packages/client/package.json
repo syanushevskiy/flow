@@ -18,8 +18,7 @@
   },
   "dependencies": {
     "@flow/api": "workspace:*",
-    "@flow/core": "workspace:*",
-    "valtio": "2.1.2"
+    "@flow/core": "workspace:*"
   },
   "devDependencies": {
     "@types/react": "19.1.2",

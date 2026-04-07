@@ -5,6 +5,13 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
+    setupFiles: ["./vitest.setup.ts"],
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.features-gen/**",
+      "**/e2e/**",
+    ],
     coverage: {
       provider: "v8",
       thresholds: {

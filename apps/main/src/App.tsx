@@ -1,23 +1,21 @@
-import { CrossIframeProvider, CoreProvider } from "@flow/client";
+import { EditorProvider } from "@flow/editor";
 import { ThemeProvider } from "@flow/components";
 import { EditorToolbar, EditorSidebar, FlowCanvas } from "@flow/editor";
 
-const ALLOWED_ORIGINS = [window.location.origin];
+const ALLOWED_ORIGINS = [window.location.origin, "http://localhost:5774"];
 
 export function App() {
   return (
-    <CrossIframeProvider allowedOrigins={ALLOWED_ORIGINS}>
-      <CoreProvider>
-        <ThemeProvider>
-          <div className="flex h-screen flex-col bg-background text-foreground">
-            <EditorToolbar />
-            <div className="flex flex-1 overflow-hidden">
-              <FlowCanvas />
-              <EditorSidebar />
-            </div>
+    <EditorProvider allowedOrigins={ALLOWED_ORIGINS}>
+      <ThemeProvider>
+        <div className="flex h-screen flex-col bg-background text-foreground">
+          <EditorToolbar />
+          <div className="flex flex-1 overflow-hidden">
+            <FlowCanvas />
+            <EditorSidebar />
           </div>
-        </ThemeProvider>
-      </CoreProvider>
-    </CrossIframeProvider>
+        </div>
+      </ThemeProvider>
+    </EditorProvider>
   );
 }

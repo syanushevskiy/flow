@@ -10,10 +10,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@flow/api": "workspace:*",
     "@flow/client": "workspace:*",
-    "@flow/components": "workspace:*",
     "@flow/core": "workspace:*",
-    "@flow/editor": "workspace:*",
+    "@flow/flow-data-examples": "workspace:*",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },
