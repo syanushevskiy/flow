@@ -47,32 +47,28 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
           <Handle type="target" position={Position.Left} />
         )}
 
-        {/* Folded corner + close button */}
-        <>
-          {/* Folded corner triangle */}
-          <svg
-            className="absolute top-0 right-0 pointer-events-none"
-            width={FOLD_SIZE}
-            height={FOLD_SIZE}
-            viewBox={`0 0 ${FOLD_SIZE} ${FOLD_SIZE}`}
-          >
-            <path
-              d={`M0 0 L${FOLD_SIZE} ${FOLD_SIZE} L${FOLD_SIZE} 0 Z`}
-              className="fill-muted stroke-border"
-              strokeWidth="1"
-            />
-          </svg>
-          {/* Close button inside the folded triangle area */}
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute top-0.5 right-0.5 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-            style={{ width: FOLD_SIZE / 2, height: FOLD_SIZE / 2 }}
-            aria-label="Close node"
-          >
-            <X className="h-2.5 w-2.5" />
-          </button>
-        </>
+        {/* Folded corner triangle */}
+        <svg
+          className="absolute top-0 right-0 pointer-events-none"
+          width={FOLD_SIZE}
+          height={FOLD_SIZE}
+          viewBox={`0 0 ${FOLD_SIZE} ${FOLD_SIZE}`}
+        >
+          <path
+            d={`M0 0 L${FOLD_SIZE} ${FOLD_SIZE} L${FOLD_SIZE} 0 Z`}
+            className="fill-muted stroke-border"
+            strokeWidth="1"
+          />
+        </svg>
+        {/* Close button inside the folded triangle area */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+          aria-label="Close node"
+        >
+          <X className="h-2.5 w-2.5" />
+        </button>
 
         {/* Centered title and subtitle */}
         {title && (

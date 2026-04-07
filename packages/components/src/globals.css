@@ -21,6 +21,9 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
 
+  --color-edge-success: hsl(var(--edge-success));
+  --color-edge-running: hsl(var(--edge-running));
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -48,6 +51,8 @@
     --input: 240 5.9% 90%;
     --ring: 240 5.9% 10%;
     --radius: 0.5rem;
+    --edge-success: 142 71% 45%;
+    --edge-running: 217 91% 60%;
   }
 
   .dark {
@@ -70,6 +75,8 @@
     --border: 240 3.7% 15.9%;
     --input: 240 3.7% 15.9%;
     --ring: 240 4.9% 83.9%;
+    --edge-success: 142 71% 45%;
+    --edge-running: 217 91% 60%;
   }
 }
 

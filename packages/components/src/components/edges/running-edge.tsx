@@ -19,8 +19,10 @@ function injectKeyframes() {
   keyframesInjected = true;
 }
 
+const EDGE_COLOR = "var(--color-edge-running)";
+
 const runningEdgeStyle: React.CSSProperties = {
-  stroke: "#3b82f6",
+  stroke: EDGE_COLOR,
   strokeWidth: 2.5,
   strokeDasharray: "8 4",
   animation: "flowRunningDash 0.4s linear infinite",
