@@ -6,6 +6,7 @@ export { fullRestore } from "./examples/full-restore";
 export { minimalSingleNode } from "./examples/minimal-single-node";
 export { runningWorkflow } from "./examples/running-workflow";
 export { complexWorkflow } from "./examples/complex-workflow";
+export { progressWaveWorkflow } from "./examples/progress-wave-workflow";
 
 import type { FlowDataExample } from "./types";
 import { orgChart } from "./examples/org-chart";
@@ -14,6 +15,7 @@ import { fullRestore } from "./examples/full-restore";
 import { minimalSingleNode } from "./examples/minimal-single-node";
 import { runningWorkflow } from "./examples/running-workflow";
 import { complexWorkflow } from "./examples/complex-workflow";
+import { progressWaveWorkflow } from "./examples/progress-wave-workflow";
 
 export const allExamples: FlowDataExample[] = [
   orgChart,
@@ -22,4 +24,5 @@ export const allExamples: FlowDataExample[] = [
   minimalSingleNode,
   runningWorkflow,
   complexWorkflow,
+  progressWaveWorkflow,
 ];

@@ -13,7 +13,8 @@ export const FailedNode = forwardRef<HTMLDivElement, NodeProps>(
         selected={selected}
         showSourceHandle
         showTargetHandle
-        className="flow-failed-node border-2 border-node-failed"
+        className=""
+        ringStatus="failed"
         title={data.label as string}
         subtitle={
           (data.subtitle as string) ?? (data.type as string) ?? "failed"

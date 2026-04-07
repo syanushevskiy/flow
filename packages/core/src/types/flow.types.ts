@@ -18,6 +18,7 @@ export interface FlowEdge {
   source: string;
   target: string;
   type?: string;
+  data?: Record<string, unknown>;
 }
 
 export interface Viewport {

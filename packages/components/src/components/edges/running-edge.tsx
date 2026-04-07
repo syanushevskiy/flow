@@ -1,13 +1,7 @@
-import { BaseEdge, getBezierPath, type EdgeProps } from "@xyflow/react";
+import { getBezierPath, type EdgeProps } from "@xyflow/react";
+import { WaveDot } from "./wave-dot";
 
 const EDGE_COLOR = "var(--color-edge-running)";
-
-const runningEdgeStyle: React.CSSProperties = {
-  stroke: EDGE_COLOR,
-  strokeWidth: 2.5,
-  strokeDasharray: "8 4",
-  animation: "flowRunningDash 0.4s linear infinite",
-};
 
 export function RunningEdge({
   id,
@@ -19,6 +13,7 @@ export function RunningEdge({
   targetPosition,
   style,
   markerEnd,
+  data,
 }: EdgeProps) {
   const [edgePath] = getBezierPath({
     sourceX,
@@ -29,12 +24,36 @@ export function RunningEdge({
     targetPosition,
   });
 
+  const hasWave =
+    data &&
+    typeof data.waveOffset === "number" &&
+    typeof data.waveSegment === "number" &&
+    typeof data.waveCycle === "number";
+
   return (
-    <BaseEdge
-      id={id}
-      path={edgePath}
-      markerEnd={markerEnd}
-      style={{ ...style, ...runningEdgeStyle }}
-    />
+    <g>
+      <path
+        id={id}
+        d={edgePath}
+        fill="none"
+        stroke={EDGE_COLOR}
+        strokeWidth={2.5}
+        strokeDasharray="8 4"
+        markerEnd={markerEnd}
+        style={{
+          ...style,
+          animation: "flowRunningDash 0.4s linear infinite",
+        }}
+      />
+      {hasWave && (
+        <WaveDot
+          path={edgePath}
+          waveOffset={data.waveOffset as number}
+          waveSegment={data.waveSegment as number}
+          waveCycle={data.waveCycle as number}
+          tailCount={data.tailCount as number | undefined}
+        />
+      )}
+    </g>
   );
 }

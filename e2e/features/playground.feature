@@ -32,3 +32,8 @@ Feature: Flow Data Playground
     When I select the "Running Workflow" example from the dropdown
     And I click the "Send" button
     Then the editor should display 4 nodes
+
+  Scenario: Send Progress Wave example
+    When I select the "Progress Wave" example from the dropdown
+    And I click the "Send" button
+    Then the editor should display 7 nodes

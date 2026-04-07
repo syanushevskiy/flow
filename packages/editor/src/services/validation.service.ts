@@ -19,6 +19,7 @@ const flowEdgeSchema = z.object({
   source: z.string(),
   target: z.string(),
   type: z.string().optional(),
+  data: z.record(z.unknown()).optional(),
 });
 
 const viewportSchema = z.object({

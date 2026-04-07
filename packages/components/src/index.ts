@@ -36,11 +36,12 @@ export {
   RegularNode,
   RunningNode,
   FailedNode,
+  SuccessNode,
   NodeActionContext,
   useNodeActions,
   nodeTypes,
 } from "./components/flow-nodes";
-export type { BaseNodeProps } from "./components/flow-nodes";
+export type { BaseNodeProps, RingStatus, RingWaveData } from "./components/flow-nodes";
 export type { NodeActionCallbacks } from "./components/flow-nodes";
 
 // Edge types (React Flow)

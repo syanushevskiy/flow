@@ -32,6 +32,7 @@
   --color-node-ending: hsl(var(--node-ending));
   --color-node-running: hsl(var(--node-running));
   --color-node-failed: hsl(var(--node-failed));
+  --color-node-success: hsl(var(--node-success));
 
   --color-edge-failed: hsl(var(--edge-failed));
 
@@ -68,6 +69,7 @@
     --node-ending: 0 84.2% 60.2%;
     --node-running: 217 91% 60%;
     --node-failed: 0 84.2% 60.2%;
+    --node-success: 142 71% 45%;
     --edge-failed: 0 84.2% 60.2%;
   }
 
@@ -97,6 +99,7 @@
     --node-ending: 0 84.2% 60.2%;
     --node-running: 217 91% 60%;
     --node-failed: 0 84.2% 60.2%;
+    --node-success: 142 71% 45%;
     --edge-failed: 0 84.2% 60.2%;
   }
 }
@@ -113,30 +116,10 @@
   }
 }
 
-@keyframes nodeGlow {
-  0%, 100% {
-    box-shadow: 0 0 4px 1px hsl(var(--node-running) / 0.5);
+@keyframes ringWave {
+  to {
+    stroke-dashoffset: -100;
   }
-  50% {
-    box-shadow: 0 0 12px 4px hsl(var(--node-running) / 0.7);
-  }
-}
-
-.flow-running-node {
-  animation: nodeGlow 2s ease-in-out infinite;
-}
-
-@keyframes nodeFailedGlow {
-  0%, 100% {
-    box-shadow: 0 0 4px 1px hsl(var(--node-failed) / 0.5);
-  }
-  50% {
-    box-shadow: 0 0 12px 4px hsl(var(--node-failed) / 0.7);
-  }
-}
-
-.flow-failed-node {
-  animation: nodeFailedGlow 2s ease-in-out infinite;
 }
 
 @keyframes flowFailedDash {

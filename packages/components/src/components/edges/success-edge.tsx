@@ -1,4 +1,5 @@
 import { getBezierPath, type EdgeProps } from "@xyflow/react";
+import { WaveDot } from "./wave-dot";
 
 const EDGE_COLOR = "var(--color-edge-success)";
 
@@ -12,6 +13,7 @@ export function SuccessEdge({
   targetPosition,
   style,
   markerEnd,
+  data,
 }: EdgeProps) {
   const [edgePath] = getBezierPath({
     sourceX,
@@ -21,6 +23,12 @@ export function SuccessEdge({
     targetY,
     targetPosition,
   });
+
+  const hasWave =
+    data &&
+    typeof data.waveOffset === "number" &&
+    typeof data.waveSegment === "number" &&
+    typeof data.waveCycle === "number";
 
   return (
     <g>
@@ -33,13 +41,15 @@ export function SuccessEdge({
         markerEnd={markerEnd}
         style={style}
       />
-      {/* Glowing dot traveling along the path */}
-      <circle r="4" fill={EDGE_COLOR}>
-        <animateMotion dur="2s" repeatCount="indefinite" path={edgePath} />
-      </circle>
-      <circle r="6" fill={EDGE_COLOR} opacity="0.3">
-        <animateMotion dur="2s" repeatCount="indefinite" path={edgePath} />
-      </circle>
+      {hasWave && (
+        <WaveDot
+          path={edgePath}
+          waveOffset={data.waveOffset as number}
+          waveSegment={data.waveSegment as number}
+          waveCycle={data.waveCycle as number}
+          tailCount={data.tailCount as number | undefined}
+        />
+      )}
     </g>
   );
 }

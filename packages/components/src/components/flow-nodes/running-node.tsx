@@ -1,11 +1,21 @@
 import { forwardRef } from "react";
 import { type NodeProps } from "@xyflow/react";
-import { BaseNode } from "./base-node";
+import { BaseNode, type RingWaveData } from "./base-node";
 import { useNodeActions } from "./node-action-context";
 
 export const RunningNode = forwardRef<HTMLDivElement, NodeProps>(
   ({ id, data, selected }, ref) => {
     const actions = useNodeActions();
+
+    const ringWave: RingWaveData | undefined =
+      typeof data.ringWaveOffset === "number"
+        ? {
+            offset: data.ringWaveOffset as number,
+            segment: data.ringWaveSegment as number,
+            cycle: data.ringWaveCycle as number,
+            tailCount: data.ringWaveTailCount as number | undefined,
+          }
+        : undefined;
 
     return (
       <BaseNode
@@ -13,7 +23,9 @@ export const RunningNode = forwardRef<HTMLDivElement, NodeProps>(
         selected={selected}
         showSourceHandle
         showTargetHandle
-        className="flow-running-node border-2 border-node-running"
+        className=""
+        ringStatus="running"
+        ringWave={ringWave}
         title={data.label as string}
         subtitle={
           (data.subtitle as string) ?? (data.type as string) ?? "running"
