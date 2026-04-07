@@ -36,8 +36,14 @@ export const AllNodeTypes: Story = {
             },
             {
               id: "4",
+              type: "failed",
+              position: { x: 650, y: 150 },
+              data: { label: "Failed Node", type: "failed" },
+            },
+            {
+              id: "5",
               type: "ending",
-              position: { x: 650, y: 250 },
+              position: { x: 950, y: 250 },
               data: { label: "End Node", type: "ending" },
             },
           ]}
@@ -45,6 +51,7 @@ export const AllNodeTypes: Story = {
             { id: "e1-2", source: "1", target: "2" },
             { id: "e2-3", source: "2", target: "3" },
             { id: "e2-4", source: "2", target: "4" },
+            { id: "e2-5", source: "2", target: "5" },
           ]}
           fitView
         />
@@ -112,6 +119,29 @@ export const RunningNodeStory: Story = {
               type: "running",
               position: { x: 200, y: 150 },
               data: { label: "Running Node", type: "running" },
+            },
+          ]}
+          edges={[]}
+          fitView
+        />
+      </div>
+    </ReactFlowProvider>
+  ),
+};
+
+export const FailedNodeStory: Story = {
+  name: "FailedNode",
+  render: () => (
+    <ReactFlowProvider>
+      <div className="h-[400px] w-[600px]">
+        <ReactFlow
+          nodeTypes={nodeTypes}
+          nodes={[
+            {
+              id: "1",
+              type: "failed",
+              position: { x: 200, y: 150 },
+              data: { label: "Failed Node", type: "failed" },
             },
           ]}
           edges={[]}

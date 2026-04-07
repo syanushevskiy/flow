@@ -1,5 +1,6 @@
 import type { HierarchyNode, Viewport } from "@flow/core";
 import type { HistoryEntry } from "./history.types";
+import type { FlowData } from "./flow-data.types";
 
 export type FlowEventType =
   | "FLOW_LOADED"
@@ -15,7 +16,10 @@ export type FlowEventType =
   | "MODE_CHANGED"
   | "UNDO"
   | "REDO"
-  | "FLOW_ERROR";
+  | "FLOW_ERROR"
+  | "FLOW_DATA_SAVED"
+  | "EDIT_MODE_ENTERED"
+  | "EDIT_MODE_EXITED";
 
 export interface FlowLoadedPayload {
   version: string;
@@ -77,6 +81,16 @@ export interface FlowErrorPayload {
   message: string;
 }
 
+export interface FlowDataSavedPayload {
+  data: FlowData;
+}
+
+export interface EditModeEnteredPayload {}
+
+export interface EditModeExitedPayload {
+  cancelled: boolean;
+}
+
 export interface FlowEventPayloadMap {
   FLOW_LOADED: FlowLoadedPayload;
   FLOW_UPDATED: FlowUpdatedPayload;
@@ -92,6 +106,9 @@ export interface FlowEventPayloadMap {
   UNDO: UndoPayload;
   REDO: RedoPayload;
   FLOW_ERROR: FlowErrorPayload;
+  FLOW_DATA_SAVED: FlowDataSavedPayload;
+  EDIT_MODE_ENTERED: EditModeEnteredPayload;
+  EDIT_MODE_EXITED: EditModeExitedPayload;
 }
 
 export interface FlowEvent<T extends FlowEventType = FlowEventType> {

@@ -14,6 +14,13 @@ export interface BaseNodeProps {
   onClose?: () => void;
   onSettingsClick?: () => void;
   onLinkStageClick?: () => void;
+  isEditingTitle?: boolean;
+  isEditingSubtitle?: boolean;
+  onTitleChange?: (value: string) => void;
+  onSubtitleChange?: (value: string) => void;
+  onTitleDoubleClick?: () => void;
+  onSubtitleDoubleClick?: () => void;
+  onEditBlur?: () => void;
 }
 
 const FOLD_SIZE = 32;
@@ -31,6 +38,13 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       onClose,
       onSettingsClick,
       onLinkStageClick,
+      isEditingTitle = false,
+      isEditingSubtitle = false,
+      onTitleChange,
+      onSubtitleChange,
+      onTitleDoubleClick,
+      onSubtitleDoubleClick,
+      onEditBlur,
     },
     ref,
   ) => {
@@ -73,13 +87,61 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         {/* Centered title and subtitle */}
         {title && (
           <div className="flex flex-col items-center justify-center px-3 pt-4 pb-2 min-h-[60px]">
-            <span className="text-sm font-bold leading-tight text-center">
-              {title}
-            </span>
-            {subtitle && (
-              <span className="text-xs text-muted-foreground text-center mt-0.5">
-                {subtitle}
+            {isEditingTitle ? (
+              <input
+                className="text-sm font-bold text-center w-full bg-transparent border-b border-primary outline-none"
+                defaultValue={title}
+                autoFocus
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+                onBlur={(e) => {
+                  onTitleChange?.(e.target.value);
+                  onEditBlur?.();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    onTitleChange?.((e.target as HTMLInputElement).value);
+                    onEditBlur?.();
+                  }
+                  if (e.key === "Escape") onEditBlur?.();
+                }}
+              />
+            ) : (
+              <span
+                className="text-sm font-bold leading-tight text-center"
+                onDoubleClick={onTitleDoubleClick}
+              >
+                {title}
               </span>
+            )}
+            {isEditingSubtitle ? (
+              <input
+                className="text-xs text-center w-full bg-transparent border-b border-primary outline-none mt-0.5"
+                defaultValue={subtitle}
+                autoFocus
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+                onBlur={(e) => {
+                  onSubtitleChange?.(e.target.value);
+                  onEditBlur?.();
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    onSubtitleChange?.((e.target as HTMLInputElement).value);
+                    onEditBlur?.();
+                  }
+                  if (e.key === "Escape") onEditBlur?.();
+                }}
+              />
+            ) : (
+              subtitle && (
+                <span
+                  className="text-xs text-muted-foreground text-center mt-0.5"
+                  onDoubleClick={onSubtitleDoubleClick}
+                >
+                  {subtitle}
+                </span>
+              )
             )}
           </div>
         )}

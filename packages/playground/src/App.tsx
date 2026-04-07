@@ -102,7 +102,7 @@ export function App() {
     <FlowProvider allowedOrigins={["http://localhost:5773", "http://localhost:5774"]}>
       <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
         <PlaygroundControls />
-        <FlowEditor style={{ flex: 1 }} />
+        <FlowEditor src="http://localhost:5773/xsight-flow/" style={{ flex: 1 }} />
       </div>
     </FlowProvider>
   );

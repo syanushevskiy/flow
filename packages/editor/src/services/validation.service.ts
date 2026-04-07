@@ -27,8 +27,16 @@ const viewportSchema = z.object({
   zoom: z.number(),
 });
 
+const flowNodeSchema = z.object({
+  id: z.string(),
+  type: z.string(),
+  position: z.object({ x: z.number(), y: z.number() }),
+  data: z.record(z.unknown()),
+});
+
 const flowDataSchema = z.object({
   nodes: z.array(hierarchyNodeSchema),
+  flatNodes: z.array(flowNodeSchema).optional(),
   edges: z.array(flowEdgeSchema).optional(),
   viewport: viewportSchema.optional(),
 });

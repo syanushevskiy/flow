@@ -79,6 +79,24 @@ export const Running: Story = {
   ),
 };
 
+export const Failed: Story = {
+  render: () => (
+    <ReactFlowProvider>
+      <div className="h-[400px] w-[600px]">
+        <ReactFlow
+          nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
+          nodes={twoNodes}
+          edges={[
+            { id: "e1-2", source: "1", target: "2", type: "failed" },
+          ]}
+          fitView
+        />
+      </div>
+    </ReactFlowProvider>
+  ),
+};
+
 export const AllEdgeTypes: Story = {
   render: () => (
     <ReactFlowProvider>

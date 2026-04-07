@@ -5,7 +5,7 @@ import { useNodeActions } from "./node-action-context";
 
 export const RunningNode = forwardRef<HTMLDivElement, NodeProps>(
   ({ id, data, selected }, ref) => {
-    const { onSettingsClick, onLinkStageClick, onClose } = useNodeActions();
+    const actions = useNodeActions();
 
     return (
       <BaseNode
@@ -18,11 +18,42 @@ export const RunningNode = forwardRef<HTMLDivElement, NodeProps>(
         subtitle={
           (data.subtitle as string) ?? (data.type as string) ?? "running"
         }
-        onSettingsClick={onSettingsClick ? () => onSettingsClick(id) : undefined}
-        onLinkStageClick={
-          onLinkStageClick ? () => onLinkStageClick(id) : undefined
+        onSettingsClick={
+          actions.onSettingsClick ? () => actions.onSettingsClick!(id) : undefined
         }
-        onClose={onClose ? () => onClose(id) : undefined}
+        onLinkStageClick={
+          actions.onLinkStageClick
+            ? () => actions.onLinkStageClick!(id)
+            : undefined
+        }
+        onClose={actions.onClose ? () => actions.onClose!(id) : undefined}
+        isEditingTitle={
+          actions.editingNodeId === id && actions.editingField === "title"
+        }
+        isEditingSubtitle={
+          actions.editingNodeId === id && actions.editingField === "subtitle"
+        }
+        onTitleDoubleClick={
+          actions.isEditMode
+            ? () => actions.onTitleDoubleClick?.(id)
+            : undefined
+        }
+        onSubtitleDoubleClick={
+          actions.isEditMode
+            ? () => actions.onSubtitleDoubleClick?.(id)
+            : undefined
+        }
+        onTitleChange={
+          actions.onTitleChange
+            ? (v) => actions.onTitleChange!(id, v)
+            : undefined
+        }
+        onSubtitleChange={
+          actions.onSubtitleChange
+            ? (v) => actions.onSubtitleChange!(id, v)
+            : undefined
+        }
+        onEditBlur={actions.onEditBlur}
       />
     );
   },

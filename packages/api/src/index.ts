@@ -23,6 +23,9 @@ export type {
   NodeLinkStageClickPayload,
   NodeClosePayload,
   FlowErrorPayload,
+  FlowDataSavedPayload,
+  EditModeEnteredPayload,
+  EditModeExitedPayload,
 } from "./events";
 
 // Shared types

@@ -35,6 +35,7 @@ export {
   EndingNode,
   RegularNode,
   RunningNode,
+  FailedNode,
   NodeActionContext,
   useNodeActions,
   nodeTypes,
@@ -47,5 +48,6 @@ export {
   AnimatedEdge,
   SuccessEdge,
   RunningEdge,
+  FailedEdge,
   edgeTypes,
 } from "./components/edges";

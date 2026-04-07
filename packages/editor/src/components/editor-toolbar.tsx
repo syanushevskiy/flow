@@ -6,8 +6,21 @@ import {
   ZoomIn,
   ZoomOut,
   Maximize,
+  Pencil,
+  Save,
+  X,
+  PlusCircle,
 } from "lucide-react";
-import { Button, Separator, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, cn, surfaceVariants } from "@flow/components";
+import {
+  Button,
+  Separator,
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  TooltipProvider,
+  cn,
+  surfaceVariants,
+} from "@flow/components";
 import { useEditorToolbar } from "../hooks/use-editor-toolbar";
 
 function ToolbarButton({
@@ -24,7 +37,13 @@ function ToolbarButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" onClick={onClick} disabled={disabled} aria-label={tooltip}>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={onClick}
+          disabled={disabled}
+          aria-label={tooltip}
+        >
           {children}
         </Button>
       </TooltipTrigger>
@@ -34,8 +53,22 @@ function ToolbarButton({
 }
 
 export function EditorToolbar() {
-  const { mode, setMode, undo, redo, canUndo, canRedo, zoomIn, zoomOut, fitView } =
-    useEditorToolbar();
+  const {
+    mode,
+    setMode,
+    undo,
+    redo,
+    canUndo,
+    canRedo,
+    zoomIn,
+    zoomOut,
+    fitView,
+    isEditMode,
+    enterEditMode,
+    cancelEditMode,
+    saveAndSendEvent,
+    addNode,
+  } = useEditorToolbar();
 
   return (
     <TooltipProvider>
@@ -72,6 +105,38 @@ export function EditorToolbar() {
         <ToolbarButton tooltip="Fit view" onClick={fitView}>
           <Maximize className="h-4 w-4" />
         </ToolbarButton>
+        <Separator orientation="vertical" className="mx-1 h-6" />
+        {isEditMode ? (
+          <>
+            <ToolbarButton tooltip="Add node" onClick={addNode}>
+              <PlusCircle className="h-4 w-4" />
+            </ToolbarButton>
+            <div className="ml-auto flex items-center gap-1">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={cancelEditMode}
+                aria-label="Cancel"
+              >
+                <X className="mr-1 h-4 w-4" />
+                Cancel
+              </Button>
+              <Button
+                variant="default"
+                size="sm"
+                onClick={saveAndSendEvent}
+                aria-label="Save"
+              >
+                <Save className="mr-1 h-4 w-4" />
+                Save
+              </Button>
+            </div>
+          </>
+        ) : (
+          <ToolbarButton tooltip="Edit mode" onClick={enterEditMode}>
+            <Pencil className="h-4 w-4" />
+          </ToolbarButton>
+        )}
       </div>
     </TooltipProvider>
   );
