@@ -28,7 +28,7 @@ const twoNodes = [
 export const Animated: Story = {
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 600, height: 400 }}>
+      <div className="h-[400px] w-[600px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
@@ -46,7 +46,7 @@ export const Animated: Story = {
 export const Success: Story = {
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 600, height: 400 }}>
+      <div className="h-[400px] w-[600px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
@@ -64,7 +64,7 @@ export const Success: Story = {
 export const Running: Story = {
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 600, height: 400 }}>
+      <div className="h-[400px] w-[600px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
@@ -82,7 +82,7 @@ export const Running: Story = {
 export const AllEdgeTypes: Story = {
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 800, height: 400 }}>
+      <div className="h-[400px] w-[800px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}

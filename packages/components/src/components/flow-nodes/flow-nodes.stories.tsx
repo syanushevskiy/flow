@@ -12,7 +12,7 @@ type Story = StoryObj;
 export const AllNodeTypes: Story = {
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 900, height: 400 }}>
+      <div className="h-[400px] w-[900px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           nodes={[
@@ -57,7 +57,7 @@ export const InitiationNodeStory: Story = {
   name: "InitiationNode",
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 600, height: 400 }}>
+      <div className="h-[400px] w-[600px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           nodes={[
@@ -80,7 +80,7 @@ export const RegularNodeStory: Story = {
   name: "RegularNode",
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 600, height: 400 }}>
+      <div className="h-[400px] w-[600px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           nodes={[
@@ -103,7 +103,7 @@ export const RunningNodeStory: Story = {
   name: "RunningNode",
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 600, height: 400 }}>
+      <div className="h-[400px] w-[600px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           nodes={[
@@ -126,7 +126,7 @@ export const EndingNodeStory: Story = {
   name: "EndingNode",
   render: () => (
     <ReactFlowProvider>
-      <div style={{ width: 600, height: 400 }}>
+      <div className="h-[400px] w-[600px]">
         <ReactFlow
           nodeTypes={nodeTypes}
           nodes={[

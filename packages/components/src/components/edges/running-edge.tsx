@@ -1,24 +1,5 @@
 import { BaseEdge, getBezierPath, type EdgeProps } from "@xyflow/react";
 
-const runningEdgeKeyframes = `
-@keyframes flowRunningDash {
-  to {
-    stroke-dashoffset: -24;
-  }
-}`;
-
-let keyframesInjected = false;
-
-function injectKeyframes() {
-  if (keyframesInjected) return;
-  if (typeof document === "undefined") return;
-
-  const style = document.createElement("style");
-  style.textContent = runningEdgeKeyframes;
-  document.head.appendChild(style);
-  keyframesInjected = true;
-}
-
 const EDGE_COLOR = "var(--color-edge-running)";
 
 const runningEdgeStyle: React.CSSProperties = {
@@ -39,8 +20,6 @@ export function RunningEdge({
   style,
   markerEnd,
 }: EdgeProps) {
-  injectKeyframes();
-
   const [edgePath] = getBezierPath({
     sourceX,
     sourceY,
