@@ -2,118 +2,19 @@ import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
 import { Handle, Position } from "@xyflow/react";
 import { Settings, Plus, X } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { generateCometSvg } from "../../lib/generate-comet-svg";
+import {
+  RING_GAP,
+  StatusRing,
+  STATUS_TAGS,
+  type RingStatus,
+  type RingWaveData,
+} from "./status-ring";
+import { useNodeActions } from "./node-action-context";
 
-const RING_GAP = 20;
-const NODE_RADIUS = 8; // rounded-lg
-const RING_RADIUS = NODE_RADIUS + RING_GAP;
-const RING_STROKE = 2;
-
-const RING_COLORS: Record<string, string> = {
-  success: "hsl(var(--node-success))",
-  running: "hsl(var(--node-running))",
-  failed: "hsl(var(--node-failed))",
-};
-
-const WAVE_GLOW_COLORS: Record<string, string> = {
-  running: "hsl(var(--node-running) / 0.8)",
-};
-
-export interface RingWaveData {
-  offset: number;
-  segment: number;
-  cycle: number;
-  tailCount?: number;
-}
-
-function StatusRing({
-  status,
-  height,
-  ringWave,
-}: {
-  status: string;
-  height: number;
-  ringWave?: RingWaveData;
-}) {
-  const color = RING_COLORS[status];
-  const nodeWidth = 240;
-  const svgW = nodeWidth + (RING_GAP + RING_STROKE) * 2;
-  const svgH = height + (RING_GAP + RING_STROKE) * 2;
-  const offset = RING_GAP + RING_STROKE;
-
-  const rectProps = {
-    x: RING_STROKE / 2,
-    y: RING_STROKE / 2,
-    width: svgW - RING_STROKE,
-    height: svgH - RING_STROKE,
-    rx: RING_RADIUS,
-    ry: RING_RADIUS,
-    fill: "none" as const,
-  };
-
-  // Compute ring path from left-center to right-center via the top
-  let cometHtml: string | undefined;
-  if (ringWave) {
-    const rx = RING_STROKE / 2;
-    const ry = RING_STROKE / 2;
-    const rw = svgW - RING_STROKE;
-    const rh = svgH - RING_STROKE;
-    const cr = RING_RADIUS;
-
-    const ringPath = [
-      `M ${rx} ${ry + rh / 2}`,
-      `L ${rx} ${ry + cr}`,
-      `A ${cr} ${cr} 0 0 1 ${rx + cr} ${ry}`,
-      `L ${rx + rw - cr} ${ry}`,
-      `A ${cr} ${cr} 0 0 1 ${rx + rw} ${ry + cr}`,
-      `L ${rx + rw} ${ry + rh / 2}`,
-    ].join(" ");
-
-    cometHtml = generateCometSvg({
-      path: ringPath,
-      waveOffset: ringWave.offset,
-      waveSegment: ringWave.segment,
-      waveCycle: ringWave.cycle,
-      tailCount: ringWave.tailCount,
-    });
-  }
-
-  return (
-    <svg
-      className="absolute pointer-events-none"
-      style={{ top: -offset, left: -offset, width: svgW, height: svgH }}
-    >
-      {/* Solid base ring — always visible, edge flows into this */}
-      <rect {...rectProps} stroke={color} strokeWidth={RING_STROKE} />
-      {/* Wave overlay — only for running, travels on top of the solid ring */}
-      {status === "running" && (
-        <rect
-          {...rectProps}
-          stroke={WAVE_GLOW_COLORS.running}
-          strokeWidth={RING_STROKE + 4}
-          pathLength={100}
-          strokeDasharray="15 85"
-          strokeLinecap="round"
-          style={{ animation: "ringWave 2s linear infinite" }}
-        />
-      )}
-      {/* Progress wave comet traversing the ring */}
-      {cometHtml && (
-        <g dangerouslySetInnerHTML={{ __html: cometHtml }} />
-      )}
-    </svg>
-  );
-}
-
-export type RingStatus = "success" | "running" | "failed";
-
-const STATUS_TAGS: Record<RingStatus, { label: string; color: string }> = {
-  success: { label: "Completed", color: "text-node-success" },
-  failed: { label: "Failed", color: "text-node-failed" },
-  running: { label: "Attempted", color: "text-node-running" },
-};
+export type { RingStatus, RingWaveData } from "./status-ring";
 
 export interface BaseNodeProps {
+  nodeId: string;
   children?: ReactNode;
   className?: string;
   selected?: boolean;
@@ -123,16 +24,6 @@ export interface BaseNodeProps {
   ringWave?: RingWaveData;
   title?: string;
   subtitle?: string;
-  onClose?: () => void;
-  onSettingsClick?: () => void;
-  onLinkStageClick?: () => void;
-  isEditingTitle?: boolean;
-  isEditingSubtitle?: boolean;
-  onTitleChange?: (value: string) => void;
-  onSubtitleChange?: (value: string) => void;
-  onTitleDoubleClick?: () => void;
-  onSubtitleDoubleClick?: () => void;
-  onEditBlur?: () => void;
 }
 
 const FOLD_SIZE = 32;
@@ -140,6 +31,7 @@ const FOLD_SIZE = 32;
 export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
   (
     {
+      nodeId,
       children,
       className,
       selected = false,
@@ -149,19 +41,10 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       ringWave,
       title,
       subtitle,
-      onClose,
-      onSettingsClick,
-      onLinkStageClick,
-      isEditingTitle = false,
-      isEditingSubtitle = false,
-      onTitleChange,
-      onSubtitleChange,
-      onTitleDoubleClick,
-      onSubtitleDoubleClick,
-      onEditBlur,
     },
     ref,
   ) => {
+    const actions = useNodeActions();
     const innerRef = useRef<HTMLDivElement>(null);
     const [nodeHeight, setNodeHeight] = useState(100);
 
@@ -177,13 +60,37 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
 
     // Merge refs
     const setRefs = (node: HTMLDivElement | null) => {
-      (innerRef as React.MutableRefObject<HTMLDivElement | null>).current =
-        node;
+      (innerRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
       if (typeof ref === "function") ref(node);
       else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
     };
 
     const handleOffset = ringStatus ? RING_GAP : 0;
+
+    // Derive action bindings from context
+    const onClose = actions.onClose ? () => actions.onClose!(nodeId) : undefined;
+    const onSettingsClick = actions.onSettingsClick
+      ? () => actions.onSettingsClick!(nodeId)
+      : undefined;
+    const onLinkStageClick = actions.onLinkStageClick
+      ? () => actions.onLinkStageClick!(nodeId)
+      : undefined;
+    const isEditingTitle = actions.editingNodeId === nodeId && actions.editingField === "title";
+    const isEditingSubtitle =
+      actions.editingNodeId === nodeId && actions.editingField === "subtitle";
+    const onTitleDoubleClick = actions.isEditMode
+      ? () => actions.onTitleDoubleClick?.(nodeId)
+      : undefined;
+    const onSubtitleDoubleClick = actions.isEditMode
+      ? () => actions.onSubtitleDoubleClick?.(nodeId)
+      : undefined;
+    const onTitleChange = actions.onTitleChange
+      ? (v: string) => actions.onTitleChange!(nodeId, v)
+      : undefined;
+    const onSubtitleChange = actions.onSubtitleChange
+      ? (v: string) => actions.onSubtitleChange!(nodeId, v)
+      : undefined;
+    const onEditBlur = actions.onEditBlur;
 
     return (
       <div
@@ -195,9 +102,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         )}
         style={ringStatus ? { overflow: "visible" } : undefined}
       >
-        {ringStatus && (
-          <StatusRing status={ringStatus} height={nodeHeight} ringWave={ringWave} />
-        )}
+        {ringStatus && <StatusRing status={ringStatus} height={nodeHeight} ringWave={ringWave} />}
 
         {showTargetHandle && (
           <Handle

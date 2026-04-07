@@ -1,4 +1,5 @@
 import type { FlowNode, Viewport } from "../types/flow.types";
+import { NODE_WIDTH, NODE_HEIGHT } from "../constants/layout";
 
 const PADDING = 50;
 const DEFAULT_CANVAS_WIDTH = 1200;
@@ -17,8 +18,8 @@ export function computeAutoFitViewport(nodes: FlowNode[]): Viewport {
   for (const node of nodes) {
     minX = Math.min(minX, node.position.x);
     minY = Math.min(minY, node.position.y);
-    maxX = Math.max(maxX, node.position.x + 200);
-    maxY = Math.max(maxY, node.position.y + 80);
+    maxX = Math.max(maxX, node.position.x + NODE_WIDTH);
+    maxY = Math.max(maxY, node.position.y + NODE_HEIGHT);
   }
 
   const contentWidth = maxX - minX + PADDING * 2;

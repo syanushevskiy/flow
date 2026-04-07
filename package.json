@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "typecheck": "pnpm -r run typecheck",
     "storybook": "pnpm --filter @flow/components storybook",
-    "test:e2e": "npx bddgen && npx playwright test"
+    "test:e2e": "npx bddgen && npx playwright test",
+    "prepare": "husky"
   },
   "devDependencies": {
     "@eslint/js": "9.24.0",
@@ -27,7 +28,10 @@
     "@types/react": "19.1.2",
     "@types/react-dom": "19.1.2",
     "eslint": "9.24.0",
+    "eslint-plugin-storybook": "10.3.5",
+    "husky": "9.1.7",
     "jsdom": "^24.1.3",
+    "lint-staged": "16.4.0",
     "playwright-bdd": "8.5.0",
     "postcss": "8.5.3",
     "prettier": "3.5.3",
@@ -37,5 +41,14 @@
     "typescript-eslint": "8.30.1",
     "vite": "6.3.2",
     "vitest": "3.1.1"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,css}": [
+      "prettier --write"
+    ]
   }
 }

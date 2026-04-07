@@ -1,9 +1,5 @@
 import type { HierarchyNode, FlowNode } from "../types/flow.types";
-
-const NODE_WIDTH = 200;
-const NODE_HEIGHT = 80;
-const HORIZONTAL_GAP = 50;
-const VERTICAL_GAP = 80;
+import { NODE_WIDTH, NODE_HEIGHT, HORIZONTAL_GAP, VERTICAL_GAP } from "../constants/layout";
 
 export function flattenHierarchy(hierarchy: HierarchyNode[]): FlowNode[] {
   const nodes: FlowNode[] = [];
