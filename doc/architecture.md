@@ -1,8 +1,37 @@
 # Architecture
 
+> See also: [Microfrontend Architecture](./microfrontend-architecture.md) — a Confluence-ready deep-dive into the microfrontend pattern, iframe communication, and deployment model with full diagrams.
+
 ## Overview
 
-**Flow** is a pnpm monorepo for an enterprise banking flow editor. The editor runs inside an iframe. Host applications embed it using the `@flow/client` library. The codebase uses React, TypeScript, shadcn/ui, and Tailwind CSS.
+**Flow** is a pnpm monorepo for an enterprise banking flow editor built on the **microfrontend** pattern. The editor runs inside an **iframe** — a fully isolated browsing context. Host applications embed it using the `@flow/client` library and communicate exclusively via `postMessage`. The codebase uses React 19, TypeScript (strict), shadcn/ui, Tailwind CSS v4, and Valtio.
+
+### High-Level System Diagram
+
+```mermaid
+graph TB
+    subgraph "Host Application (Parent Window)"
+        HostApp["3rd-Party Banking App"]
+        ClientLib["@flow/client<br/><small>FlowProvider · FlowEditor · useFlow()</small>"]
+        HostApp --> ClientLib
+    end
+
+    subgraph "Iframe Boundary (postMessage)"
+        IFrame["&lt;iframe src='/xsight-flow/'&gt;"]
+    end
+
+    subgraph "Editor Microfrontend (Iframe)"
+        MRS["MessageReceiverService<br/><small>Origin + Zod validation</small>"]
+        EditorProv["EditorProvider"]
+        Stores["Valtio Stores"]
+        CoreTrans["@flow/core Transformations"]
+        UI["FlowCanvas + Toolbar + Sidebar"]
+        MRS --> EditorProv --> Stores --> CoreTrans --> UI
+    end
+
+    ClientLib -- "FlowMessage" --> IFrame --> MRS
+    UI -- "FlowEvent" --> ClientLib
+```
 
 ---
 
@@ -22,6 +51,7 @@ flow/
 │   └── playground/            # 3rd-party host app simulator
 ├── doc/
 │   ├── architecture.md        # This file
+│   ├── microfrontend-architecture.md  # Confluence-ready microfrontend deep-dive
 │   ├── cross-iframe-architecture.md
 │   └── guidelines.md          # Development guidelines
 ├── pnpm-workspace.yaml
@@ -70,6 +100,7 @@ The library that 3rd-party host applications import to embed the flow editor. De
 - **`FlowContext`** — exported for advanced use cases.
 
 **Usage in a host app:**
+
 ```tsx
 import { FlowProvider, FlowEditor, useFlow } from "@flow/client";
 
@@ -150,37 +181,38 @@ Simulates a 3rd-party host application embedding the flow editor.
 
 ## Dependency Graph
 
-```
-@flow/core  (leaf — no deps)
-    ↑
-@flow/api  (types only — depends on core)
-    ↑
-    ├───────────────────────┬────────────────────────┐
-    │                       │                        │
-@flow/client             @flow/editor           @flow/flow-data-examples
-(host-side library)      (iframe-side internals) (example FlowData payloads)
-deps: api, core          deps: api, core,        deps: api, core
-peer: react                 components,
-                            @xyflow/react,
-                            valtio, zod
-                         peer: react
-    │                       │
-    ↓                       ↓
-@flow/playground         @flow/main (apps/)
-(host simulator)         (iframe editor app)
-deps: client,            deps: editor, components,
-  flow-data-examples,      @xyflow/react,
-  core, api                core, api
+```mermaid
+graph BT
+    Core["@flow/core<br/><small>leaf — no deps</small>"]
+    API["@flow/api<br/><small>types only</small>"]
+    Client["@flow/client<br/><small>host-side library</small>"]
+    Editor["@flow/editor<br/><small>iframe-side internals</small>"]
+    Components["@flow/components<br/><small>UI library</small>"]
+    Examples["@flow/flow-data-examples<br/><small>example payloads</small>"]
+    Playground["@flow/playground<br/><small>host simulator</small>"]
+    Main["apps/main<br/><small>iframe editor app</small>"]
+
+    Core --> API
+    Core --> Components
+    API --> Client
+    API --> Editor
+    API --> Examples
+    Components --> Editor
+    Client --> Playground
+    Examples --> Playground
+    Editor --> Main
+    Components --> Main
 ```
 
 Key rules:
+
 - `core` is a leaf dependency — it depends on no other internal packages.
 - `api` depends only on `core` and has zero runtime code.
 - `client` is the host-side library — depends on `api` and `core` only.
 - `editor` is the iframe-side runtime — absorbs stores, services, and internal hooks.
 - `components` depends only on `core`.
 - **Circular dependencies are prohibited.**
-- `client` and `editor` never depend on each other.
+- `client` and `editor` never depend on each other — this is the microfrontend boundary.
 
 ---
 
@@ -192,7 +224,7 @@ Key rules:
 interface FlowMessage {
   type: "FLOW_DATA";
   payload: {
-    data: FlowData;        // { nodes, edges?, viewport? }
+    data: FlowData; // { nodes, edges?, viewport? }
     config?: FlowConfig;
   };
 }
@@ -207,17 +239,17 @@ interface FlowEvent<T extends FlowEventType> {
 }
 
 type FlowEventType =
-  | "FLOW_LOADED"          // { version: string }
-  | "FLOW_UPDATED"         // { nodes: HierarchyNode[] }
-  | "NODE_SELECTED"        // { nodeId: string, node: HierarchyNode }
-  | "NODE_DELETED"         // { nodeId: string }
-  | "NODE_ADDED"           // { node: HierarchyNode, parentId?: string }
-  | "NODE_MOVED"           // { nodeId: string, position: { x, y } }
-  | "VIEWPORT_CHANGED"     // { viewport: Viewport }
-  | "MODE_CHANGED"         // { mode: "select" | "pan" | "connect" }
-  | "UNDO"                 // { entry: HistoryEntry }
-  | "REDO"                 // { entry: HistoryEntry }
-  | "FLOW_ERROR";          // { code: string, message: string }
+  | "FLOW_LOADED" // { version: string }
+  | "FLOW_UPDATED" // { nodes: HierarchyNode[] }
+  | "NODE_SELECTED" // { nodeId: string, node: HierarchyNode }
+  | "NODE_DELETED" // { nodeId: string }
+  | "NODE_ADDED" // { node: HierarchyNode, parentId?: string }
+  | "NODE_MOVED" // { nodeId: string, position: { x, y } }
+  | "VIEWPORT_CHANGED" // { viewport: Viewport }
+  | "MODE_CHANGED" // { mode: "select" | "pan" | "connect" }
+  | "UNDO" // { entry: HistoryEntry }
+  | "REDO" // { entry: HistoryEntry }
+  | "FLOW_ERROR"; // { code: string, message: string }
 ```
 
 ---
@@ -226,42 +258,47 @@ type FlowEventType =
 
 ### Host App → Iframe Editor
 
-```
-Host App
-  │  useFlow().sendFlowData(data, config)
-  ▼
-FlowProvider
-  │  iframe.contentWindow.postMessage(FlowMessage, origin)
-  ▼
-Iframe: MessageReceiverService
-  │  validates origin + Zod schema
-  ▼
-EditorProvider → syncFromIframe()
-  │  setFlowData(data) → deriveFlowState()
-  ▼
-Valtio stores (flowState: nodes, edges, viewport)
-  │
-  ├──────────────────┐
-  ▼                  ▼
-FlowCanvas      EditorSidebar / EditorToolbar
+```mermaid
+sequenceDiagram
+    participant Host as Host App
+    participant FP as FlowProvider
+    participant MRS as MessageReceiverService
+    participant EP as EditorProvider
+    participant Store as Valtio Stores
+    participant Core as @flow/core
+    participant UI as FlowCanvas + Editor
+
+    Host->>FP: sendFlowData(data, config)
+    FP->>MRS: postMessage(FlowMessage)
+    MRS->>MRS: Validate origin + Zod schema
+    MRS->>EP: onMessage(FlowMessage)
+    EP->>Store: setFlowData(data)
+    Store->>Core: deriveFlowState(hierarchy)
+    Core-->>Store: { nodes, edges, viewport }
+    Store-->>UI: Reactive render
 ```
 
 ### Iframe Editor → Host App
 
-```
-User interacts with editor
-  │
-  ▼
-Store action (e.g., deleteNodeWithHistory)
-  │  updates flowState
-  ▼
-MessageReceiverService.sendEvent(FlowEvent)
-  │  window.parent.postMessage(event, origin)
-  ▼
-Host: FlowProvider
-  │  receives event, updates lastEvent
-  ▼
-Host: useFlow().lastEvent
+```mermaid
+sequenceDiagram
+    participant User
+    participant UI as FlowCanvas
+    participant Store as Valtio Store
+    participant MRS as MessageReceiverService
+    participant FP as FlowProvider
+    participant Host as Host App
+
+    User->>UI: Interact (select, delete, move)
+    UI->>Store: Store action
+
+    par Internal
+        Store-->>UI: Re-derive & re-render
+    and External
+        Store->>MRS: sendEvent(FlowEvent)
+        MRS->>FP: parent.postMessage(FlowEvent)
+        FP-->>Host: useFlow().lastEvent updates
+    end
 ```
 
 ---
@@ -270,16 +307,15 @@ Host: useFlow().lastEvent
 
 Theming uses **CSS custom properties** consumed by Tailwind CSS v4, following the shadcn/ui convention.
 
-```
-CSS Custom Properties (globals.css)
-  :root { --background, --primary, ... }
-  .dark { --background, --primary, ... }
-       │ referenced by
-       ▼
-@theme { --color-background: hsl(var(--background)); ... }
-       │ used by
-       ▼
-Components: className="bg-background text-primary"
+```mermaid
+flowchart TD
+    A["globals.css<br/><small>:root { --background, --primary, ... }<br/>.dark { --background, --primary, ... }</small>"]
+    B["Tailwind @theme<br/><small>--color-background: hsl(var(--background))</small>"]
+    C["Components<br/><small>className='bg-background text-primary'</small>"]
+    D["ThemeProvider<br/><small>Toggles .dark class on &lt;html&gt;</small>"]
+
+    A --> B --> C
+    D --> A
 ```
 
 `ThemeProvider` manages theme switching via CSS classes on `<html>`.
@@ -288,19 +324,19 @@ Components: className="bg-background text-primary"
 
 ## Build and Tooling
 
-| Concern            | Tool                          |
-|--------------------|-------------------------------|
-| Package manager    | pnpm (workspace protocol)     |
-| Build              | Vite (apps), tsup (packages)  |
-| Language           | TypeScript (strict mode)      |
-| UI framework       | React                         |
-| State management   | Valtio (editor internals)     |
-| Component library  | shadcn/ui                     |
-| Styling            | Tailwind CSS v4               |
-| Validation         | Zod (editor internals)        |
-| Linting            | ESLint                        |
-| Formatting         | Prettier                      |
-| Flow rendering     | React Flow (@xyflow/react)    |
-| Component docs     | Storybook                     |
-| E2E testing        | Playwright + playwright-bdd   |
-| Testing            | Vitest + React Testing Library|
+| Concern           | Tool                           |
+| ----------------- | ------------------------------ |
+| Package manager   | pnpm (workspace protocol)      |
+| Build             | Vite (apps), tsup (packages)   |
+| Language          | TypeScript (strict mode)       |
+| UI framework      | React                          |
+| State management  | Valtio (editor internals)      |
+| Component library | shadcn/ui                      |
+| Styling           | Tailwind CSS v4                |
+| Validation        | Zod (editor internals)         |
+| Linting           | ESLint                         |
+| Formatting        | Prettier                       |
+| Flow rendering    | React Flow (@xyflow/react)     |
+| Component docs    | Storybook                      |
+| E2E testing       | Playwright + playwright-bdd    |
+| Testing           | Vitest + React Testing Library |

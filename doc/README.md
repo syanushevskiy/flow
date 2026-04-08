@@ -2,14 +2,15 @@
 
 ## Table of Contents
 
-| Document | Description |
-|----------|-------------|
-| [Architecture](./architecture.md) | System architecture, package descriptions, dependency graph, data flow, theming, and build tooling |
-| [Cross-Iframe Architecture](./cross-iframe-architecture.md) | Detailed iframe messaging diagrams, UML sequence flows, provider nesting, message lifecycle, and security |
-| [Guidelines](./guidelines.md) | Component patterns (shadcn/ui + cva), props definition, shared Tailwind styles, valtio state management, and hooks |
-| [Accessibility](./accessibility.md) | WCAG 2.2 AA compliance, keyboard navigation, focus management, ARIA patterns, color contrast, and screen reader support |
-| [Testing](./testing.md) | Test file conventions, valtio store testing, hook testing, component testing, accessibility testing, E2E, and coverage requirements |
-| [Security](./security.md) | Enterprise banking security standards, input sanitization, CSP, audit logging, secrets management, dependency governance, and error handling |
+| Document                                                      | Description                                                                                                                                                              |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Architecture](./architecture.md)                             | System architecture, package descriptions, dependency graph, data flow, theming, and build tooling                                                                       |
+| [Microfrontend Architecture](./microfrontend-architecture.md) | Confluence-ready deep-dive: microfrontend principle, iframe isolation, communication protocol, deployment model, security, and integration guide — with Mermaid diagrams |
+| [Cross-Iframe Architecture](./cross-iframe-architecture.md)   | Detailed iframe messaging diagrams, UML sequence flows, provider nesting, message lifecycle, and security                                                                |
+| [Guidelines](./guidelines.md)                                 | Component patterns (shadcn/ui + cva), props definition, shared Tailwind styles, valtio state management, and hooks                                                       |
+| [Accessibility](./accessibility.md)                           | WCAG 2.2 AA compliance, keyboard navigation, focus management, ARIA patterns, color contrast, and screen reader support                                                  |
+| [Testing](./testing.md)                                       | Test file conventions, valtio store testing, hook testing, component testing, accessibility testing, E2E, and coverage requirements                                      |
+| [Security](./security.md)                                     | Enterprise banking security standards, input sanitization, CSP, audit logging, secrets management, dependency governance, and error handling                             |
 
 ---
 
@@ -36,21 +37,21 @@ flow/
 
 ## Naming Conventions Quick Reference
 
-| Entity | Convention | Example |
-|--------|-----------|---------|
-| Package | `@flow/<name>` | `@flow/core`, `@flow/components` |
-| Component file | `kebab-case.tsx` | `flow-node-card.tsx` |
-| Component name | `PascalCase` | `FlowNodeCard` |
-| Hook file | `use-<name>.ts` | `use-flow-canvas.ts` |
-| Hook name | `camelCase` with `use` prefix | `useFlowCanvas` |
-| Store file | `<domain>.store.ts` | `flow.store.ts` |
-| Action file | `<verb>-<noun>.action.ts` | `delete-node.action.ts` |
-| Service file | `<name>.service.ts` | `message-receiver.service.ts` |
-| Test file | `<source>.test.ts(x)` | `flow.store.test.ts` |
-| Type file | `<domain>.types.ts` | `flow.types.ts` |
-| Style file | `<domain>.ts` (in `lib/styles/`) | `surfaces.ts` |
-| Constant file | `<domain>.constants.ts` | `editor.constants.ts` |
-| Utility file | `<domain>.utils.ts` | `node.utils.ts` |
+| Entity         | Convention                       | Example                          |
+| -------------- | -------------------------------- | -------------------------------- |
+| Package        | `@flow/<name>`                   | `@flow/core`, `@flow/components` |
+| Component file | `kebab-case.tsx`                 | `flow-node-card.tsx`             |
+| Component name | `PascalCase`                     | `FlowNodeCard`                   |
+| Hook file      | `use-<name>.ts`                  | `use-flow-canvas.ts`             |
+| Hook name      | `camelCase` with `use` prefix    | `useFlowCanvas`                  |
+| Store file     | `<domain>.store.ts`              | `flow.store.ts`                  |
+| Action file    | `<verb>-<noun>.action.ts`        | `delete-node.action.ts`          |
+| Service file   | `<name>.service.ts`              | `message-receiver.service.ts`    |
+| Test file      | `<source>.test.ts(x)`            | `flow.store.test.ts`             |
+| Type file      | `<domain>.types.ts`              | `flow.types.ts`                  |
+| Style file     | `<domain>.ts` (in `lib/styles/`) | `surfaces.ts`                    |
+| Constant file  | `<domain>.constants.ts`          | `editor.constants.ts`            |
+| Utility file   | `<domain>.utils.ts`              | `node.utils.ts`                  |
 
 ## File Placement Rules
 
