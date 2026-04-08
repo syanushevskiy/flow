@@ -1,52 +1,83 @@
 import type { FlowDataExample } from "../types";
 
 /**
- * Demonstrates the progress wave animation:
+ * Demonstrates the progress wave animation with parallel branches:
  * 1. A solid ring around every completed (success) node — edges flow into the ring.
  * 2. A running ring wave around the currently active node.
  * 3. A coordinated "comet" that travels from the start node, through every
  *    completed edge AND node ring, and ends at the running node — then repeats.
  *
- * Wave timing: the path is edge → ring → edge → ring → … → edge.
- * Each segment gets an equal time slice within the cycle so the comet speed
- * looks roughly constant.
+ * After validation the flow splits into two parallel branches:
+ *   Branch A (top):    Transform Data → Enrich Payload
+ *   Branch B (bottom): Check Permissions → Audit Log
+ * Both branches merge into the running "Sending Email" node.
+ *
+ * Each branch has its own comet path with identical timing so the
+ * two comets travel in parallel.
  */
 
 const WAVE_CYCLE = 4; // total cycle duration in seconds
 
-// Path segments: e1 → ring(validate) → e2 → ring(transform) → e3 → ring(enrich) → e4
-// 4 edges + 3 rings = 7 segments, each gets 1/7 of the cycle
+// Each branch: 4 edges + 3 rings = 7 segments
 const TOTAL_SEGMENTS = 7;
 const SEG = 1 / TOTAL_SEGMENTS;
+
+// Layout constants
+const COL = 350; // horizontal spacing between columns
+const ROW_OFFSET = 200; // vertical offset for parallel branches
 
 export const progressWaveWorkflow: FlowDataExample = {
   name: "Progress Wave",
   description:
-    "Demonstrates two concurrent animations: a running-node ring wave and a comet that travels from start through completed edges and node rings to the running node.",
+    "Demonstrates progress wave animation with two parallel branches. Each branch has its own comet traveling through completed edges and node rings.",
   data: {
     nodes: [
+      { id: "start", type: "initiation", label: "Trigger", data: { trigger: "webhook" } },
+      { id: "validate", type: "success", label: "Validate Input", data: { action: "validate" } },
+      // Branch A
+      { id: "transform", type: "success", label: "Transform Data", data: { action: "transform" } },
+      { id: "enrich", type: "success", label: "Enrich Payload", data: { action: "enrich" } },
+      // Branch B
+      {
+        id: "permissions",
+        type: "success",
+        label: "Check Permissions",
+        data: { action: "permissions" },
+      },
+      { id: "audit", type: "success", label: "Audit Log", data: { action: "audit" } },
+      // Merge
+      { id: "sending", type: "running", label: "Sending Email", data: { action: "email_send" } },
+      { id: "notify", type: "regular", label: "Send Notification", data: { action: "notify" } },
+      { id: "done", type: "ending", label: "Complete", data: { status: "done" } },
+    ],
+    flatNodes: [
+      // Col 0: start
       {
         id: "start",
         type: "initiation",
-        label: "Trigger",
-        data: { trigger: "webhook" },
+        position: { x: 0, y: ROW_OFFSET },
+        data: { label: "Trigger", trigger: "webhook" },
       },
+      // Col 1: validate (shared)
       {
         id: "validate",
         type: "success",
-        label: "Validate Input",
+        position: { x: COL, y: ROW_OFFSET },
         data: {
+          label: "Validate Input",
           action: "validate",
           ringWaveOffset: 1 * SEG,
           ringWaveSegment: SEG,
           ringWaveCycle: WAVE_CYCLE,
         },
       },
+      // Col 2: branch A (top) + branch B (bottom)
       {
         id: "transform",
         type: "success",
-        label: "Transform Data",
+        position: { x: COL * 2, y: 0 },
         data: {
+          label: "Transform Data",
           action: "transform",
           ringWaveOffset: 3 * SEG,
           ringWaveSegment: SEG,
@@ -54,10 +85,24 @@ export const progressWaveWorkflow: FlowDataExample = {
         },
       },
       {
+        id: "permissions",
+        type: "success",
+        position: { x: COL * 2, y: ROW_OFFSET * 2 },
+        data: {
+          label: "Check Permissions",
+          action: "permissions",
+          ringWaveOffset: 3 * SEG,
+          ringWaveSegment: SEG,
+          ringWaveCycle: WAVE_CYCLE,
+        },
+      },
+      // Col 3: branch A (top) + branch B (bottom)
+      {
         id: "enrich",
         type: "success",
-        label: "Enrich Payload",
+        position: { x: COL * 3, y: 0 },
         data: {
+          label: "Enrich Payload",
           action: "enrich",
           ringWaveOffset: 5 * SEG,
           ringWaveSegment: SEG,
@@ -65,27 +110,40 @@ export const progressWaveWorkflow: FlowDataExample = {
         },
       },
       {
+        id: "audit",
+        type: "success",
+        position: { x: COL * 3, y: ROW_OFFSET * 2 },
+        data: {
+          label: "Audit Log",
+          action: "audit",
+          ringWaveOffset: 5 * SEG,
+          ringWaveSegment: SEG,
+          ringWaveCycle: WAVE_CYCLE,
+        },
+      },
+      // Col 4: merge → sending
+      {
         id: "sending",
         type: "running",
-        label: "Sending Email",
-        data: { action: "email_send" },
+        position: { x: COL * 4, y: ROW_OFFSET },
+        data: { label: "Sending Email", action: "email_send" },
       },
+      // Col 5–6: after running
       {
         id: "notify",
         type: "regular",
-        label: "Send Notification",
-        data: { action: "notify" },
+        position: { x: COL * 5, y: ROW_OFFSET },
+        data: { label: "Send Notification", action: "notify" },
       },
       {
         id: "done",
         type: "ending",
-        label: "Complete",
-        data: { status: "done" },
+        position: { x: COL * 6, y: ROW_OFFSET },
+        data: { label: "Complete", status: "done" },
       },
     ],
     edges: [
-      // --- Wave path: start → validate → transform → enrich → sending ---
-      // Edges occupy segments 0, 2, 4, 6 (even indices)
+      // Shared start
       {
         id: "e1",
         source: "start",
@@ -93,28 +151,51 @@ export const progressWaveWorkflow: FlowDataExample = {
         type: "success",
         data: { waveOffset: 0 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
       },
+      // Branch A: validate → transform → enrich → sending
       {
-        id: "e2",
+        id: "e2a",
         source: "validate",
         target: "transform",
         type: "success",
         data: { waveOffset: 2 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
       },
       {
-        id: "e3",
+        id: "e3a",
         source: "transform",
         target: "enrich",
         type: "success",
         data: { waveOffset: 4 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
       },
       {
-        id: "e4",
+        id: "e4a",
         source: "enrich",
         target: "sending",
         type: "running",
         data: { waveOffset: 6 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
       },
-      // --- After running node: no wave data ---
+      // Branch B: validate → permissions → audit → sending
+      {
+        id: "e2b",
+        source: "validate",
+        target: "permissions",
+        type: "success",
+        data: { waveOffset: 2 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
+      },
+      {
+        id: "e3b",
+        source: "permissions",
+        target: "audit",
+        type: "success",
+        data: { waveOffset: 4 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
+      },
+      {
+        id: "e4b",
+        source: "audit",
+        target: "sending",
+        type: "running",
+        data: { waveOffset: 6 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
+      },
+      // After running node: no wave data
       { id: "e5", source: "sending", target: "notify", type: "animated" },
       { id: "e6", source: "notify", target: "done", type: "animated" },
     ],

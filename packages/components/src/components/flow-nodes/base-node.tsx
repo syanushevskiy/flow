@@ -202,8 +202,15 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
 
         {/* Status tag */}
         {ringStatus && (
-          <div className={cn("flex justify-end px-3 pt-1", STATUS_TAGS[ringStatus].color)}>
-            <span className="text-xs font-medium">{STATUS_TAGS[ringStatus].label}</span>
+          <div className="flex justify-end px-3 -mt-1">
+            <span
+              className={cn(
+                "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
+                STATUS_TAGS[ringStatus].tagClass,
+              )}
+            >
+              {STATUS_TAGS[ringStatus].label}
+            </span>
           </div>
         )}
 

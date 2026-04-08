@@ -2,6 +2,20 @@ import type { HierarchyNode, FlowNode } from "../types/flow.types";
 import { NODE_WIDTH, NODE_HEIGHT, HORIZONTAL_GAP, VERTICAL_GAP } from "../constants/layout";
 
 export function flattenHierarchy(hierarchy: HierarchyNode[]): FlowNode[] {
+  const isFlat = hierarchy.every((n) => !n.children?.length);
+
+  if (isFlat) {
+    return hierarchy.map((node, index) => ({
+      id: node.id,
+      type: node.type,
+      position: {
+        x: index * (NODE_WIDTH + HORIZONTAL_GAP),
+        y: 0,
+      },
+      data: { ...node.data, label: node.label },
+    }));
+  }
+
   const nodes: FlowNode[] = [];
   let yOffset = 0;
 

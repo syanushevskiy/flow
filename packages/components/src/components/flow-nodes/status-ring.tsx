@@ -24,10 +24,22 @@ export interface RingWaveData {
 
 export type RingStatus = "success" | "running" | "failed";
 
-export const STATUS_TAGS: Record<RingStatus, { label: string; color: string }> = {
-  success: { label: "Completed", color: "text-node-success" },
-  failed: { label: "Failed", color: "text-node-failed" },
-  running: { label: "Attempted", color: "text-node-running" },
+export const STATUS_TAGS: Record<RingStatus, { label: string; color: string; tagClass: string }> = {
+  success: {
+    label: "Completed",
+    color: "text-node-success",
+    tagClass: "bg-node-success/10 text-node-success ring-node-success/30",
+  },
+  failed: {
+    label: "Failed",
+    color: "text-node-failed",
+    tagClass: "bg-node-failed/10 text-node-failed ring-node-failed/30",
+  },
+  running: {
+    label: "Attempted",
+    color: "text-node-running",
+    tagClass: "bg-node-running/10 text-node-running ring-node-running/30",
+  },
 };
 
 export function StatusRing({
