@@ -35,8 +35,8 @@ export const progressWaveWorkflow: FlowDataExample = {
       { id: "start", type: "initiation", label: "Trigger", data: { trigger: "webhook" } },
       { id: "validate", type: "success", label: "Validate Input", data: { action: "validate" } },
       // Branch A
-      { id: "transform", type: "success", label: "Transform Data", data: { action: "transform" } },
-      { id: "enrich", type: "success", label: "Enrich Payload", data: { action: "enrich" } },
+      { id: "transform", type: "regular", label: "Transform Data", data: { action: "transform" } },
+      { id: "enrich", type: "regular", label: "Enrich Payload", data: { action: "enrich" } },
       // Branch B
       {
         id: "permissions",
@@ -74,15 +74,9 @@ export const progressWaveWorkflow: FlowDataExample = {
       // Col 2: branch A (top) + branch B (bottom)
       {
         id: "transform",
-        type: "success",
+        type: "regular",
         position: { x: COL * 2, y: 0 },
-        data: {
-          label: "Transform Data",
-          action: "transform",
-          ringWaveOffset: 3 * SEG,
-          ringWaveSegment: SEG,
-          ringWaveCycle: WAVE_CYCLE,
-        },
+        data: { label: "Transform Data", action: "transform" },
       },
       {
         id: "permissions",
@@ -99,15 +93,9 @@ export const progressWaveWorkflow: FlowDataExample = {
       // Col 3: branch A (top) + branch B (bottom)
       {
         id: "enrich",
-        type: "success",
+        type: "regular",
         position: { x: COL * 3, y: 0 },
-        data: {
-          label: "Enrich Payload",
-          action: "enrich",
-          ringWaveOffset: 5 * SEG,
-          ringWaveSegment: SEG,
-          ringWaveCycle: WAVE_CYCLE,
-        },
+        data: { label: "Enrich Payload", action: "enrich" },
       },
       {
         id: "audit",
@@ -151,28 +139,10 @@ export const progressWaveWorkflow: FlowDataExample = {
         type: "success",
         data: { waveOffset: 0 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
       },
-      // Branch A: validate → transform → enrich → sending
-      {
-        id: "e2a",
-        source: "validate",
-        target: "transform",
-        type: "success",
-        data: { waveOffset: 2 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
-      },
-      {
-        id: "e3a",
-        source: "transform",
-        target: "enrich",
-        type: "success",
-        data: { waveOffset: 4 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
-      },
-      {
-        id: "e4a",
-        source: "enrich",
-        target: "sending",
-        type: "running",
-        data: { waveOffset: 6 * SEG, waveSegment: SEG, waveCycle: WAVE_CYCLE },
-      },
+      // Branch A: validate → transform → enrich → sending (regular/pending path)
+      { id: "e2a", source: "validate", target: "transform", type: "animated" },
+      { id: "e3a", source: "transform", target: "enrich", type: "animated" },
+      { id: "e4a", source: "enrich", target: "sending", type: "animated" },
       // Branch B: validate → permissions → audit → sending
       {
         id: "e2b",
