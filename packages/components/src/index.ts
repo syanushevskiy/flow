@@ -13,12 +13,7 @@ export { Button, buttonVariants, type ButtonProps } from "./components/button";
 export { Input, type InputProps } from "./components/input";
 export { Label } from "./components/label";
 export { Separator } from "./components/separator";
-export {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-  TooltipProvider,
-} from "./components/tooltip";
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./components/tooltip";
 export {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -28,7 +23,27 @@ export {
   DropdownMenuSeparator,
 } from "./components/dropdown-menu";
 
-// Flow node types (React Flow)
+// Flow node primitives & building blocks (React Flow)
+export {
+  NodePrimitive,
+  baseNodeVariants,
+  NodeFold,
+  NodeHeader,
+  NodeStatusTag,
+  statusTagVariants,
+  NodeActions,
+  StatusRing,
+  RING_GAP,
+} from "./components/flow-nodes";
+export type {
+  NodePrimitiveProps,
+  NodeFoldProps,
+  NodeHeaderProps,
+  NodeStatusTagProps,
+  NodeActionsProps,
+} from "./components/flow-nodes";
+
+// Flow node composed types (React Flow)
 export {
   BaseNode,
   InitiationNode,
@@ -39,16 +54,16 @@ export {
   SuccessNode,
   NodeActionContext,
   useNodeActions,
+  createFlowNode,
   nodeTypes,
 } from "./components/flow-nodes";
-export type { BaseNodeProps, RingStatus, RingWaveData } from "./components/flow-nodes";
-export type { NodeActionCallbacks } from "./components/flow-nodes";
+export type {
+  BaseNodeProps,
+  RingStatus,
+  RingWaveData,
+  NodeActionCallbacks,
+  FlowNodeConfig,
+} from "./components/flow-nodes";
 
 // Edge types (React Flow)
-export {
-  AnimatedEdge,
-  SuccessEdge,
-  RunningEdge,
-  FailedEdge,
-  edgeTypes,
-} from "./components/edges";
+export { AnimatedEdge, SuccessEdge, RunningEdge, FailedEdge, edgeTypes } from "./components/edges";

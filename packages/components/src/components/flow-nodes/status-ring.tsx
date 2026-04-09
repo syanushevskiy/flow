@@ -1,4 +1,5 @@
 import { generateCometSvg } from "../../lib/generate-comet-svg";
+import { NODE_WIDTH } from "./node-constants";
 
 export const RING_GAP = 20;
 const NODE_RADIUS = 8; // rounded-lg
@@ -15,6 +16,7 @@ const WAVE_GLOW_COLORS: Record<string, string> = {
   running: "hsl(var(--node-running) / 0.8)",
 };
 
+/** Data driving the animated comet wave around a status ring. */
 export interface RingWaveData {
   offset: number;
   segment: number;
@@ -22,23 +24,21 @@ export interface RingWaveData {
   tailCount?: number;
 }
 
+/** Visual status of a flow node's ring indicator. */
 export type RingStatus = "success" | "running" | "failed";
 
-export const STATUS_TAGS: Record<RingStatus, { label: string; color: string; tagClass: string }> = {
+export const STATUS_TAGS: Record<RingStatus, { label: string; color: string }> = {
   success: {
     label: "Completed",
     color: "text-node-success",
-    tagClass: "bg-node-success/10 text-node-success ring-node-success/30",
   },
   failed: {
     label: "Failed",
     color: "text-node-failed",
-    tagClass: "bg-node-failed/10 text-node-failed ring-node-failed/30",
   },
   running: {
     label: "Attempted",
     color: "text-node-running",
-    tagClass: "bg-node-running/10 text-node-running ring-node-running/30",
   },
 };
 
@@ -47,13 +47,12 @@ export function StatusRing({
   height,
   ringWave,
 }: {
-  status: string;
+  status: RingStatus;
   height: number;
   ringWave?: RingWaveData;
 }) {
   const color = RING_COLORS[status];
-  const nodeWidth = 240;
-  const svgW = nodeWidth + (RING_GAP + RING_STROKE) * 2;
+  const svgW = NODE_WIDTH + (RING_GAP + RING_STROKE) * 2;
   const svgH = height + (RING_GAP + RING_STROKE) * 2;
   const offset = RING_GAP + RING_STROKE;
 

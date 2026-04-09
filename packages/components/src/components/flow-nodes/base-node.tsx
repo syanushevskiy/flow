@@ -1,33 +1,51 @@
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
-import { Handle, Position } from "@xyflow/react";
-import { Settings, Plus, X } from "lucide-react";
-import { cn } from "../../lib/cn";
-import {
-  RING_GAP,
-  StatusRing,
-  STATUS_TAGS,
-  type RingStatus,
-  type RingWaveData,
-} from "./status-ring";
+import { type VariantProps } from "class-variance-authority";
+import { RING_GAP, StatusRing, type RingStatus, type RingWaveData } from "./status-ring";
 import { useNodeActions } from "./node-action-context";
+import { NodePrimitive, baseNodeVariants } from "./node-primitive";
+import { NodeFold } from "./node-fold";
+import { NodeHeader } from "./node-header";
+import { NodeStatusTag } from "./node-status-tag";
+import { NodeActions } from "./node-actions";
 
 export type { RingStatus, RingWaveData } from "./status-ring";
 
 export interface BaseNodeProps {
+  /** Unique node identifier used for action callbacks. */
   nodeId: string;
+  /** Content rendered inside the node body slot. */
   children?: ReactNode;
+  /** Additional CSS classes merged onto the root element. */
   className?: string;
+  /** Whether the node is currently selected in the flow. */
   selected?: boolean;
+  /** Show the right-side source handle. */
   showSourceHandle?: boolean;
+  /** Show the left-side target handle. */
   showTargetHandle?: boolean;
+  /** Enables the coloured status ring around the node. */
   ringStatus?: RingStatus;
+  /** Animated wave data for the status ring (e.g. running progress). */
   ringWave?: RingWaveData;
+  /** Primary label displayed in the node header. */
   title?: string;
+  /** Secondary label displayed below the title. */
   subtitle?: string;
+  /** Custom footer content — replaces the default Settings / Link stage buttons when provided. */
+  actions?: ReactNode;
+  /** Override the default status tag label (e.g. "Completed", "Failed"). */
+  statusLabel?: string;
+  /** Visual variant controlling the node's border accent. */
+  variant?: VariantProps<typeof baseNodeVariants>["variant"];
 }
 
-const FOLD_SIZE = 32;
-
+/**
+ * Fully-composed flow node that assembles {@link NodePrimitive} with fold corner,
+ * header, status ring, status tag, and action footer.
+ *
+ * Reads callbacks from {@link NodeActionContext} automatically.
+ * For a minimal shell without any opinionated content, use {@link NodePrimitive} directly.
+ */
 export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
   (
     {
@@ -41,6 +59,9 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       ringWave,
       title,
       subtitle,
+      actions: actionSlot,
+      statusLabel,
+      variant,
     },
     ref,
   ) => {
@@ -64,8 +85,6 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       if (typeof ref === "function") ref(node);
       else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
     };
-
-    const handleOffset = ringStatus ? RING_GAP : 0;
 
     // Derive action bindings from context
     const onClose = actions.onClose ? () => actions.onClose!(nodeId) : undefined;
@@ -93,157 +112,47 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     const onEditBlur = actions.onEditBlur;
 
     return (
-      <div
+      <NodePrimitive
         ref={setRefs}
-        className={cn(
-          "relative w-[240px] rounded-lg border bg-card shadow-sm text-card-foreground",
-          selected && "ring-2 ring-primary",
-          className,
-        )}
+        nodeId={nodeId}
+        variant={variant}
+        className={className}
+        selected={selected}
+        showSourceHandle={showSourceHandle}
+        showTargetHandle={showTargetHandle}
+        handleOffset={ringStatus ? RING_GAP : 0}
         style={ringStatus ? { overflow: "visible" } : undefined}
       >
         {ringStatus && <StatusRing status={ringStatus} height={nodeHeight} ringWave={ringWave} />}
 
-        {showTargetHandle && (
-          <Handle
-            type="target"
-            position={Position.Left}
-            style={handleOffset ? { left: -handleOffset } : undefined}
-          />
-        )}
+        <NodeFold onClose={onClose} />
 
-        {/* Folded corner triangle */}
-        <svg
-          className="absolute top-0 right-0 pointer-events-none"
-          width={FOLD_SIZE}
-          height={FOLD_SIZE}
-          viewBox={`0 0 ${FOLD_SIZE} ${FOLD_SIZE}`}
-        >
-          <path
-            d={`M0 0 L${FOLD_SIZE} ${FOLD_SIZE} L${FOLD_SIZE} 0 Z`}
-            className="fill-muted stroke-border"
-            strokeWidth="1"
-          />
-        </svg>
-        {/* Close button inside the folded triangle area */}
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-0.5 right-0.5 flex h-4 w-4 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-          aria-label="Close node"
-        >
-          <X className="h-2.5 w-2.5" />
-        </button>
-
-        {/* Centered title and subtitle */}
         {title && (
-          <div className="flex flex-col items-center justify-center px-3 pt-4 pb-2 min-h-[60px]">
-            {isEditingTitle ? (
-              <input
-                className="text-sm font-bold text-center w-full bg-transparent border-b border-primary outline-none"
-                defaultValue={title}
-                autoFocus
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={(e) => e.stopPropagation()}
-                onBlur={(e) => {
-                  onTitleChange?.(e.target.value);
-                  onEditBlur?.();
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    onTitleChange?.((e.target as HTMLInputElement).value);
-                    onEditBlur?.();
-                  }
-                  if (e.key === "Escape") onEditBlur?.();
-                }}
-              />
-            ) : (
-              <span
-                className="text-sm font-bold leading-tight text-center"
-                onDoubleClick={onTitleDoubleClick}
-              >
-                {title}
-              </span>
-            )}
-            {isEditingSubtitle ? (
-              <input
-                className="text-xs text-center w-full bg-transparent border-b border-primary outline-none mt-0.5"
-                defaultValue={subtitle}
-                autoFocus
-                onMouseDown={(e) => e.stopPropagation()}
-                onClick={(e) => e.stopPropagation()}
-                onBlur={(e) => {
-                  onSubtitleChange?.(e.target.value);
-                  onEditBlur?.();
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    onSubtitleChange?.((e.target as HTMLInputElement).value);
-                    onEditBlur?.();
-                  }
-                  if (e.key === "Escape") onEditBlur?.();
-                }}
-              />
-            ) : (
-              subtitle && (
-                <span
-                  className="text-xs text-muted-foreground text-center mt-0.5"
-                  onDoubleClick={onSubtitleDoubleClick}
-                >
-                  {subtitle}
-                </span>
-              )
-            )}
-          </div>
+          <NodeHeader
+            title={title}
+            subtitle={subtitle}
+            isEditingTitle={isEditingTitle}
+            isEditingSubtitle={isEditingSubtitle}
+            onTitleDoubleClick={onTitleDoubleClick}
+            onSubtitleDoubleClick={onSubtitleDoubleClick}
+            onTitleChange={onTitleChange}
+            onSubtitleChange={onSubtitleChange}
+            onEditBlur={onEditBlur}
+          />
         )}
 
-        {/* Content slot */}
         {children && <div className="px-3 py-2">{children}</div>}
 
-        {/* Status tag */}
-        {ringStatus && (
-          <div className="flex justify-end px-3 -mt-1">
-            <span
-              className={cn(
-                "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
-                STATUS_TAGS[ringStatus].tagClass,
-              )}
-            >
-              {STATUS_TAGS[ringStatus].label}
-            </span>
-          </div>
-        )}
+        {ringStatus && <NodeStatusTag status={ringStatus} label={statusLabel} />}
 
-        {/* Action buttons */}
-        <div className="flex items-center justify-between border-t px-3 py-2">
-          <button
-            type="button"
-            onClick={onSettingsClick}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Settings"
-          >
-            <Settings className="h-3 w-3" />
-            Settings
-          </button>
-          <button
-            type="button"
-            onClick={onLinkStageClick}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
-            aria-label="Link stage"
-          >
-            <Plus className="h-3 w-3" />
-            Link stage
-          </button>
-        </div>
-
-        {showSourceHandle && (
-          <Handle
-            type="source"
-            position={Position.Right}
-            style={handleOffset ? { right: -handleOffset } : undefined}
-          />
+        {actionSlot !== undefined ? (
+          actionSlot && (
+            <div className="flex items-center justify-between border-t px-3 py-2">{actionSlot}</div>
+          )
+        ) : (
+          <NodeActions onSettingsClick={onSettingsClick} onLinkStageClick={onLinkStageClick} />
         )}
-      </div>
+      </NodePrimitive>
     );
   },
 );

@@ -5,14 +5,33 @@ import { RunningNode } from "./running-node";
 import { FailedNode } from "./failed-node";
 import { SuccessNode } from "./success-node";
 
+// Primitive shell
+export { NodePrimitive, baseNodeVariants, type NodePrimitiveProps } from "./node-primitive";
+
+// Composed node
 export { BaseNode, type BaseNodeProps } from "./base-node";
-export { type RingStatus, type RingWaveData } from "./status-ring";
+
+// Building blocks
+export { NodeFold, type NodeFoldProps } from "./node-fold";
+export { NodeHeader, type NodeHeaderProps } from "./node-header";
+export { NodeStatusTag, statusTagVariants, type NodeStatusTagProps } from "./node-status-tag";
+export { NodeActions, type NodeActionsProps } from "./node-actions";
+
+// Ring
+export { StatusRing, RING_GAP, type RingStatus, type RingWaveData } from "./status-ring";
+
+// Factory
+export { createFlowNode, type FlowNodeConfig } from "./create-flow-node";
+
+// Concrete node types
 export { InitiationNode } from "./initiation-node";
 export { EndingNode } from "./ending-node";
 export { RegularNode } from "./regular-node";
 export { RunningNode } from "./running-node";
 export { FailedNode } from "./failed-node";
 export { SuccessNode } from "./success-node";
+
+// Context
 export { NodeActionContext, useNodeActions, type NodeActionCallbacks } from "./node-action-context";
 
 export const nodeTypes = {

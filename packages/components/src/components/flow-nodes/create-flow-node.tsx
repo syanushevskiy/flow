@@ -1,18 +1,42 @@
 import { forwardRef } from "react";
 import { type NodeProps } from "@xyflow/react";
-import { BaseNode } from "./base-node";
+import { BaseNode, type BaseNodeProps } from "./base-node";
 import { type RingStatus, type RingWaveData } from "./status-ring";
 
-interface FlowNodeConfig {
+/** Configuration for creating a pre-configured flow node component via {@link createFlowNode}. */
+export interface FlowNodeConfig {
+  /** React `displayName` assigned to the returned component. */
   displayName: string;
+  /** Fixed ring status applied to every instance of this node type. */
   ringStatus?: RingStatus;
+  /** When `true`, the node reads `ringWave*` fields from `data` to animate the status ring. */
   hasRingWave?: boolean;
+  /** Additional CSS classes forwarded to {@link BaseNode}. */
   className?: string;
+  /** Show the right-side source handle (default `true`). */
   showSourceHandle?: boolean;
+  /** Show the left-side target handle (default `true`). */
   showTargetHandle?: boolean;
+  /** Fallback subtitle used when `data.subtitle` and `data.type` are both absent. */
   defaultSubtitle: string;
+  /** Visual variant controlling the node's border accent. */
+  variant?: BaseNodeProps["variant"];
 }
 
+/**
+ * Factory that returns a React Flow–compatible node component pre-configured
+ * with the given {@link FlowNodeConfig}.
+ *
+ * @example
+ * ```ts
+ * export const MyNode = createFlowNode({
+ *   displayName: "MyNode",
+ *   variant: "initiation",
+ *   showTargetHandle: false,
+ *   defaultSubtitle: "start",
+ * });
+ * ```
+ */
 export function createFlowNode(config: FlowNodeConfig) {
   const {
     displayName,
@@ -22,6 +46,7 @@ export function createFlowNode(config: FlowNodeConfig) {
     showSourceHandle,
     showTargetHandle,
     defaultSubtitle,
+    variant,
   } = config;
 
   const Component = forwardRef<HTMLDivElement, NodeProps>(({ id, data, selected }, ref) => {
@@ -47,6 +72,7 @@ export function createFlowNode(config: FlowNodeConfig) {
         className={className}
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
+        variant={variant}
       />
     );
   });

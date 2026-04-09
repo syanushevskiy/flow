@@ -1,16 +1,28 @@
 import { createContext, useContext } from "react";
 
+/** Callbacks provided via context to all flow nodes inside a `NodeActionContext.Provider`. */
 export interface NodeActionCallbacks {
+  /** Called when the user clicks a node's settings button. */
   onSettingsClick?: (nodeId: string) => void;
+  /** Called when the user clicks the "Link stage" button. */
   onLinkStageClick?: (nodeId: string) => void;
+  /** Called when the user clicks the close (×) button on a node. */
   onClose?: (nodeId: string) => void;
+  /** When `true`, titles and subtitles become editable on double-click. */
   isEditMode?: boolean;
+  /** ID of the node whose title or subtitle is currently being edited. */
   editingNodeId?: string | null;
+  /** Which field is being edited on the active node. */
   editingField?: "title" | "subtitle" | null;
+  /** Called when the user double-clicks a node title in edit mode. */
   onTitleDoubleClick?: (nodeId: string) => void;
+  /** Called when the user double-clicks a node subtitle in edit mode. */
   onSubtitleDoubleClick?: (nodeId: string) => void;
+  /** Called with the new title value when an inline edit is committed. */
   onTitleChange?: (nodeId: string, value: string) => void;
+  /** Called with the new subtitle value when an inline edit is committed. */
   onSubtitleChange?: (nodeId: string, value: string) => void;
+  /** Called when an inline edit field loses focus or the user presses Escape. */
   onEditBlur?: () => void;
 }
 
