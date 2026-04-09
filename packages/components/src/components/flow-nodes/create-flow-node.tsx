@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { type NodeProps } from "@xyflow/react";
 import { BaseNode, type BaseNodeProps } from "./base-node";
 import { type RingStatus, type RingWaveData } from "./status-ring";
+import { type NodeMode } from "./node-actions";
 
 /** Configuration for creating a pre-configured flow node component via {@link createFlowNode}. */
 export interface FlowNodeConfig {
@@ -21,6 +22,8 @@ export interface FlowNodeConfig {
   defaultSubtitle: string;
   /** Visual variant controlling the node's border accent. */
   variant?: BaseNodeProps["variant"];
+  /** Default operating mode for action buttons. Can be overridden per-node via `data.mode`. */
+  mode?: NodeMode;
 }
 
 /**
@@ -47,6 +50,7 @@ export function createFlowNode(config: FlowNodeConfig) {
     showTargetHandle,
     defaultSubtitle,
     variant,
+    mode: configMode,
   } = config;
 
   const Component = forwardRef<HTMLDivElement, NodeProps>(({ id, data, selected }, ref) => {
@@ -73,6 +77,7 @@ export function createFlowNode(config: FlowNodeConfig) {
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
         variant={variant}
+        mode={(data.mode as NodeMode) ?? configMode}
       />
     );
   });

@@ -6,7 +6,8 @@ import { NodePrimitive, baseNodeVariants } from "./node-primitive";
 import { NodeFold } from "./node-fold";
 import { NodeHeader } from "./node-header";
 import { NodeStatusTag } from "./node-status-tag";
-import { NodeActions } from "./node-actions";
+import { NodeActions, type NodeMode } from "./node-actions";
+import { composeRefs } from "../../lib/compose-refs";
 
 export type { RingStatus, RingWaveData } from "./status-ring";
 
@@ -37,6 +38,8 @@ export interface BaseNodeProps {
   statusLabel?: string;
   /** Visual variant controlling the node's border accent. */
   variant?: VariantProps<typeof baseNodeVariants>["variant"];
+  /** Operating mode that determines which action buttons are displayed (default `"edit"`). */
+  mode?: NodeMode;
 }
 
 /**
@@ -62,6 +65,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       actions: actionSlot,
       statusLabel,
       variant,
+      mode,
     },
     ref,
   ) => {
@@ -79,13 +83,6 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       return () => obs.disconnect();
     }, [ringStatus]);
 
-    // Merge refs
-    const setRefs = (node: HTMLDivElement | null) => {
-      (innerRef as React.MutableRefObject<HTMLDivElement | null>).current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) (ref as React.MutableRefObject<HTMLDivElement | null>).current = node;
-    };
-
     // Derive action bindings from context
     const onClose = actions.onClose ? () => actions.onClose!(nodeId) : undefined;
     const onSettingsClick = actions.onSettingsClick
@@ -93,6 +90,13 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       : undefined;
     const onLinkStageClick = actions.onLinkStageClick
       ? () => actions.onLinkStageClick!(nodeId)
+      : undefined;
+    const onDisplayClick = actions.onDisplayClick
+      ? () => actions.onDisplayClick!(nodeId)
+      : undefined;
+    const onSubmitClick = actions.onSubmitClick ? () => actions.onSubmitClick!(nodeId) : undefined;
+    const onMonitorClick = actions.onMonitorClick
+      ? () => actions.onMonitorClick!(nodeId)
       : undefined;
     const isEditingTitle = actions.editingNodeId === nodeId && actions.editingField === "title";
     const isEditingSubtitle =
@@ -113,7 +117,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
 
     return (
       <NodePrimitive
-        ref={setRefs}
+        ref={composeRefs(ref, innerRef)}
         nodeId={nodeId}
         variant={variant}
         className={className}
@@ -122,6 +126,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         showTargetHandle={showTargetHandle}
         handleOffset={ringStatus ? RING_GAP : 0}
         style={ringStatus ? { overflow: "visible" } : undefined}
+        data-status={ringStatus}
       >
         {ringStatus && <StatusRing status={ringStatus} height={nodeHeight} ringWave={ringWave} />}
 
@@ -150,7 +155,14 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
             <div className="flex items-center justify-between border-t px-3 py-2">{actionSlot}</div>
           )
         ) : (
-          <NodeActions onSettingsClick={onSettingsClick} onLinkStageClick={onLinkStageClick} />
+          <NodeActions
+            mode={mode}
+            onSettingsClick={onSettingsClick}
+            onLinkStageClick={onLinkStageClick}
+            onDisplayClick={onDisplayClick}
+            onSubmitClick={onSubmitClick}
+            onMonitorClick={onMonitorClick}
+          />
         )}
       </NodePrimitive>
     );

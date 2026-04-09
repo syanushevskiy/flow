@@ -6,6 +6,12 @@ export interface NodeActionCallbacks {
   onSettingsClick?: (nodeId: string) => void;
   /** Called when the user clicks the "Link stage" button. */
   onLinkStageClick?: (nodeId: string) => void;
+  /** Called when the user clicks the "Display" button (readable mode). */
+  onDisplayClick?: (nodeId: string) => void;
+  /** Called when the user clicks the "Submit" button (submit mode). */
+  onSubmitClick?: (nodeId: string) => void;
+  /** Called when the user clicks the "Monitor" button (submit mode). */
+  onMonitorClick?: (nodeId: string) => void;
   /** Called when the user clicks the close (×) button on a node. */
   onClose?: (nodeId: string) => void;
   /** When `true`, titles and subtitles become editable on double-click. */

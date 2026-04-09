@@ -23,7 +23,9 @@ describe("BaseNode", () => {
   it("renders without title or subtitle", () => {
     const { container } = renderWithProvider(<BaseNode nodeId="n1" />);
 
-    expect(container.querySelector(".w-\\[240px\\]")).toBeInTheDocument();
+    const node = container.firstElementChild as HTMLElement;
+    expect(node).toBeInTheDocument();
+    expect(node).toHaveAttribute("data-variant", "default");
   });
 
   it("renders children in content slot", () => {
@@ -111,6 +113,50 @@ describe("BaseNode", () => {
     expect(() => {
       fireEvent.click(screen.getByLabelText("Link stage"));
     }).not.toThrow();
+  });
+
+  // -- Mode-based actions --
+
+  it("renders Display button in readable mode", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="readable" />);
+
+    expect(screen.getByLabelText("Display")).toBeInTheDocument();
+    expect(screen.getByText("Display")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Settings")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Link stage")).not.toBeInTheDocument();
+  });
+
+  it("calls onDisplayClick with nodeId in readable mode", () => {
+    const onDisplayClick = vi.fn();
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="readable" />, { onDisplayClick });
+
+    fireEvent.click(screen.getByLabelText("Display"));
+    expect(onDisplayClick).toHaveBeenCalledWith("n1");
+  });
+
+  it("renders Submit and Monitor buttons in submit mode", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="submit" />);
+
+    expect(screen.getByLabelText("Submit")).toBeInTheDocument();
+    expect(screen.getByLabelText("Monitor")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Settings")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Link stage")).not.toBeInTheDocument();
+  });
+
+  it("calls onSubmitClick with nodeId in submit mode", () => {
+    const onSubmitClick = vi.fn();
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="submit" />, { onSubmitClick });
+
+    fireEvent.click(screen.getByLabelText("Submit"));
+    expect(onSubmitClick).toHaveBeenCalledWith("n1");
+  });
+
+  it("calls onMonitorClick with nodeId in submit mode", () => {
+    const onMonitorClick = vi.fn();
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="submit" />, { onMonitorClick });
+
+    fireEvent.click(screen.getByLabelText("Monitor"));
+    expect(onMonitorClick).toHaveBeenCalledWith("n1");
   });
 
   it("applies custom className", () => {

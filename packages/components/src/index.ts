@@ -41,6 +41,8 @@ export type {
   NodeHeaderProps,
   NodeStatusTagProps,
   NodeActionsProps,
+  NodeMode,
+  StatusRingProps,
 } from "./components/flow-nodes";
 
 // Flow node composed types (React Flow)

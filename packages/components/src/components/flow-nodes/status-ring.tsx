@@ -42,15 +42,18 @@ export const STATUS_TAGS: Record<RingStatus, { label: string; color: string }> =
   },
 };
 
-export function StatusRing({
-  status,
-  height,
-  ringWave,
-}: {
+/** Props for the {@link StatusRing} SVG overlay. */
+export interface StatusRingProps {
+  /** Which status colour to use for the ring. */
   status: RingStatus;
+  /** Measured height of the wrapped node (drives ring sizing). */
   height: number;
+  /** Optional animated comet wave data. */
   ringWave?: RingWaveData;
-}) {
+}
+
+/** Animated SVG ring rendered around a flow node to indicate status. */
+export function StatusRing({ status, height, ringWave }: StatusRingProps) {
   const color = RING_COLORS[status];
   const svgW = NODE_WIDTH + (RING_GAP + RING_STROKE) * 2;
   const svgH = height + (RING_GAP + RING_STROKE) * 2;

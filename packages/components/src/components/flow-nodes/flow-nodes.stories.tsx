@@ -9,6 +9,7 @@ import { NodeStatusTag } from "./node-status-tag";
 import { NodeActions } from "./node-actions";
 import { StatusRing, RING_GAP, type RingStatus } from "./status-ring";
 import { BaseNode, type BaseNodeProps } from "./base-node";
+import type { NodeMode } from "./node-actions";
 import { nodeTypes } from "./index";
 
 /* -------------------------------------------------------------------------- */
@@ -140,7 +141,7 @@ export const CherryPickComposition: Story = {
 
 type PlaygroundArgs = Pick<
   BaseNodeProps,
-  "title" | "subtitle" | "selected" | "variant" | "showSourceHandle" | "showTargetHandle"
+  "title" | "subtitle" | "selected" | "variant" | "showSourceHandle" | "showTargetHandle" | "mode"
 > & {
   ringStatus: RingStatus | "none";
 };
@@ -153,6 +154,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     selected: false,
     ringStatus: "none",
     variant: "default",
+    mode: "edit",
     showSourceHandle: true,
     showTargetHandle: true,
   },
@@ -168,6 +170,10 @@ export const Playground: StoryObj<PlaygroundArgs> = {
       control: "select",
       options: ["default", "initiation", "ending"],
     },
+    mode: {
+      control: "select",
+      options: ["edit", "readable", "submit"],
+    },
     showSourceHandle: { control: "boolean" },
     showTargetHandle: { control: "boolean" },
   },
@@ -182,6 +188,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
           selected={args.selected}
           ringStatus={status}
           variant={args.variant}
+          mode={args.mode}
           showSourceHandle={args.showSourceHandle}
           showTargetHandle={args.showTargetHandle}
         />
@@ -291,6 +298,49 @@ export const WithChildren: Story = {
         </div>
       </BaseNode>
     </FlowWrapper>
+  ),
+};
+
+/* -------------------------------------------------------------------------- */
+/*  Node Modes                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export const NodeModes: Story = {
+  name: "Node Modes",
+  render: () => (
+    <ReactFlowProvider>
+      <div className="flex gap-12 p-8">
+        {(["edit", "readable", "submit"] as NodeMode[]).map((mode) => (
+          <div key={mode} className="flex flex-col items-center gap-2">
+            <div style={{ height: 220, width: 340 }}>
+              <ReactFlow
+                nodeTypes={{
+                  [`demo-${mode}`]: () => (
+                    <BaseNode
+                      nodeId={`mode-${mode}`}
+                      title={mode.charAt(0).toUpperCase() + mode.slice(1)}
+                      subtitle={`${mode} mode`}
+                      mode={mode}
+                    />
+                  ),
+                }}
+                nodes={[
+                  {
+                    id: mode,
+                    type: `demo-${mode}`,
+                    position: { x: 40, y: 20 },
+                    data: {},
+                  },
+                ]}
+                edges={[]}
+                fitView
+              />
+            </div>
+            <span className="text-xs text-muted-foreground">{mode}</span>
+          </div>
+        ))}
+      </div>
+    </ReactFlowProvider>
   ),
 };
 
