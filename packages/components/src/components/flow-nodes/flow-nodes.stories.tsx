@@ -73,7 +73,6 @@ export const PrimitiveMinimal: Story = {
 /* -------------------------------------------------------------------------- */
 
 export const CustomNodeStyle: Story = {
-  name: "Custom Node Style",
   render: () => (
     <FlowWrapper>
       <NodePrimitive nodeId="custom-1" variant="initiation">
@@ -245,7 +244,6 @@ export const StatusRingDemo: Story = {
 /* -------------------------------------------------------------------------- */
 
 export const CustomActions: Story = {
-  name: "Custom Actions",
   render: () => (
     <FlowWrapper>
       <BaseNode
@@ -280,7 +278,6 @@ export const CustomActions: Story = {
 /* -------------------------------------------------------------------------- */
 
 export const WithChildren: Story = {
-  name: "With Children",
   render: () => (
     <FlowWrapper height={350}>
       <BaseNode nodeId="children-demo" title="Data Transform" subtitle="custom content">
@@ -306,7 +303,6 @@ export const WithChildren: Story = {
 /* -------------------------------------------------------------------------- */
 
 export const NodeModes: Story = {
-  name: "Node Modes",
   render: () => (
     <ReactFlowProvider>
       <div className="flex gap-12 p-8">
