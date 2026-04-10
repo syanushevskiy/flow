@@ -1,5 +1,5 @@
 // Flow data type
-export type { FlowData } from "./flow-data.types";
+export type { FlowData, HierarchyFlowData, LayoutFlowData } from "./flow-data.types";
 
 // Message types (host -> iframe)
 export type { FlowMessage, FlowMessagePayload } from "./messages";

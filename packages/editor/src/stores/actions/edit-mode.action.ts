@@ -1,5 +1,5 @@
 import { snapshot } from "valtio";
-import type { FlowData } from "com.db.tws.xsight.flow.api";
+import type { LayoutFlowData } from "com.db.tws.xsight.flow.api";
 import { flowState, restoreSnapshot } from "../flow.store";
 import { editorState, enterEditMode, exitEditMode, type EditSnapshot } from "../editor.store";
 
@@ -21,11 +21,11 @@ export function cancelEditMode() {
   exitEditMode();
 }
 
-export function saveEditMode(): FlowData {
+export function saveEditMode(): LayoutFlowData {
   const snap = snapshot(flowState);
-  const data: FlowData = {
-    nodes: [],
-    flatNodes: JSON.parse(JSON.stringify(snap.nodes)),
+  const data: LayoutFlowData = {
+    kind: "layout",
+    nodes: JSON.parse(JSON.stringify(snap.nodes)),
     edges: JSON.parse(JSON.stringify(snap.edges)),
     viewport: { ...snap.viewport },
   };

@@ -31,26 +31,8 @@ export const progressWaveWorkflow: FlowDataExample = {
   description:
     "Demonstrates progress wave animation with two parallel branches. Each branch has its own comet traveling through completed edges and node rings.",
   data: {
+    kind: "layout",
     nodes: [
-      { id: "start", type: "initiation", label: "Trigger", data: { trigger: "webhook" } },
-      { id: "validate", type: "success", label: "Validate Input", data: { action: "validate" } },
-      // Branch A
-      { id: "transform", type: "regular", label: "Transform Data", data: { action: "transform" } },
-      { id: "enrich", type: "regular", label: "Enrich Payload", data: { action: "enrich" } },
-      // Branch B
-      {
-        id: "permissions",
-        type: "success",
-        label: "Check Permissions",
-        data: { action: "permissions" },
-      },
-      { id: "audit", type: "success", label: "Audit Log", data: { action: "audit" } },
-      // Merge
-      { id: "sending", type: "running", label: "Sending Email", data: { action: "email_send" } },
-      { id: "notify", type: "regular", label: "Send Notification", data: { action: "notify" } },
-      { id: "done", type: "ending", label: "Complete", data: { status: "done" } },
-    ],
-    flatNodes: [
       // Col 0: start
       {
         id: "start",

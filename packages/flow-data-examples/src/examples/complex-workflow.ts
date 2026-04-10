@@ -5,6 +5,7 @@ export const complexWorkflow: FlowDataExample = {
   description:
     "20-node complex workflow demonstrating all node types (initiation, regular, running, ending, failed) and all edge types (animated, success, running, failed). Shows parallel branches and error paths.",
   data: {
+    kind: "hierarchy",
     nodes: [
       // Entry
       {

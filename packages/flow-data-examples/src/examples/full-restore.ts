@@ -5,24 +5,25 @@ export const fullRestore: FlowDataExample = {
   description:
     "3-node flow with explicit edges and a saved viewport (x:100, y:50, zoom:0.8). Demonstrates exact view restoration without auto-fit.",
   data: {
+    kind: "layout",
     nodes: [
       {
         id: "step-1",
         type: "initiation",
-        label: "Start",
-        data: {},
+        position: { x: 0, y: 0 },
+        data: { label: "Start" },
       },
       {
         id: "step-2",
         type: "regular",
-        label: "Process",
-        data: { processor: "default" },
+        position: { x: 350, y: 0 },
+        data: { label: "Process", processor: "default" },
       },
       {
         id: "step-3",
         type: "ending",
-        label: "End",
-        data: {},
+        position: { x: 700, y: 0 },
+        data: { label: "End" },
       },
     ],
     edges: [

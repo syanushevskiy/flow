@@ -35,12 +35,24 @@ const flowNodeSchema = z.object({
   data: z.record(z.unknown()),
 });
 
-const flowDataSchema = z.object({
+const hierarchyFlowDataSchema = z.object({
+  kind: z.literal("hierarchy"),
   nodes: z.array(hierarchyNodeSchema),
-  flatNodes: z.array(flowNodeSchema).optional(),
   edges: z.array(flowEdgeSchema).optional(),
   viewport: viewportSchema.optional(),
 });
+
+const layoutFlowDataSchema = z.object({
+  kind: z.literal("layout"),
+  nodes: z.array(flowNodeSchema),
+  edges: z.array(flowEdgeSchema).optional(),
+  viewport: viewportSchema.optional(),
+});
+
+const flowDataSchema = z.discriminatedUnion("kind", [
+  hierarchyFlowDataSchema,
+  layoutFlowDataSchema,
+]);
 
 const flowMessagePayloadSchema = z.object({
   data: flowDataSchema,

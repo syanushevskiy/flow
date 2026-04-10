@@ -1,5 +1,4 @@
 import { useContext } from "react";
-import type { FlowData } from "com.db.tws.xsight.flow.api";
 import { useEditor } from "./use-editor";
 import { useInternalFlow } from "./use-flow";
 import { useHistory } from "./use-history";
@@ -15,7 +14,7 @@ export function useEditorToolbar() {
   const editorCtx = useContext(EditorContext);
 
   const saveAndSendEvent = () => {
-    const data: FlowData = editMode.saveEditMode();
+    const data = editMode.saveEditMode();
     editorCtx?.sendEvent({
       type: "FLOW_DATA_SAVED",
       payload: { data },

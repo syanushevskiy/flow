@@ -5,6 +5,7 @@ export const workflowWithEdges: FlowDataExample = {
   description:
     "3-node workflow with initiation, regular, and ending node types. Includes explicit edges connecting the steps sequentially.",
   data: {
+    kind: "hierarchy",
     nodes: [
       {
         id: "start",

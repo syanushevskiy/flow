@@ -36,23 +36,23 @@ export function setHierarchy(hierarchy: HierarchyNode[]) {
 }
 
 /**
- * Sets flow state from a FlowData object.
- * - If flatNodes is present and non-empty, uses them directly (exact restore).
- * - Otherwise derives nodes (positions) from the hierarchy.
- * - Uses provided edges if present, otherwise derives from hierarchy.
- * - Uses provided viewport if present, otherwise auto-fits.
+ * Sets flow state from a FlowData payload.
+ * - `layout` kind: positioned nodes are used as-is.
+ * - `hierarchy` kind: positions, edges, and viewport are derived from the tree
+ *   (explicit `edges` / `viewport` override the derived values).
  */
 export function setFlowData(flowData: FlowData) {
-  if (flowData.flatNodes && flowData.flatNodes.length > 0) {
-    flowState.nodes = flowData.flatNodes;
+  if (flowData.kind === "layout") {
+    flowState.nodes = flowData.nodes;
     flowState.edges = flowData.edges ?? [];
     flowState.viewport = flowData.viewport ?? { x: 0, y: 0, zoom: 1 };
-  } else {
-    const derived = deriveFlowState(flowData.nodes);
-    flowState.nodes = derived.nodes;
-    flowState.edges = flowData.edges ?? derived.edges;
-    flowState.viewport = flowData.viewport ?? derived.viewport;
+    return;
   }
+
+  const derived = deriveFlowState(flowData.nodes);
+  flowState.nodes = derived.nodes;
+  flowState.edges = flowData.edges ?? derived.edges;
+  flowState.viewport = flowData.viewport ?? derived.viewport;
 }
 
 export function addNode(node: FlowNode) {
