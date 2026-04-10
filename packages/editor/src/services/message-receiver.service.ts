@@ -1,4 +1,4 @@
-import type { FlowMessage, FlowEvent } from "@flow/api";
+import type { FlowMessage, FlowEvent } from "com.db.tws.xsight.flow.api";
 import { flowMessageSchema } from "./validation.service";
 
 export interface MessageReceiverConfig {

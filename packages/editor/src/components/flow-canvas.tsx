@@ -13,19 +13,14 @@ import {
   type Connection,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { nodeTypes, edgeTypes, NodeActionContext } from "@flow/components";
+import { nodeTypes, edgeTypes, NodeActionContext } from "com.db.tws.xsight.flow.components";
 import { useInternalFlow } from "../hooks/use-flow";
 import { useNodeActionCallbacks } from "../hooks/use-node-action-callbacks";
 import { useEditMode } from "../hooks/use-edit-mode";
-import {
-  applyNodeChanges,
-  applyEdgeChanges,
-  addEdge,
-} from "../stores/flow.store";
+import { applyNodeChanges, applyEdgeChanges, addEdge } from "../stores/flow.store";
 
 export function FlowCanvas() {
-  const { nodes, edges, viewport, selectNodes, setViewport } =
-    useInternalFlow();
+  const { nodes, edges, viewport, selectNodes, setViewport } = useInternalFlow();
   const nodeActionCallbacks = useNodeActionCallbacks();
   const { isEditMode } = useEditMode();
 
@@ -52,11 +47,7 @@ export function FlowCanvas() {
   }, []);
 
   const onConnect: OnConnect = useCallback((connection: Connection) => {
-    if (
-      connection.source &&
-      connection.target &&
-      connection.source !== connection.target
-    ) {
+    if (connection.source && connection.target && connection.source !== connection.target) {
       addEdge({
         id: `e-${connection.source}-${connection.target}`,
         source: connection.source,

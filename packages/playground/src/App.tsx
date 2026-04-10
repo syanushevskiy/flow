@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { FlowProvider, FlowEditor, useFlow } from "@flow/client";
-import { allExamples } from "@flow/flow-data-examples";
-import type { FlowData } from "@flow/api";
+import { FlowProvider, FlowEditor, useFlow } from "com.db.tws.xsight.flow.client";
+import { allExamples } from "com.db.tws.xsight.flow.data-examples";
+import type { FlowData } from "com.db.tws.xsight.flow.api";
 
 function PlaygroundControls() {
   const { sendFlowData, lastEvent, isReady } = useFlow();
@@ -15,7 +15,13 @@ function PlaygroundControls() {
   };
 
   return (
-    <div style={{ padding: 16, borderBottom: "1px solid #e5e7eb", fontFamily: "system-ui, sans-serif" }}>
+    <div
+      style={{
+        padding: 16,
+        borderBottom: "1px solid #e5e7eb",
+        fontFamily: "system-ui, sans-serif",
+      }}
+    >
       <h2 style={{ margin: "0 0 8px" }}>Playground Controls (Host Side)</h2>
       <p style={{ margin: "0 0 8px", fontSize: 14, color: "#6b7280" }}>
         Editor ready: <strong>{isReady ? "Yes" : "No"}</strong>

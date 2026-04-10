@@ -1,5 +1,5 @@
 import { proxy } from "valtio";
-import type { FlowNode, FlowEdge, Viewport, ToolbarConfig } from "@flow/core";
+import type { FlowNode, FlowEdge, Viewport, ToolbarConfig } from "com.db.tws.xsight.flow.core";
 
 export interface EditSnapshot {
   nodes: FlowNode[];
@@ -58,10 +58,7 @@ export function exitEditMode() {
   editorState.editingField = null;
 }
 
-export function setEditingNode(
-  nodeId: string | null,
-  field: "title" | "subtitle" | null,
-) {
+export function setEditingNode(nodeId: string | null, field: "title" | "subtitle" | null) {
   editorState.editingNodeId = nodeId;
   editorState.editingField = field;
 }

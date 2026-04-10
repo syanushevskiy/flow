@@ -1,5 +1,5 @@
 import { proxy } from "valtio";
-import type { HistoryEntry } from "@flow/api";
+import type { HistoryEntry } from "com.db.tws.xsight.flow.api";
 
 export type { HistoryEntry };
 

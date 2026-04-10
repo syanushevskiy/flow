@@ -1,4 +1,4 @@
-import type { FlowConfig } from "@flow/core";
+import type { FlowConfig } from "com.db.tws.xsight.flow.core";
 import type { FlowData } from "./flow-data.types";
 
 /** Payload for FLOW_DATA messages sent from host to iframe */

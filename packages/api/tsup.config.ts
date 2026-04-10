@@ -6,5 +6,5 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
-  external: ["@flow/core"],
+  external: ["com.db.tws.xsight.flow.core"],
 });

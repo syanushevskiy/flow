@@ -1,5 +1,5 @@
 import { useContext, useMemo } from "react";
-import type { NodeActionCallbacks } from "@flow/components";
+import type { NodeActionCallbacks } from "com.db.tws.xsight.flow.components";
 import { EditorContext } from "../providers/editor.provider";
 import { useEditMode } from "./use-edit-mode";
 import { deleteNodeWithHistory } from "../stores/actions/delete-node.action";
@@ -35,12 +35,9 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
       isEditMode: editMode.isEditMode,
       editingNodeId: editMode.editingNodeId,
       editingField: editMode.editingField,
-      onTitleDoubleClick: (nodeId: string) =>
-        editMode.startEditingTitle(nodeId),
-      onSubtitleDoubleClick: (nodeId: string) =>
-        editMode.startEditingSubtitle(nodeId),
-      onTitleChange: (nodeId: string, value: string) =>
-        editMode.commitTitleChange(nodeId, value),
+      onTitleDoubleClick: (nodeId: string) => editMode.startEditingTitle(nodeId),
+      onSubtitleDoubleClick: (nodeId: string) => editMode.startEditingSubtitle(nodeId),
+      onTitleChange: (nodeId: string, value: string) => editMode.commitTitleChange(nodeId, value),
       onSubtitleChange: (nodeId: string, value: string) =>
         editMode.commitSubtitleChange(nodeId, value),
       onEditBlur: () => editMode.clearEditing(),

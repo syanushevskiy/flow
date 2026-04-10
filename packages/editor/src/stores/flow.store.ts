@@ -1,7 +1,7 @@
 import { proxy } from "valtio";
-import type { FlowNode, FlowEdge, Viewport, HierarchyNode } from "@flow/core";
-import type { FlowData } from "@flow/api";
-import { deriveFlowState } from "@flow/core";
+import type { FlowNode, FlowEdge, Viewport, HierarchyNode } from "com.db.tws.xsight.flow.core";
+import type { FlowData } from "com.db.tws.xsight.flow.api";
+import { deriveFlowState } from "com.db.tws.xsight.flow.core";
 import {
   applyNodeChanges as rfApplyNodeChanges,
   applyEdgeChanges as rfApplyEdgeChanges,
@@ -78,9 +78,7 @@ export function updateNodeData(nodeId: string, data: Partial<Record<string, unkn
 }
 
 export function addEdge(edge: FlowEdge) {
-  const exists = flowState.edges.some(
-    (e) => e.source === edge.source && e.target === edge.target,
-  );
+  const exists = flowState.edges.some((e) => e.source === edge.source && e.target === edge.target);
   if (!exists) {
     flowState.edges.push(edge);
   }

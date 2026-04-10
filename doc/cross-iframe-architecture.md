@@ -2,9 +2,10 @@
 
 ## Overview
 
-The Flow editor runs inside an **iframe** embedded within a **host (parent) window**. Host applications embed the editor using the `@flow/client` library and communicate via `postMessage`. The iframe-side runtime (`@flow/editor`) receives messages, validates them, updates internal state, and sends events back to the host.
+The Flow editor runs inside an **iframe** embedded within a **host (parent) window**. Host applications embed the editor using the `com.db.tws.xsight.flow.client` library and communicate via `postMessage`. The iframe-side runtime (`com.db.tws.xsight.flow.editor`) receives messages, validates them, updates internal state, and sends events back to the host.
 
 Communication is **asymmetric**:
+
 - **Host → Iframe:** A single message type (`FlowMessage`) containing `FlowData` (node hierarchy with optional edges and viewport) and optional config.
 - **Iframe → Host:** Multiple typed events (`FlowEvent`) reporting state changes, user actions, and errors.
 
@@ -16,7 +17,7 @@ Communication is **asymmetric**:
 ┌──────────────────────────────────────────────────────────────────────────┐
 │  HOST (Parent Window) — 3rd-party application                            │
 │                                                                          │
-│  Uses @flow/client to embed and communicate with the editor.             │
+│  Uses com.db.tws.xsight.flow.client to embed and communicate with the editor.             │
 │                                                                          │
 │  ┌────────────────────────────────────────────────────────────────────┐  │
 │  │  FlowProvider (React context)                                      │  │
@@ -40,7 +41,7 @@ Communication is **asymmetric**:
 │  │                    <iframe src="/xsight-flow/">                    │  │
 │  │                                                                    │  │
 │  │  ┌─────────────────────────────────────────────────────────────┐   │  │
-│  │  │  LAYER 1: @flow/editor — MessageReceiverService             │   │  │
+│  │  │  LAYER 1: com.db.tws.xsight.flow.editor — MessageReceiverService             │   │  │
 │  │  │                                                             │   │  │
 │  │  │  • window.addEventListener("message", handler)              │   │  │
 │  │  │  • Validates origin against allowed origins list            │   │  │
@@ -52,7 +53,7 @@ Communication is **asymmetric**:
 │  │                             │  validated FlowMessage               │  │
 │  │                             ▼                                      │  │
 │  │  ┌─────────────────────────────────────────────────────────────┐   │  │
-│  │  │  LAYER 2: @flow/editor — EditorProvider                     │   │  │
+│  │  │  LAYER 2: com.db.tws.xsight.flow.editor — EditorProvider                     │   │  │
 │  │  │                                                             │   │  │
 │  │  │  • Creates MessageReceiverService on mount                  │   │  │
 │  │  │  • Wires incoming FlowMessage to valtio store actions       │   │  │
@@ -63,7 +64,7 @@ Communication is **asymmetric**:
 │  │                             │  node hierarchy stored in valtio     │  │
 │  │                             ▼                                      │  │
 │  │  ┌─────────────────────────────────────────────────────────────┐   │  │
-│  │  │  LAYER 3: @flow/core — Node-to-Flow transformation          │   │  │
+│  │  │  LAYER 3: com.db.tws.xsight.flow.core — Node-to-Flow transformation          │   │  │
 │  │  │                                                             │   │  │
 │  │  │  • Receives node hierarchy from valtio store                │   │  │
 │  │  │  • Derives React Flow nodes (Node[]) with positions/layout  │   │  │
@@ -96,13 +97,13 @@ Communication is **asymmetric**:
 
 ```mermaid
 sequenceDiagram
-    participant Host as Host App<br/>@flow/client
+    participant Host as Host App<br/>com.db.tws.xsight.flow.client
     participant Provider as FlowProvider
     participant Iframe as <iframe>
-    participant MRS as MessageReceiverService<br/>@flow/editor
+    participant MRS as MessageReceiverService<br/>com.db.tws.xsight.flow.editor
     participant EP as EditorProvider
     participant Store as Valtio Store<br/>(flowState)
-    participant Core as @flow/core<br/>deriveFlowState()
+    participant Core as com.db.tws.xsight.flow.core<br/>deriveFlowState()
     participant UI as FlowCanvas + Editor
 
     Note over Host: User triggers sendFlowData()
@@ -122,7 +123,7 @@ sequenceDiagram
     EP->>+Store: syncFromIframe(payload.data)
     EP->>EP: Apply config if present
 
-    Note over Core: @flow/core derives<br/>edges, positions, viewport<br/>from node hierarchy
+    Note over Core: com.db.tws.xsight.flow.core derives<br/>edges, positions, viewport<br/>from node hierarchy
 
     Store->>+Core: node hierarchy changed
     Core->>Core: flattenHierarchy() → Node[] with positions
@@ -153,10 +154,10 @@ sequenceDiagram
     participant User as User
     participant UI as FlowCanvas / Editor
     participant Store as Valtio Store<br/>(flowState)
-    participant Core as @flow/core<br/>deriveFlowState()
-    participant MRS as MessageReceiverService<br/>@flow/editor
+    participant Core as com.db.tws.xsight.flow.core<br/>deriveFlowState()
+    participant MRS as MessageReceiverService<br/>com.db.tws.xsight.flow.editor
     participant Iframe as <iframe>
-    participant Provider as FlowProvider<br/>@flow/client
+    participant Provider as FlowProvider<br/>com.db.tws.xsight.flow.client
     participant Host as Host App
 
     User->>+UI: Interacts (edit, delete, select, move)
@@ -189,7 +190,7 @@ sequenceDiagram
 
 ## Package Responsibilities
 
-### Host-Side: `@flow/client`
+### Host-Side: `com.db.tws.xsight.flow.client`
 
 The library that 3rd-party host applications import. Zero knowledge of editor internals.
 
@@ -215,7 +216,7 @@ The library that 3rd-party host applications import. Zero knowledge of editor in
 └─────────────────────────────────────────────────────────────┘
 ```
 
-### Iframe-Side: `@flow/editor`
+### Iframe-Side: `com.db.tws.xsight.flow.editor`
 
 The full editor runtime inside the iframe. Manages all state, services, and UI.
 
@@ -255,10 +256,10 @@ The full editor runtime inside the iframe. Manages all state, services, and UI.
 
 ### Host → Iframe: `FlowMessage` (single command)
 
-The host sends a **single message type** containing `FlowData` and optional config. `FlowData` wraps the node hierarchy with optional edges and viewport — when omitted, they are derived from the hierarchy by `@flow/core`.
+The host sends a **single message type** containing `FlowData` and optional config. `FlowData` wraps the node hierarchy with optional edges and viewport — when omitted, they are derived from the hierarchy by `com.db.tws.xsight.flow.core`.
 
 ```typescript
-// @flow/api — type definitions only
+// com.db.tws.xsight.flow.api — type definitions only
 
 interface FlowMessage {
   type: "FLOW_DATA";
@@ -266,8 +267,8 @@ interface FlowMessage {
 }
 
 interface FlowMessagePayload {
-  data: FlowData;           // { nodes, edges?, viewport? }
-  config?: FlowConfig;      // optional editor configuration
+  data: FlowData; // { nodes, edges?, viewport? }
+  config?: FlowConfig; // optional editor configuration
 }
 ```
 
@@ -276,20 +277,20 @@ interface FlowMessagePayload {
 The iframe sends **typed events** back to the host for every meaningful state change or user action.
 
 ```typescript
-// @flow/api — type definitions only
+// com.db.tws.xsight.flow.api — type definitions only
 
 type FlowEventType =
-  | "FLOW_LOADED"        // Editor is ready to receive data
-  | "FLOW_UPDATED"       // Node hierarchy was modified
-  | "NODE_SELECTED"      // User selected a node
-  | "NODE_DELETED"       // User deleted a node
-  | "NODE_ADDED"         // User added a node
-  | "NODE_MOVED"         // User moved a node
-  | "VIEWPORT_CHANGED"   // Viewport pan/zoom changed
-  | "MODE_CHANGED"       // Editor mode changed (select/pan/connect)
-  | "UNDO"               // User triggered undo
-  | "REDO"               // User triggered redo
-  | "FLOW_ERROR";        // An error occurred
+  | "FLOW_LOADED" // Editor is ready to receive data
+  | "FLOW_UPDATED" // Node hierarchy was modified
+  | "NODE_SELECTED" // User selected a node
+  | "NODE_DELETED" // User deleted a node
+  | "NODE_ADDED" // User added a node
+  | "NODE_MOVED" // User moved a node
+  | "VIEWPORT_CHANGED" // Viewport pan/zoom changed
+  | "MODE_CHANGED" // Editor mode changed (select/pan/connect)
+  | "UNDO" // User triggered undo
+  | "REDO" // User triggered redo
+  | "FLOW_ERROR"; // An error occurred
 
 interface FlowEvent<T extends FlowEventType = FlowEventType> {
   type: T;
@@ -301,23 +302,23 @@ interface FlowEvent<T extends FlowEventType = FlowEventType> {
 
 - **Host → Iframe is a single command** because the host knows about domain data, not visualization. It sends a tree of business entities and optional config.
 - **Iframe → Host is multiple events** because the editor has rich interactions (selection, deletion, movement, undo/redo) that the host needs to react to individually.
-- **Edges are derived by default.** `@flow/core` derives `Edge[]` from parent→child relationships. Hosts may optionally include explicit edges in `FlowData.edges` to override the derived edges.
+- **Edges are derived by default.** `com.db.tws.xsight.flow.core` derives `Edge[]` from parent→child relationships. Hosts may optionally include explicit edges in `FlowData.edges` to override the derived edges.
 - **Viewport is local by default.** Zoom and pan are user-driven within the iframe, but hosts may include `FlowData.viewport` to restore an exact view state.
 
 ---
 
 ## Type Definitions
 
-### Node Hierarchy (shared via `@flow/core`)
+### Node Hierarchy (shared via `com.db.tws.xsight.flow.core`)
 
 ```typescript
 /** A single node in the hierarchy. Children define the tree structure. */
 interface HierarchyNode {
   id: string;
-  type: string;                    // domain type: "action", "condition", "trigger", etc.
+  type: string; // domain type: "action", "condition", "trigger", etc.
   label: string;
-  data: Record<string, unknown>;   // domain-specific properties
-  children?: HierarchyNode[];      // child nodes — defines the tree/edge structure
+  data: Record<string, unknown>; // domain-specific properties
+  children?: HierarchyNode[]; // child nodes — defines the tree/edge structure
 }
 
 /** Optional configuration the host can send alongside the hierarchy. */
@@ -328,27 +329,27 @@ interface FlowConfig {
 }
 ```
 
-### FlowData (sent by host via `@flow/api`)
+### FlowData (sent by host via `com.db.tws.xsight.flow.api`)
 
 ```typescript
 interface FlowData {
-  nodes: HierarchyNode[];      // required — the node hierarchy
-  edges?: FlowEdge[];          // optional — override derived edges
-  viewport?: Viewport;         // optional — restore exact viewport
+  nodes: HierarchyNode[]; // required — the node hierarchy
+  edges?: FlowEdge[]; // optional — override derived edges
+  viewport?: Viewport; // optional — restore exact viewport
 }
 ```
 
-When `edges` or `viewport` are omitted, `@flow/core` derives them from the node hierarchy.
+When `edges` or `viewport` are omitted, `com.db.tws.xsight.flow.core` derives them from the node hierarchy.
 
-### Derived State (internal to iframe, via `@flow/core`)
+### Derived State (internal to iframe, via `com.db.tws.xsight.flow.core`)
 
 ```typescript
-// Computed by @flow/core — used when FlowData.edges or FlowData.viewport are not provided
+// Computed by com.db.tws.xsight.flow.core — used when FlowData.edges or FlowData.viewport are not provided
 
 interface DerivedFlowState {
-  nodes: ReactFlowNode[];       // Flattened with computed positions
-  edges: ReactFlowEdge[];       // Derived from parent→child relationships
-  viewport: Viewport;           // Auto-fitted to current layout
+  nodes: ReactFlowNode[]; // Flattened with computed positions
+  edges: ReactFlowEdge[]; // Derived from parent→child relationships
+  viewport: Viewport; // Auto-fitted to current layout
 }
 
 function deriveFlowState(hierarchy: HierarchyNode[]): DerivedFlowState {
@@ -366,21 +367,21 @@ function deriveFlowState(hierarchy: HierarchyNode[]): DerivedFlowState {
 ### Host-Side (3rd-party application)
 
 ```tsx
-// Uses @flow/client
-import { FlowProvider, FlowEditor, useFlow } from "@flow/client";
+// Uses com.db.tws.xsight.flow.client
+import { FlowProvider, FlowEditor, useFlow } from "com.db.tws.xsight.flow.client";
 
 <FlowProvider allowedOrigins={["https://editor.bank.example.com"]}>
-  <HostControls />           {/* Uses useFlow() to send data / receive events */}
-  <FlowEditor style={{ flex: 1 }} />   {/* Renders <iframe> */}
-</FlowProvider>
+  <HostControls /> {/* Uses useFlow() to send data / receive events */}
+  <FlowEditor style={{ flex: 1 }} /> {/* Renders <iframe> */}
+</FlowProvider>;
 ```
 
 ### Iframe-Side (`apps/main`)
 
 ```tsx
-// Uses @flow/editor and @flow/components
-import { EditorProvider } from "@flow/editor";
-import { ThemeProvider } from "@flow/components";
+// Uses com.db.tws.xsight.flow.editor and com.db.tws.xsight.flow.components
+import { EditorProvider } from "com.db.tws.xsight.flow.editor";
+import { ThemeProvider } from "com.db.tws.xsight.flow.components";
 
 <EditorProvider allowedOrigins={["https://host.bank.example.com"]}>
   <ThemeProvider>
@@ -388,7 +389,7 @@ import { ThemeProvider } from "@flow/components";
     <FlowCanvas />
     <EditorSidebar />
   </ThemeProvider>
-</EditorProvider>
+</EditorProvider>;
 ```
 
 ---
@@ -413,7 +414,7 @@ import { ThemeProvider } from "@flow/components";
    │  }, targetOrigin)                                                  │
    └────────────────────────────────────────────────────────────────────┘
 
-2. @flow/editor MessageReceiverService receives and validates
+2. com.db.tws.xsight.flow.editor MessageReceiverService receives and validates
    • Checks event.origin against allowed origins
    • Validates FlowMessage against Zod schemas (runtime)
    • Emits validated message to EditorProvider callback
@@ -422,7 +423,7 @@ import { ThemeProvider } from "@flow/components";
    • Calls syncFromIframe(payload.data) → flowState.hierarchy updated
    • Applies config if present → editorState updated
 
-4. @flow/core derives React Flow state (internal)
+4. com.db.tws.xsight.flow.core derives React Flow state (internal)
    • flattenHierarchy() → React Flow Node[] with computed positions
    • deriveEdges() → Edge[] from parent→child relationships
    • computeAutoFitViewport() → auto-fit viewport
@@ -444,7 +445,7 @@ import { ThemeProvider } from "@flow/components";
        ├──────────────────────────────────────────────────┐
        │ (internal)                                       │ (external)
        ▼                                                  ▼
-3. @flow/core re-derives                        4. MessageReceiverService.sendEvent()
+3. com.db.tws.xsight.flow.core re-derives                        4. MessageReceiverService.sendEvent()
    edges, positions, viewport                      posts FlowEvent to host:
    → UI re-renders                                 window.parent.postMessage({
                                                      type: "NODE_SELECTED",
@@ -465,11 +466,11 @@ import { ThemeProvider } from "@flow/components";
 
 `FlowEditor` uses smart defaults for the iframe `src`:
 
-| Condition | URL |
-|-----------|-----|
-| `src` prop provided | Uses the provided URL |
+| Condition                                    | URL                                  |
+| -------------------------------------------- | ------------------------------------ |
+| `src` prop provided                          | Uses the provided URL                |
 | `window.location.href` contains `flow=local` | `http://localhost:5773/xsight-flow/` |
-| Default | `/xsight-flow/` |
+| Default                                      | `/xsight-flow/`                      |
 
 This allows development against a locally running editor app while production deployments use the relative path.
 
@@ -483,14 +484,14 @@ This allows development against a locally running editor app while production de
 - **Message schema validation:** `MessageReceiverService` validates incoming `FlowMessage` payloads against Zod schemas at runtime. Malformed messages are rejected before reaching stores.
 - **No `eval` or dynamic code execution:** Message payloads contain data only, never executable code.
 - **`sandbox` attribute:** The host can further restrict the iframe using the HTML `sandbox` attribute if needed.
-- **Types-only contract:** `@flow/api` contains zero runtime code — it defines only TypeScript types and interfaces. All runtime validation lives in `@flow/editor` (Zod schemas).
+- **Types-only contract:** `com.db.tws.xsight.flow.api` contains zero runtime code — it defines only TypeScript types and interfaces. All runtime validation lives in `com.db.tws.xsight.flow.editor` (Zod schemas).
 
 ---
 
 ## Edge Derivation Example
 
 ```typescript
-// @flow/core — internal transformation
+// com.db.tws.xsight.flow.core — internal transformation
 
 function deriveEdges(hierarchy: HierarchyNode[]): ReactFlowEdge[] {
   const edges: ReactFlowEdge[] = [];
@@ -520,8 +521,8 @@ function deriveEdges(hierarchy: HierarchyNode[]): ReactFlowEdge[] {
 ## Example: Host Sends Data, Receives Events
 
 ```typescript
-// Host application using @flow/client
-import { FlowProvider, FlowEditor, useFlow } from "@flow/client";
+// Host application using com.db.tws.xsight.flow.client
+import { FlowProvider, FlowEditor, useFlow } from "com.db.tws.xsight.flow.client";
 
 function HostApp() {
   return (

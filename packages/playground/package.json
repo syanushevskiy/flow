@@ -1,8 +1,15 @@
 {
-  "name": "@flow/playground",
+  "name": "com.db.tws.xsight.flow.playground",
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "description": "Third-party host simulator for the Flow editor — local development playground. Not publishable.",
+  "homepage": "https://github.com/your-org/flow/tree/main/packages/playground#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/flow.git",
+    "directory": "packages/playground"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -10,10 +17,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@flow/api": "workspace:*",
-    "@flow/client": "workspace:*",
-    "@flow/core": "workspace:*",
-    "@flow/flow-data-examples": "workspace:*",
+    "com.db.tws.xsight.flow.api": "workspace:*",
+    "com.db.tws.xsight.flow.client": "workspace:*",
+    "com.db.tws.xsight.flow.core": "workspace:*",
+    "com.db.tws.xsight.flow.data-examples": "workspace:*",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },

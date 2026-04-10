@@ -2,15 +2,15 @@
 
 ## Tools
 
-| Tool | Purpose |
-|------|---------|
-| **Vitest** | Unit and integration tests |
-| **React Testing Library** | Component rendering and interaction |
-| **@testing-library/user-event** | Simulating realistic user interactions |
-| **axe-core / vitest-axe** | Automated accessibility testing |
-| **Playwright** | End-to-end (E2E) tests |
-| **MSW (Mock Service Worker)** | API mocking for integration tests |
-| **playwright-bdd** | BDD/Gherkin step definitions for Playwright E2E tests |
+| Tool                            | Purpose                                               |
+| ------------------------------- | ----------------------------------------------------- |
+| **Vitest**                      | Unit and integration tests                            |
+| **React Testing Library**       | Component rendering and interaction                   |
+| **@testing-library/user-event** | Simulating realistic user interactions                |
+| **axe-core / vitest-axe**       | Automated accessibility testing                       |
+| **Playwright**                  | End-to-end (E2E) tests                                |
+| **MSW (Mock Service Worker)**   | API mocking for integration tests                     |
+| **playwright-bdd**              | BDD/Gherkin step definitions for Playwright E2E tests |
 
 ---
 
@@ -57,12 +57,12 @@ Feature files are compiled by `npx bddgen` into Playwright test specs at `.featu
 
 ## Coverage Requirements
 
-| Metric | Minimum |
-|--------|---------|
-| Statements | 80% |
-| Branches | 80% |
-| Functions | 80% |
-| Lines | 80% |
+| Metric     | Minimum |
+| ---------- | ------- |
+| Statements | 80%     |
+| Branches   | 80%     |
+| Functions  | 80%     |
+| Lines      | 80%     |
 
 - **Stores and actions**: 90% — these contain business logic.
 - **Services**: 90% — framework-agnostic, must be thoroughly tested.
@@ -88,7 +88,7 @@ import {
   selectNodes,
   resetFlow,
 } from "./flow.store";
-import type { FlowNode } from "@flow/core";
+import type { FlowNode } from "com.db.tws.xsight.flow.core";
 
 const createNode = (overrides?: Partial<FlowNode>): FlowNode => ({
   id: "node-1",
@@ -245,7 +245,7 @@ Use `renderHook` from `@testing-library/react` with a wrapper that provides valt
 // hooks/use-node-label.test.ts
 import { renderHook, act } from "@testing-library/react";
 import { useNodeLabel } from "./use-node-label";
-import { flowState, addNode, resetFlow } from "@flow/editor/stores";
+import { flowState, addNode, resetFlow } from "com.db.tws.xsight.flow.editor/stores";
 
 beforeEach(() => {
   resetFlow();
@@ -289,9 +289,7 @@ import { useEditor } from "./use-editor";
 function createWrapper() {
   return function Wrapper({ children }: { children: React.ReactNode }) {
     return (
-      <EditorProvider allowedOrigins={["https://test.example.com"]}>
-        {children}
-      </EditorProvider>
+      <EditorProvider allowedOrigins={["https://test.example.com"]}>{children}</EditorProvider>
     );
   };
 }
@@ -318,7 +316,7 @@ Test **behavior and accessibility**, not implementation. Use `@testing-library/r
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { EditorToolbar } from "./editor-toolbar";
-import { editorState, resetEditor } from "@flow/editor/stores";
+import { editorState, resetEditor } from "com.db.tws.xsight.flow.editor/stores";
 
 beforeEach(() => {
   resetEditor();
@@ -431,7 +429,7 @@ test("flow editor has no accessibility violations", async ({ page }) => {
 
 ## Service Testing (Framework-Agnostic)
 
-Services like `MessageReceiverService` (in `@flow/editor`) are tested without React:
+Services like `MessageReceiverService` (in `com.db.tws.xsight.flow.editor`) are tested without React:
 
 ```tsx
 // services/message-receiver.service.test.ts
@@ -573,7 +571,7 @@ pnpm test:e2e
 
 ```tsx
 // test-utils/factories.ts
-import type { FlowNode, FlowEdge } from "@flow/core";
+import type { FlowNode, FlowEdge } from "com.db.tws.xsight.flow.core";
 
 let nodeIdCounter = 0;
 
@@ -591,7 +589,7 @@ export function createFlowNode(overrides?: Partial<FlowNode>): FlowNode {
 export function createFlowEdge(
   source: string,
   target: string,
-  overrides?: Partial<FlowEdge>
+  overrides?: Partial<FlowEdge>,
 ): FlowEdge {
   return {
     id: `edge-${source}-${target}`,
@@ -608,14 +606,14 @@ Use factories in all tests for consistency. Avoid duplicating inline test data.
 
 ## Rules Summary
 
-| Rule | Description |
-|------|-------------|
-| **Co-locate tests** | Test files live next to source files, same name + `.test.ts(x)` |
-| **Reset state in `beforeEach`** | Always call `resetFlow()`, `resetEditor()`, etc. between tests |
-| **Query by role/label** | Never query by class name, tag name, or test ID |
-| **Every component gets an axe test** | Automated accessibility audit is mandatory |
-| **Test behavior, not implementation** | Assert outcomes, not internal state or method calls |
-| **Use factory functions** | Generate test data with factories, not inline objects |
-| **90% coverage for stores/services** | Business logic must be thoroughly covered |
-| **E2E for user journeys** | Full flows tested with Playwright |
-| **No snapshot tests** | Snapshots are brittle and low-value — test behavior instead |
+| Rule                                  | Description                                                     |
+| ------------------------------------- | --------------------------------------------------------------- |
+| **Co-locate tests**                   | Test files live next to source files, same name + `.test.ts(x)` |
+| **Reset state in `beforeEach`**       | Always call `resetFlow()`, `resetEditor()`, etc. between tests  |
+| **Query by role/label**               | Never query by class name, tag name, or test ID                 |
+| **Every component gets an axe test**  | Automated accessibility audit is mandatory                      |
+| **Test behavior, not implementation** | Assert outcomes, not internal state or method calls             |
+| **Use factory functions**             | Generate test data with factories, not inline objects           |
+| **90% coverage for stores/services**  | Business logic must be thoroughly covered                       |
+| **E2E for user journeys**             | Full flows tested with Playwright                               |
+| **No snapshot tests**                 | Snapshots are brittle and low-value — test behavior instead     |

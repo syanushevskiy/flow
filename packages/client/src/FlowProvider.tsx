@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { FlowMessage, FlowEvent, FlowData } from "@flow/api";
-import type { FlowConfig } from "@flow/core";
+import type { FlowMessage, FlowEvent, FlowData } from "com.db.tws.xsight.flow.api";
+import type { FlowConfig } from "com.db.tws.xsight.flow.core";
 import { FlowContext, type FlowContextValue } from "./FlowContext";
 
 export interface FlowProviderProps {

@@ -37,21 +37,21 @@ flow/
 
 ## Naming Conventions Quick Reference
 
-| Entity         | Convention                       | Example                          |
-| -------------- | -------------------------------- | -------------------------------- |
-| Package        | `@flow/<name>`                   | `@flow/core`, `@flow/components` |
-| Component file | `kebab-case.tsx`                 | `flow-node-card.tsx`             |
-| Component name | `PascalCase`                     | `FlowNodeCard`                   |
-| Hook file      | `use-<name>.ts`                  | `use-flow-canvas.ts`             |
-| Hook name      | `camelCase` with `use` prefix    | `useFlowCanvas`                  |
-| Store file     | `<domain>.store.ts`              | `flow.store.ts`                  |
-| Action file    | `<verb>-<noun>.action.ts`        | `delete-node.action.ts`          |
-| Service file   | `<name>.service.ts`              | `message-receiver.service.ts`    |
-| Test file      | `<source>.test.ts(x)`            | `flow.store.test.ts`             |
-| Type file      | `<domain>.types.ts`              | `flow.types.ts`                  |
-| Style file     | `<domain>.ts` (in `lib/styles/`) | `surfaces.ts`                    |
-| Constant file  | `<domain>.constants.ts`          | `editor.constants.ts`            |
-| Utility file   | `<domain>.utils.ts`              | `node.utils.ts`                  |
+| Entity         | Convention                       | Example                                                            |
+| -------------- | -------------------------------- | ------------------------------------------------------------------ |
+| Package        | `com.db.tws.xsight.flow.<name>`  | `com.db.tws.xsight.flow.core`, `com.db.tws.xsight.flow.components` |
+| Component file | `kebab-case.tsx`                 | `flow-node-card.tsx`                                               |
+| Component name | `PascalCase`                     | `FlowNodeCard`                                                     |
+| Hook file      | `use-<name>.ts`                  | `use-flow-canvas.ts`                                               |
+| Hook name      | `camelCase` with `use` prefix    | `useFlowCanvas`                                                    |
+| Store file     | `<domain>.store.ts`              | `flow.store.ts`                                                    |
+| Action file    | `<verb>-<noun>.action.ts`        | `delete-node.action.ts`                                            |
+| Service file   | `<name>.service.ts`              | `message-receiver.service.ts`                                      |
+| Test file      | `<source>.test.ts(x)`            | `flow.store.test.ts`                                               |
+| Type file      | `<domain>.types.ts`              | `flow.types.ts`                                                    |
+| Style file     | `<domain>.ts` (in `lib/styles/`) | `surfaces.ts`                                                      |
+| Constant file  | `<domain>.constants.ts`          | `editor.constants.ts`                                              |
+| Utility file   | `<domain>.utils.ts`              | `node.utils.ts`                                                    |
 
 ## File Placement Rules
 

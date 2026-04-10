@@ -1,26 +1,65 @@
 {
-  "name": "@flow/components",
+  "name": "com.db.tws.xsight.flow.components",
   "version": "0.0.1",
-  "private": true,
   "type": "module",
+  "description": "Shared UI component library for Flow — React Flow node and edge primitives built with shadcn/ui, Radix, Tailwind CSS, and class-variance-authority.",
+  "keywords": [
+    "react",
+    "react-flow",
+    "xyflow",
+    "components",
+    "ui",
+    "shadcn",
+    "radix",
+    "tailwind",
+    "cva",
+    "node-editor"
+  ],
+  "author": "Your Name",
+  "homepage": "https://github.com/your-org/flow/tree/main/packages/components#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/flow.git",
+    "directory": "packages/components"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/flow/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
     },
-    "./globals.css": "./src/globals.css"
+    "./globals.css": "./src/globals.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src/globals.css",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@flow/core": "workspace:*",
+    "com.db.tws.xsight.flow.core": "workspace:*",
     "@radix-ui/react-dropdown-menu": "2.1.6",
     "@radix-ui/react-label": "2.1.2",
     "@radix-ui/react-separator": "1.1.2",

@@ -1,8 +1,15 @@
 {
-  "name": "@flow/main",
+  "name": "com.db.tws.xsight.flow.main",
   "version": "0.0.1",
   "private": true,
   "type": "module",
+  "description": "Flow iframe editor app — the runtime hosted inside the iframe. Not a publishable library.",
+  "homepage": "https://github.com/your-org/flow/tree/main/apps/main#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/flow.git",
+    "directory": "apps/main"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -10,10 +17,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@flow/api": "workspace:*",
-    "@flow/components": "workspace:*",
-    "@flow/core": "workspace:*",
-    "@flow/editor": "workspace:*",
+    "com.db.tws.xsight.flow.api": "workspace:*",
+    "com.db.tws.xsight.flow.components": "workspace:*",
+    "com.db.tws.xsight.flow.core": "workspace:*",
+    "com.db.tws.xsight.flow.editor": "workspace:*",
     "@xyflow/react": "12.4.4",
     "react": "19.1.0",
     "react-dom": "19.1.0"

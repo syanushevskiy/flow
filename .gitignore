@@ -8,6 +8,8 @@ dist/
 dist-ssr/
 build/
 out/
+storybook-static/
+.turbo/
 
 # Environment variables
 .env

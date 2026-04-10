@@ -1,22 +1,53 @@
 {
-  "name": "@flow/root",
+  "name": "com.db.tws.xsight.flow.root",
   "private": true,
   "type": "module",
+  "description": "Flow — a React Flow–based visual editor monorepo (component library + iframe-isolated editor runtime).",
+  "homepage": "https://github.com/your-org/flow#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/flow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/flow/issues"
+  },
+  "author": "Your Name",
+  "keywords": [
+    "react",
+    "react-flow",
+    "xyflow",
+    "flow-editor",
+    "visual-editor",
+    "node-graph",
+    "monorepo",
+    "typescript"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@10.33.0",
   "scripts": {
-    "dev": "pnpm --parallel --filter @flow/main --filter @flow/playground dev",
-    "dev:main": "pnpm --filter @flow/main dev",
-    "dev:playground": "pnpm --filter @flow/playground dev",
+    "dev": "pnpm --parallel --filter com.db.tws.xsight.flow.main --filter com.db.tws.xsight.flow.playground dev",
+    "dev:main": "pnpm --filter com.db.tws.xsight.flow.main dev",
+    "dev:playground": "pnpm --filter com.db.tws.xsight.flow.playground dev",
     "build": "pnpm -r run build",
     "lint": "eslint . --ext .ts,.tsx",
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "pnpm -r run typecheck",
-    "storybook": "pnpm --filter @flow/components storybook",
+    "storybook": "pnpm --filter com.db.tws.xsight.flow.components storybook",
     "test:e2e": "npx bddgen && npx playwright test",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "pnpm build && changeset publish",
+    "publint": "pnpm -r --filter='./packages/*' exec publint",
+    "attw": "pnpm -r --filter='./packages/*' exec attw --pack . --profile esm-only --ignore-rules no-resolution",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "0.17.4",
+    "@changesets/cli": "2.27.11",
     "@eslint/js": "9.24.0",
     "@playwright/test": "1.59.1",
     "@tailwindcss/postcss": "4.1.4",
@@ -35,6 +66,7 @@
     "playwright-bdd": "8.5.0",
     "postcss": "8.5.3",
     "prettier": "3.5.3",
+    "publint": "0.3.9",
     "tailwindcss": "4.1.4",
     "tsup": "8.4.0",
     "typescript": "5.8.3",

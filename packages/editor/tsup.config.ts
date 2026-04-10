@@ -6,5 +6,15 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: true,
-  external: ["react", "react-dom", "@flow/core", "@flow/components", "@flow/api", "@xyflow/react"],
+  external: [
+    "react",
+    "react-dom",
+    "com.db.tws.xsight.flow.core",
+    "com.db.tws.xsight.flow.components",
+    "com.db.tws.xsight.flow.api",
+    "@xyflow/react",
+    "valtio",
+    "zod",
+    "lucide-react",
+  ],
 });

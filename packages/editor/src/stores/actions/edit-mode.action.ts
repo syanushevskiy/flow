@@ -1,12 +1,7 @@
 import { snapshot } from "valtio";
-import type { FlowData } from "@flow/api";
+import type { FlowData } from "com.db.tws.xsight.flow.api";
 import { flowState, restoreSnapshot } from "../flow.store";
-import {
-  editorState,
-  enterEditMode,
-  exitEditMode,
-  type EditSnapshot,
-} from "../editor.store";
+import { editorState, enterEditMode, exitEditMode, type EditSnapshot } from "../editor.store";
 
 export function startEditMode() {
   const snap = snapshot(flowState);

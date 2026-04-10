@@ -5,7 +5,7 @@ import {
   surfaceVariants,
   stackVariants,
   headingVariants,
-} from "@flow/components";
+} from "com.db.tws.xsight.flow.components";
 import { useEditorSidebar } from "../hooks/use-editor-sidebar";
 
 export function EditorSidebar() {
@@ -16,9 +16,7 @@ export function EditorSidebar() {
     <aside className="w-64 border-l bg-background overflow-y-auto">
       <div className={cn(surfaceVariants({ elevation: "low", padding: "md" }), "border-b")}>
         <div
-          className={cn(
-            stackVariants({ direction: "row", justify: "between", align: "center" }),
-          )}
+          className={cn(stackVariants({ direction: "row", justify: "between", align: "center" }))}
         >
           <h3 className={headingVariants({ level: "h4" })}>Properties</h3>
           <Button variant="ghost" size="icon" onClick={() => togglePanel("properties")}>

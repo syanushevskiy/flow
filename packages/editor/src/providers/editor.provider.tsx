@@ -1,5 +1,5 @@
 import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
-import type { FlowMessage, FlowEvent } from "@flow/api";
+import type { FlowMessage, FlowEvent } from "com.db.tws.xsight.flow.api";
 import { MessageReceiverService } from "../services/message-receiver.service";
 import { syncFromIframe } from "../stores/actions/sync-from-iframe.action";
 

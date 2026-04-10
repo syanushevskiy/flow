@@ -29,12 +29,12 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: "pnpm --filter @flow/main dev",
+      command: "pnpm --filter com.db.tws.xsight.flow.main dev",
       port: 5773,
       reuseExistingServer: !process.env.CI,
     },
     {
-      command: "pnpm --filter @flow/playground dev",
+      command: "pnpm --filter com.db.tws.xsight.flow.playground dev",
       port: 5774,
       reuseExistingServer: !process.env.CI,
     },

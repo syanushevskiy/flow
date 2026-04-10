@@ -14,14 +14,14 @@ Flow provides the building blocks for embeddable flow editors: typed domain mode
 
 ## Packages
 
-| Package                          | Purpose                                                                    |
-| -------------------------------- | -------------------------------------------------------------------------- |
-| `@your-scope/core`               | Domain models, types, pure transformation functions                        |
-| `@your-scope/api`                | Type contracts between host app and editor iframe                          |
-| `@your-scope/client`             | Host-side SDK — `FlowProvider`, `FlowEditor`, `useFlow()`                  |
-| `@your-scope/components`         | Shared UI component library (React Flow nodes/edges, shadcn/ui primitives) |
-| `@your-scope/editor`             | Editor internals — stores, services, providers (published for reference)   |
-| `@your-scope/flow-data-examples` | Example `FlowData` fixtures for testing and playgrounds                    |
+| Package                                | Purpose                                                                    |
+| -------------------------------------- | -------------------------------------------------------------------------- |
+| `com.db.tws.xsight.flow.core`          | Domain models, types, pure transformation functions                        |
+| `com.db.tws.xsight.flow.api`           | Type contracts between host app and editor iframe                          |
+| `com.db.tws.xsight.flow.client`        | Host-side SDK — `FlowProvider`, `FlowEditor`, `useFlow()`                  |
+| `com.db.tws.xsight.flow.components`    | Shared UI component library (React Flow nodes/edges, shadcn/ui primitives) |
+| `com.db.tws.xsight.flow.editor`        | Editor internals — stores, services, providers (published for reference)   |
+| `com.db.tws.xsight.flow.data-examples` | Example `FlowData` fixtures for testing and playgrounds                    |
 
 > `@your-scope` is a placeholder — replace with your real npm scope before publishing.
 
@@ -30,24 +30,24 @@ Flow provides the building blocks for embeddable flow editors: typed domain mode
 ```
      host app                              iframe
 ┌──────────────────┐  postMessage  ┌────────────────────┐
-│  @your-scope/    │◄─────────────►│  @your-scope/main  │
+│  com.db.tws.xsight.flow.    │◄─────────────►│  com.db.tws.xsight.flow.main  │
 │     client       │               │     (editor app)   │
 └────────┬─────────┘               └──────────┬─────────┘
          │                                    │
          └──────────────┬────────────────┬────┘
                         ▼                ▼
                ┌────────────────┐  ┌──────────────────────┐
-               │ @your-scope/   │  │  @your-scope/editor  │
+               │ com.db.tws.xsight.flow.   │  │  com.db.tws.xsight.flow.editor  │
                │      api       │  └──────────┬───────────┘
                └────────┬───────┘             │
                         └─────────┬───────────┘
                                   ▼
                     ┌──────────────────────┐
-                    │   @your-scope/core   │◄── pure domain, no React
+                    │   com.db.tws.xsight.flow.core   │◄── pure domain, no React
                     └──────────────────────┘
 
        ┌──────────────────────────────────────┐
-       │      @your-scope/components          │  standalone UI library,
+       │      com.db.tws.xsight.flow.components          │  standalone UI library,
        │  React Flow nodes, edges, primitives │  consumable without the
        └──────────────────────────────────────┘  iframe runtime
 ```
@@ -61,13 +61,13 @@ See [`doc/architecture.md`](./doc/architecture.md) and [`doc/microfrontend-archi
 Install the components package and import the stylesheet once at your app root:
 
 ```bash
-pnpm add @your-scope/components @xyflow/react react react-dom
+pnpm add com.db.tws.xsight.flow.components @xyflow/react react react-dom
 ```
 
 ```tsx
-import "@your-scope/components/globals.css";
+import "com.db.tws.xsight.flow.components/globals.css";
 import { ReactFlow } from "@xyflow/react";
-import { nodeTypes, edgeTypes } from "@your-scope/components";
+import { nodeTypes, edgeTypes } from "com.db.tws.xsight.flow.components";
 
 export function MyFlow() {
   return (
@@ -89,11 +89,11 @@ export function MyFlow() {
 ## Quick start — embed the editor iframe
 
 ```bash
-pnpm add @your-scope/client @your-scope/api
+pnpm add com.db.tws.xsight.flow.client com.db.tws.xsight.flow.api
 ```
 
 ```tsx
-import { FlowProvider, FlowEditor } from "@your-scope/client";
+import { FlowProvider, FlowEditor } from "com.db.tws.xsight.flow.client";
 
 export function App() {
   return (
@@ -170,7 +170,5 @@ Releases use [Changesets](https://github.com/changesets/changesets) — each con
 ## Contributing
 
 Pull requests are welcome. Please read [`CONTRIBUTING.md`](./CONTRIBUTING.md) for branch conventions, commit style, test requirements, and changeset instructions.
-
-Report security issues via the process described in [`SECURITY.md`](./SECURITY.md).
 
 This project follows the [Contributor Covenant Code of Conduct](./CODE_OF_CONDUCT.md).

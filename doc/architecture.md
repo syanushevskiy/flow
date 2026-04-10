@@ -4,7 +4,7 @@
 
 ## Overview
 
-**Flow** is a pnpm monorepo for an enterprise banking flow editor built on the **microfrontend** pattern. The editor runs inside an **iframe** — a fully isolated browsing context. Host applications embed it using the `@flow/client` library and communicate exclusively via `postMessage`. The codebase uses React 19, TypeScript (strict), shadcn/ui, Tailwind CSS v4, and Valtio.
+**Flow** is a pnpm monorepo for an enterprise banking flow editor built on the **microfrontend** pattern. The editor runs inside an **iframe** — a fully isolated browsing context. Host applications embed it using the `com.db.tws.xsight.flow.client` library and communicate exclusively via `postMessage`. The codebase uses React 19, TypeScript (strict), shadcn/ui, Tailwind CSS v4, and Valtio.
 
 ### High-Level System Diagram
 
@@ -12,7 +12,7 @@
 graph TB
     subgraph "Host Application (Parent Window)"
         HostApp["3rd-Party Banking App"]
-        ClientLib["@flow/client<br/><small>FlowProvider · FlowEditor · useFlow()</small>"]
+        ClientLib["com.db.tws.xsight.flow.client<br/><small>FlowProvider · FlowEditor · useFlow()</small>"]
         HostApp --> ClientLib
     end
 
@@ -24,7 +24,7 @@ graph TB
         MRS["MessageReceiverService<br/><small>Origin + Zod validation</small>"]
         EditorProv["EditorProvider"]
         Stores["Valtio Stores"]
-        CoreTrans["@flow/core Transformations"]
+        CoreTrans["com.db.tws.xsight.flow.core Transformations"]
         UI["FlowCanvas + Toolbar + Sidebar"]
         MRS --> EditorProv --> Stores --> CoreTrans --> UI
     end
@@ -70,7 +70,7 @@ flow/
 Pure TypeScript types and interfaces defining the communication contract between host apps and the iframe editor. Has **zero runtime dependencies** — only type exports.
 
 - **`FlowMessage`** — the single message type host apps send to the iframe (`FlowData` + optional config).
-- **`FlowData`** — `{ nodes: HierarchyNode[], edges?: FlowEdge[], viewport?: Viewport }` — the core data structure hosts send to the editor. Edges and viewport are optional; when omitted, they are derived from the node hierarchy by `@flow/core`.
+- **`FlowData`** — `{ nodes: HierarchyNode[], edges?: FlowEdge[], viewport?: Viewport }` — the core data structure hosts send to the editor. Edges and viewport are optional; when omitted, they are derived from the node hierarchy by `com.db.tws.xsight.flow.core`.
 - **`FlowEvent`** — typed events the iframe sends back to the host (FLOW_LOADED, FLOW_UPDATED, NODE_SELECTED, etc.).
 - **`FlowEventType`** — discriminated union of all event types.
 - **`HistoryEntry`** — shared type for undo/redo entries.
@@ -102,7 +102,7 @@ The library that 3rd-party host applications import to embed the flow editor. De
 **Usage in a host app:**
 
 ```tsx
-import { FlowProvider, FlowEditor, useFlow } from "@flow/client";
+import { FlowProvider, FlowEditor, useFlow } from "com.db.tws.xsight.flow.client";
 
 function App() {
   return (
@@ -162,7 +162,7 @@ Hardcoded `FlowData` examples for testing and playground use. Depends on `api` a
 
 ### `apps/main` — Iframe Editor App
 
-The editor application that runs inside the iframe. Composes `@flow/editor` and `@flow/components`.
+The editor application that runs inside the iframe. Composes `com.db.tws.xsight.flow.editor` and `com.db.tws.xsight.flow.components`.
 
 - Provider nesting: `EditorProvider > ThemeProvider > EditorToolbar + FlowCanvas + EditorSidebar`.
 - Depends on `editor`, `components`, `core`, `api`.
@@ -171,8 +171,8 @@ The editor application that runs inside the iframe. Composes `@flow/editor` and 
 
 Simulates a 3rd-party host application embedding the flow editor.
 
-- Uses `FlowProvider`, `FlowEditor`, and `useFlow()` from `@flow/client`.
-- Dropdown selector with examples from `@flow/flow-data-examples`.
+- Uses `FlowProvider`, `FlowEditor`, and `useFlow()` from `com.db.tws.xsight.flow.client`.
+- Dropdown selector with examples from `com.db.tws.xsight.flow.data-examples`.
 - "Send" button calls `sendFlowData(example.data)` to send `FlowData` to the editor iframe.
 - Displays editor readiness, last sent data, and last received event.
 - Not shipped to production.
@@ -183,13 +183,13 @@ Simulates a 3rd-party host application embedding the flow editor.
 
 ```mermaid
 graph BT
-    Core["@flow/core<br/><small>leaf — no deps</small>"]
-    API["@flow/api<br/><small>types only</small>"]
-    Client["@flow/client<br/><small>host-side library</small>"]
-    Editor["@flow/editor<br/><small>iframe-side internals</small>"]
-    Components["@flow/components<br/><small>UI library</small>"]
-    Examples["@flow/flow-data-examples<br/><small>example payloads</small>"]
-    Playground["@flow/playground<br/><small>host simulator</small>"]
+    Core["com.db.tws.xsight.flow.core<br/><small>leaf — no deps</small>"]
+    API["com.db.tws.xsight.flow.api<br/><small>types only</small>"]
+    Client["com.db.tws.xsight.flow.client<br/><small>host-side library</small>"]
+    Editor["com.db.tws.xsight.flow.editor<br/><small>iframe-side internals</small>"]
+    Components["com.db.tws.xsight.flow.components<br/><small>UI library</small>"]
+    Examples["com.db.tws.xsight.flow.data-examples<br/><small>example payloads</small>"]
+    Playground["com.db.tws.xsight.flow.playground<br/><small>host simulator</small>"]
     Main["apps/main<br/><small>iframe editor app</small>"]
 
     Core --> API
@@ -265,7 +265,7 @@ sequenceDiagram
     participant MRS as MessageReceiverService
     participant EP as EditorProvider
     participant Store as Valtio Stores
-    participant Core as @flow/core
+    participant Core as com.db.tws.xsight.flow.core
     participant UI as FlowCanvas + Editor
 
     Host->>FP: sendFlowData(data, config)

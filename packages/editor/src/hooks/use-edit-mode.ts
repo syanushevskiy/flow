@@ -1,12 +1,8 @@
 import { useSnapshot } from "valtio";
-import type { FlowData } from "@flow/api";
+import type { FlowData } from "com.db.tws.xsight.flow.api";
 import { editorState, setEditingNode } from "../stores/editor.store";
 import { updateNodeData } from "../stores/flow.store";
-import {
-  startEditMode,
-  cancelEditMode,
-  saveEditMode,
-} from "../stores/actions/edit-mode.action";
+import { startEditMode, cancelEditMode, saveEditMode } from "../stores/actions/edit-mode.action";
 
 export interface UseEditModeReturn {
   isEditMode: boolean;
@@ -33,8 +29,7 @@ export function useEditMode(): UseEditModeReturn {
     cancelEditMode,
     saveEditMode,
     startEditingTitle: (nodeId: string) => setEditingNode(nodeId, "title"),
-    startEditingSubtitle: (nodeId: string) =>
-      setEditingNode(nodeId, "subtitle"),
+    startEditingSubtitle: (nodeId: string) => setEditingNode(nodeId, "subtitle"),
     commitTitleChange: (nodeId: string, value: string) => {
       updateNodeData(nodeId, { label: value });
       setEditingNode(null, null);

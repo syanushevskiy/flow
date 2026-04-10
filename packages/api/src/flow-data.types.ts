@@ -1,4 +1,4 @@
-import type { HierarchyNode, FlowNode, FlowEdge, Viewport } from "@flow/core";
+import type { HierarchyNode, FlowNode, FlowEdge, Viewport } from "com.db.tws.xsight.flow.core";
 
 /**
  * Data payload for sending flow state to the editor.

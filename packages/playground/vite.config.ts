@@ -9,10 +9,10 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@flow/core": resolve(__dirname, "../core/src"),
-      "@flow/api": resolve(__dirname, "../api/src"),
-      "@flow/client": resolve(__dirname, "../client/src"),
-      "@flow/flow-data-examples": resolve(__dirname, "../flow-data-examples/src"),
+      "com.db.tws.xsight.flow.core": resolve(__dirname, "../core/src"),
+      "com.db.tws.xsight.flow.api": resolve(__dirname, "../api/src"),
+      "com.db.tws.xsight.flow.client": resolve(__dirname, "../client/src"),
+      "com.db.tws.xsight.flow.data-examples": resolve(__dirname, "../flow-data-examples/src"),
     },
   },
 });

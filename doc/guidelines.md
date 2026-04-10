@@ -19,7 +19,7 @@ Follow the shadcn/ui convention: use `cva` (class-variance-authority) for varian
 ```tsx
 import { forwardRef } from "react";
 import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "@flow/components";
+import { cn } from "com.db.tws.xsight.flow.components";
 
 // 1. Define variants with cva
 const cardVariants = cva(
@@ -48,7 +48,7 @@ const cardVariants = cva(
       size: "md",
       interactive: false,
     },
-  }
+  },
 );
 
 // 2. Define props — extend HTML attributes + variant props
@@ -75,7 +75,7 @@ const Card = forwardRef<HTMLDivElement, CardProps>(
         {children}
       </div>
     );
-  }
+  },
 );
 Card.displayName = "Card";
 
@@ -154,11 +154,15 @@ interface SidebarPanelProps {
   title="Node Properties"
   collapsed={isCollapsed}
   onToggle={toggleSidebar}
-  actions={<Button variant="ghost" size="icon"><Settings className="h-4 w-4" /></Button>}
+  actions={
+    <Button variant="ghost" size="icon">
+      <Settings className="h-4 w-4" />
+    </Button>
+  }
   footer={<span className="text-xs text-muted-foreground">3 nodes selected</span>}
 >
   <NodePropertyForm node={selectedNode} onChange={onNodeUpdate} />
-</SidebarPanel>
+</SidebarPanel>;
 ```
 
 #### GOOD — Discriminated union props for mutually exclusive modes
@@ -214,20 +218,16 @@ export function Card({ title, size }: CardProps) { ... }
 #### GOOD — Build on top of existing primitives
 
 ```tsx
-import { Button } from "@flow/components";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@flow/components";
+import { Button } from "com.db.tws.xsight.flow.components";
+import { Tooltip, TooltipContent, TooltipTrigger } from "com.db.tws.xsight.flow.components";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@flow/components";
-import { cn } from "@flow/components";
-import { surfaceVariants, stackVariants } from "@flow/components";
+} from "com.db.tws.xsight.flow.components";
+import { cn } from "com.db.tws.xsight.flow.components";
+import { surfaceVariants, stackVariants } from "com.db.tws.xsight.flow.components";
 
 // --- Toolbar built from shadcn/ui primitives ---
 
@@ -245,13 +245,13 @@ const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
         surfaceVariants({ elevation: "flat", padding: "sm" }),
         "flex items-center gap-1",
         orientation === "vertical" && "flex-col",
-        className
+        className,
       )}
       {...props}
     >
       {children}
     </div>
-  )
+  ),
 );
 Toolbar.displayName = "Toolbar";
 
@@ -314,10 +314,20 @@ export { Toolbar };
 
 ```tsx
 // BAD: hand-rolling a tooltip instead of composing shadcn/ui Tooltip
-export function ToolbarButton({ tooltip, children }: { tooltip: string; children: React.ReactNode }) {
+export function ToolbarButton({
+  tooltip,
+  children,
+}: {
+  tooltip: string;
+  children: React.ReactNode;
+}) {
   const [show, setShow] = useState(false);
   return (
-    <div className="relative" onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}>
+    <div
+      className="relative"
+      onMouseEnter={() => setShow(true)}
+      onMouseLeave={() => setShow(false)}
+    >
       <button className="rounded p-1.5 hover:bg-gray-100">{children}</button>
       {show && (
         <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 rounded bg-black px-2 py-1 text-xs text-white">
@@ -337,7 +347,10 @@ export function NodeMenu({ onDelete }: { onDelete: () => void }) {
       <button onClick={() => setOpen(!open)}>...</button>
       {open && (
         <div className="absolute right-0 top-full z-50 rounded border bg-white p-1 shadow">
-          <button onClick={onDelete} className="block w-full px-3 py-1 text-left text-red-600 hover:bg-gray-100">
+          <button
+            onClick={onDelete}
+            className="block w-full px-3 py-1 text-left text-red-600 hover:bg-gray-100"
+          >
             Delete
           </button>
         </div>
@@ -349,7 +362,11 @@ export function NodeMenu({ onDelete }: { onDelete: () => void }) {
 
 // BAD: wrapping a shadcn/ui component but killing its flexibility
 export function IconButton({ icon }: { icon: React.ReactNode }) {
-  return <Button variant="ghost" size="icon">{icon}</Button>;
+  return (
+    <Button variant="ghost" size="icon">
+      {icon}
+    </Button>
+  );
   // ❌ lost: onClick, disabled, className, aria-label, asChild, tooltip support
 }
 ```
@@ -366,17 +383,14 @@ export function useNodePanel(nodeId: string) {
   const { nodes, updateNode, removeNode } = useInternalFlow();
   const { sendEvent } = useMessageService();
 
-  const node = useMemo(
-    () => nodes.find((n) => n.id === nodeId) ?? null,
-    [nodes, nodeId]
-  );
+  const node = useMemo(() => nodes.find((n) => n.id === nodeId) ?? null, [nodes, nodeId]);
 
   const updateLabel = useCallback(
     (label: string) => {
       updateNode(nodeId, { data: { ...node?.data, label } });
       sendEvent({ type: "NODE_UPDATED", payload: { id: nodeId, data: { label } } });
     },
-    [nodeId, node, updateNode, sendEvent]
+    [nodeId, node, updateNode, sendEvent],
   );
 
   const updatePosition = useCallback(
@@ -384,7 +398,7 @@ export function useNodePanel(nodeId: string) {
       updateNode(nodeId, { position });
       sendEvent({ type: "NODE_MOVED", payload: { nodeId, position } });
     },
-    [nodeId, updateNode, sendEvent]
+    [nodeId, updateNode, sendEvent],
   );
 
   const deleteNode = useCallback(() => {
@@ -453,7 +467,9 @@ export function NodePanel({ nodeId }: { nodeId: string }) {
       {/* ❌ inline styles, ❌ business logic in component, ❌ duplicating state from context */}
       <div style={{ display: "flex", justifyContent: "space-between" }}>
         <h3 style={{ fontWeight: 600 }}>Node Properties</h3>
-        <button onClick={handleDelete} style={{ color: "red" }}>Delete</button>
+        <button onClick={handleDelete} style={{ color: "red" }}>
+          Delete
+        </button>
         {/* ❌ raw <button> instead of shadcn Button, ❌ hardcoded color */}
       </div>
       <label>Label</label>
@@ -537,7 +553,9 @@ export function EditorToolbar() {
         {/* ❌ hardcoded active color, ❌ no tooltip, ❌ raw button */}
         Select
       </button>
-      <button onClick={handleUndo} disabled={historyIndex <= 0}>Undo</button>
+      <button onClick={handleUndo} disabled={historyIndex <= 0}>
+        Undo
+      </button>
     </div>
   );
 }
@@ -668,29 +686,26 @@ export const textVariants = cva("text-foreground", {
 import { cva } from "class-variance-authority";
 
 /** Enterprise panel / card surface */
-export const surfaceVariants = cva(
-  "rounded-lg border bg-card text-card-foreground",
-  {
-    variants: {
-      elevation: {
-        flat: "shadow-none",
-        low: "shadow-sm",
-        medium: "shadow-md",
-        high: "shadow-lg",
-      },
-      padding: {
-        none: "p-0",
-        sm: "p-3",
-        md: "p-4",
-        lg: "p-6",
-      },
+export const surfaceVariants = cva("rounded-lg border bg-card text-card-foreground", {
+  variants: {
+    elevation: {
+      flat: "shadow-none",
+      low: "shadow-sm",
+      medium: "shadow-md",
+      high: "shadow-lg",
     },
-    defaultVariants: {
-      elevation: "low",
-      padding: "md",
+    padding: {
+      none: "p-0",
+      sm: "p-3",
+      md: "p-4",
+      lg: "p-6",
     },
-  }
-);
+  },
+  defaultVariants: {
+    elevation: "low",
+    padding: "md",
+  },
+});
 
 /** Status badge — used across tables, lists, and detail views */
 export const statusVariants = cva(
@@ -707,15 +722,20 @@ export const statusVariants = cva(
     defaultVariants: {
       status: "active",
     },
-  }
+  },
 );
 ```
 
 #### GOOD — Using shared styles in components
 
 ```tsx
-import { cn } from "@flow/components";
-import { surfaceVariants, stackVariants, headingVariants, statusVariants } from "@flow/components";
+import { cn } from "com.db.tws.xsight.flow.components";
+import {
+  surfaceVariants,
+  stackVariants,
+  headingVariants,
+  statusVariants,
+} from "com.db.tws.xsight.flow.components";
 
 // --- Flow node card using shared styles ---
 
@@ -735,7 +755,7 @@ export const FlowNodeCard = forwardRef<HTMLDivElement, FlowNodeCardProps>(
       className={cn(
         surfaceVariants({ elevation, padding }),
         selected && "ring-2 ring-primary",
-        className
+        className,
       )}
       {...props}
     >
@@ -747,7 +767,7 @@ export const FlowNodeCard = forwardRef<HTMLDivElement, FlowNodeCardProps>(
         <p className="text-xs text-muted-foreground">{type}</p>
       </div>
     </div>
-  )
+  ),
 );
 FlowNodeCard.displayName = "FlowNodeCard";
 
@@ -802,7 +822,7 @@ packages/components/lib/styles/
 └── interactive.ts      # focusRingVariants, disabledVariants
 ```
 
-All variant definitions are exported from `@flow/components` and available to any package that depends on it.
+All variant definitions are exported from `com.db.tws.xsight.flow.components` and available to any package that depends on it.
 
 ---
 
@@ -846,7 +866,7 @@ The `cn()` function (clsx + tailwind-merge) is the standard way to combine base 
 - **Write components as named function declarations.** Use `forwardRef` wrapper when DOM access is needed.
 - **Define props as a named `interface`** directly above the component. Export the interface alongside the component.
 - **Use discriminated union props** when a component has mutually exclusive modes.
-- **Reuse shared style definitions** from `@flow/components/lib/styles/` (`surfaceVariants`, `stackVariants`, `headingVariants`, etc.) instead of duplicating Tailwind classes.
+- **Reuse shared style definitions** from `com.db.tws.xsight.flow.components/lib/styles/` (`surfaceVariants`, `stackVariants`, `headingVariants`, etc.) instead of duplicating Tailwind classes.
 - **Always spread `className` last** inside `cn()` so consumers can override base styles.
 - **Keep components small and composable.** If a component exceeds ~100 lines, break it into smaller sub-components.
 
@@ -859,16 +879,30 @@ The `cn()` function (clsx + tailwind-merge) is the standard way to combine base 
 export function UserList() {
   const [users, setUsers] = useState([]);
   useEffect(() => {
-    fetch("/api/users").then(r => r.json()).then(setUsers);
+    fetch("/api/users")
+      .then((r) => r.json())
+      .then(setUsers);
   }, []);
-  const filtered = users.filter(u => u.active);
-  return <ul>{filtered.map(u => <li key={u.id}>{u.name}</li>)}</ul>;
+  const filtered = users.filter((u) => u.active);
+  return (
+    <ul>
+      {filtered.map((u) => (
+        <li key={u.id}>{u.name}</li>
+      ))}
+    </ul>
+  );
 }
 
 // GOOD
 export function UserList() {
   const { activeUsers } = useUserList();
-  return <ul>{activeUsers.map(u => <li key={u.id}>{u.name}</li>)}</ul>;
+  return (
+    <ul>
+      {activeUsers.map((u) => (
+        <li key={u.id}>{u.name}</li>
+      ))}
+    </ul>
+  );
 }
 ```
 
@@ -913,14 +947,22 @@ const cardVariants = cva("rounded-lg border p-4", { variants: { ... } });
 ```tsx
 // BAD — kills variant, size, disabled, asChild, className, onClick, aria-*
 export function NodeActionButton({ icon }: { icon: React.ReactNode }) {
-  return <Button variant="ghost" size="icon">{icon}</Button>;
+  return (
+    <Button variant="ghost" size="icon">
+      {icon}
+    </Button>
+  );
 }
 
 // GOOD — preserves full API, adds sensible defaults for the editor context
 interface NodeActionButtonProps extends React.ComponentProps<typeof Button> {}
 
 export function NodeActionButton({ children, ...props }: NodeActionButtonProps) {
-  return <Button variant="ghost" size="icon" {...props}>{children}</Button>;
+  return (
+    <Button variant="ghost" size="icon" {...props}>
+      {children}
+    </Button>
+  );
 }
 ```
 
@@ -1017,7 +1059,7 @@ Each store file exports: (1) the proxy state, (2) **actions** as plain functions
 ```tsx
 // packages/editor/src/stores/flow.store.ts
 import { proxy } from "valtio";
-import type { FlowNode, FlowEdge, Viewport } from "@flow/core";
+import type { FlowNode, FlowEdge, Viewport } from "com.db.tws.xsight.flow.core";
 
 // 1. State — single proxy object, strictly typed
 interface FlowState {
@@ -1051,9 +1093,7 @@ export function addNode(node: FlowNode) {
 export function removeNode(nodeId: string) {
   const index = flowState.nodes.findIndex((n) => n.id === nodeId);
   if (index !== -1) flowState.nodes.splice(index, 1);
-  flowState.edges = flowState.edges.filter(
-    (e) => e.source !== nodeId && e.target !== nodeId
-  );
+  flowState.edges = flowState.edges.filter((e) => e.source !== nodeId && e.target !== nodeId);
   flowState.selectedNodeIds.delete(nodeId);
 }
 
@@ -1137,13 +1177,25 @@ export function useFlowActions() {
 // hooks/use-flow-canvas.ts
 import { useSnapshot } from "valtio";
 import { useMemo } from "react";
-import { flowState, getHasSelection, selectNodes, setViewport } from "@flow/editor/stores";
+import {
+  flowState,
+  getHasSelection,
+  selectNodes,
+  setViewport,
+} from "com.db.tws.xsight.flow.editor/stores";
 
 export function useFlowCanvas() {
   const snap = useSnapshot(flowState);
   const hasSelection = useMemo(() => getHasSelection(snap), [snap]);
 
-  return { nodes: snap.nodes, edges: snap.edges, viewport: snap.viewport, hasSelection, selectNodes, setViewport };
+  return {
+    nodes: snap.nodes,
+    edges: snap.edges,
+    viewport: snap.viewport,
+    hasSelection,
+    selectNodes,
+    setViewport,
+  };
   //       ↑ readonly snapshots (nodes/edges/viewport from FlowData)      ↑ actions (plain functions, stable refs)
 }
 
@@ -1169,7 +1221,7 @@ export function FlowCanvas() {
 // hooks/use-node-label.ts
 // Subscribe to a single node's label — only re-renders when THAT label changes
 import { useSnapshot } from "valtio";
-import { flowState, updateNodeLabel } from "@flow/editor/stores";
+import { flowState, updateNodeLabel } from "com.db.tws.xsight.flow.editor/stores";
 
 export function useNodeLabel(nodeId: string) {
   const snap = useSnapshot(flowState);
@@ -1235,9 +1287,7 @@ export function deleteNodeWithHistory(nodeId: string) {
   const node = flowState.nodes.find((n) => n.id === nodeId);
   if (!node) return;
 
-  const connectedEdges = flowState.edges.filter(
-    (e) => e.source === nodeId || e.target === nodeId
-  );
+  const connectedEdges = flowState.edges.filter((e) => e.source === nodeId || e.target === nodeId);
 
   // Record for undo before mutating
   pushHistory({
@@ -1337,7 +1387,7 @@ import { proxyMap, proxySet } from "valtio/utils";
 interface EditorState {
   mode: "select" | "pan" | "connect";
   selectedNodeId: string | null;
-  expandedPanels: Set<string>;       // ✅ proxySet for reactive Set
+  expandedPanels: Set<string>; // ✅ proxySet for reactive Set
   nodeMetadata: Map<string, NodeMeta>; // ✅ proxyMap for reactive Map
 }
 
@@ -1367,8 +1417,8 @@ export function setNodeMeta(nodeId: string, meta: NodeMeta) {
 ```tsx
 // BAD: plain Set/Map are not reactive inside proxy
 export const editorState = proxy({
-  expandedPanels: new Set(["properties"]),  // ❌ mutations won't trigger re-renders
-  nodeMetadata: new Map(),                   // ❌ .set() / .delete() won't be tracked
+  expandedPanels: new Set(["properties"]), // ❌ mutations won't trigger re-renders
+  nodeMetadata: new Map(), // ❌ .set() / .delete() won't be tracked
 });
 ```
 
@@ -1376,18 +1426,18 @@ export const editorState = proxy({
 
 ### Valtio Rules — Summary
 
-| Rule | Description |
-|------|-------------|
-| **One store per domain** | Split state by concern: `flow.store.ts`, `editor.store.ts`, `history.store.ts`. Never a single monolith. |
-| **Actions are plain exported functions** | Not methods on a class. Not defined inside hooks. Always importable and testable. |
-| **Derived state via helper functions** | Computed values belong in helper functions consumed by hooks with `useMemo`, not inlined in components. |
-| **`useSnapshot()` only in hooks** | Components consume stores through custom hooks, never directly. |
-| **Narrow subscriptions** | Subscribe to the smallest possible slice. Use per-field hooks to avoid over-rendering. |
-| **Mutate the proxy, read the snapshot** | Write to `flowState.nodes.push(...)`. Read from `useSnapshot(flowState).nodes`. Never mutate a snapshot. |
-| **Cross-store logic in action files** | Composite actions that touch multiple stores live in `stores/actions/`. Individual stores stay decoupled. |
-| **`subscribe()` for non-React side effects** | Iframe sync, logging, persistence — use `subscribe()` / `subscribeKey()` outside of React. |
-| **`proxyMap` / `proxySet` for collections** | Always use `proxyMap()` and `proxySet()` instead of plain `Map` / `Set` inside proxy state. |
-| **No other state management libraries** | No Redux, Zustand, Jotai, MobX. React Context is for DI only (providers, services), not for application state. |
+| Rule                                         | Description                                                                                                    |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **One store per domain**                     | Split state by concern: `flow.store.ts`, `editor.store.ts`, `history.store.ts`. Never a single monolith.       |
+| **Actions are plain exported functions**     | Not methods on a class. Not defined inside hooks. Always importable and testable.                              |
+| **Derived state via helper functions**       | Computed values belong in helper functions consumed by hooks with `useMemo`, not inlined in components.        |
+| **`useSnapshot()` only in hooks**            | Components consume stores through custom hooks, never directly.                                                |
+| **Narrow subscriptions**                     | Subscribe to the smallest possible slice. Use per-field hooks to avoid over-rendering.                         |
+| **Mutate the proxy, read the snapshot**      | Write to `flowState.nodes.push(...)`. Read from `useSnapshot(flowState).nodes`. Never mutate a snapshot.       |
+| **Cross-store logic in action files**        | Composite actions that touch multiple stores live in `stores/actions/`. Individual stores stay decoupled.      |
+| **`subscribe()` for non-React side effects** | Iframe sync, logging, persistence — use `subscribe()` / `subscribeKey()` outside of React.                     |
+| **`proxyMap` / `proxySet` for collections**  | Always use `proxyMap()` and `proxySet()` instead of plain `Map` / `Set` inside proxy state.                    |
+| **No other state management libraries**      | No Redux, Zustand, Jotai, MobX. React Context is for DI only (providers, services), not for application state. |
 
 ---
 
@@ -1415,7 +1465,8 @@ export function useEditorSidebar() {
 // BAD — action defined inside hook
 export function useEditorSidebar() {
   const snap = useSnapshot(editorState);
-  const setMode = useCallback((m: string) => { // ❌ unnecessary, wasteful
+  const setMode = useCallback((m: string) => {
+    // ❌ unnecessary, wasteful
     editorState.mode = m;
   }, []);
   return { ...snap, setMode };
@@ -1427,10 +1478,10 @@ export function useEditorSidebar() {
 ## Package Guidelines
 
 - Each package must have its own `package.json` and `tsconfig.json`.
-- Use workspace protocol for internal dependencies: `"@flow/core": "workspace:*"`.
+- Use workspace protocol for internal dependencies: `"com.db.tws.xsight.flow.core": "workspace:*"`.
 - Shared TypeScript config is extended from the root `tsconfig.base.json`.
 - Packages must not have circular dependencies.
-- Package names follow the pattern `@flow/<package-name>`.
+- Package names follow the pattern `com.db.tws.xsight.flow.<package-name>`.
 
 ---
 
@@ -1447,20 +1498,20 @@ export function useEditorSidebar() {
 
 Consistent naming enables LLMs and developers to predict file locations and understand intent at a glance.
 
-| Entity | Convention | Example |
-|--------|-----------|---------|
-| Component file | `kebab-case.tsx` | `flow-node-card.tsx` |
-| Component name | `PascalCase` | `FlowNodeCard` |
-| Hook file | `use-<name>.ts` | `use-flow-canvas.ts` |
-| Hook name | `camelCase` with `use` prefix | `useFlowCanvas` |
-| Store file | `<domain>.store.ts` | `flow.store.ts` |
-| Composite action file | `<verb>-<noun>.action.ts` | `delete-node.action.ts` |
-| Service file | `<name>.service.ts` | `message-receiver.service.ts` |
-| Type file | `<domain>.types.ts` | `flow.types.ts` |
-| Constant file | `<domain>.constants.ts` | `editor.constants.ts` |
-| Utility file | `<domain>.utils.ts` | `node.utils.ts` |
-| cva style file | `<domain>.ts` (in `lib/styles/`) | `surfaces.ts` |
-| Test file | `<source-name>.test.ts(x)` | `flow.store.test.ts` |
+| Entity                | Convention                       | Example                       |
+| --------------------- | -------------------------------- | ----------------------------- |
+| Component file        | `kebab-case.tsx`                 | `flow-node-card.tsx`          |
+| Component name        | `PascalCase`                     | `FlowNodeCard`                |
+| Hook file             | `use-<name>.ts`                  | `use-flow-canvas.ts`          |
+| Hook name             | `camelCase` with `use` prefix    | `useFlowCanvas`               |
+| Store file            | `<domain>.store.ts`              | `flow.store.ts`               |
+| Composite action file | `<verb>-<noun>.action.ts`        | `delete-node.action.ts`       |
+| Service file          | `<name>.service.ts`              | `message-receiver.service.ts` |
+| Type file             | `<domain>.types.ts`              | `flow.types.ts`               |
+| Constant file         | `<domain>.constants.ts`          | `editor.constants.ts`         |
+| Utility file          | `<domain>.utils.ts`              | `node.utils.ts`               |
+| cva style file        | `<domain>.ts` (in `lib/styles/`) | `surfaces.ts`                 |
+| Test file             | `<source-name>.test.ts(x)`       | `flow.store.test.ts`          |
 
 ### File Placement
 
@@ -1478,10 +1529,10 @@ Consistent naming enables LLMs and developers to predict file locations and unde
 
 ## Cross-Cutting Concerns
 
-| Concern | Documentation |
-|---------|---------------|
-| Accessibility (WCAG 2.2 AA) | [accessibility.md](./accessibility.md) — keyboard nav, ARIA, focus management, color contrast, screen reader |
-| Testing | [testing.md](./testing.md) — valtio stores, hooks, components, accessibility, E2E, coverage |
-| Security | [security.md](./security.md) — input sanitization, CSP, iframe security, audit logging, secrets, error handling |
-| Architecture | [architecture.md](./architecture.md) — packages, dependency graph, data flow, theming |
-| Cross-Iframe | [cross-iframe-architecture.md](./cross-iframe-architecture.md) — UML diagrams, message lifecycle, provider nesting |
+| Concern                     | Documentation                                                                                                      |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Accessibility (WCAG 2.2 AA) | [accessibility.md](./accessibility.md) — keyboard nav, ARIA, focus management, color contrast, screen reader       |
+| Testing                     | [testing.md](./testing.md) — valtio stores, hooks, components, accessibility, E2E, coverage                        |
+| Security                    | [security.md](./security.md) — input sanitization, CSP, iframe security, audit logging, secrets, error handling    |
+| Architecture                | [architecture.md](./architecture.md) — packages, dependency graph, data flow, theming                              |
+| Cross-Iframe                | [cross-iframe-architecture.md](./cross-iframe-architecture.md) — UML diagrams, message lifecycle, provider nesting |

@@ -372,13 +372,13 @@ export const AllNodeTypes: Story = {
             {
               id: "4",
               type: "failed",
-              position: { x: 650, y: 150 },
+              position: { x: 650, y: 250 },
               data: { label: "Failed Node", type: "failed" },
             },
             {
               id: "5",
               type: "ending",
-              position: { x: 950, y: 250 },
+              position: { x: 950, y: 150 },
               data: { label: "End Node", type: "ending" },
             },
           ]}

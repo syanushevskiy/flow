@@ -1,4 +1,4 @@
-import type { FlowMessage } from "@flow/api";
+import type { FlowMessage } from "com.db.tws.xsight.flow.api";
 import { setFlowData } from "../flow.store";
 import { editorState } from "../editor.store";
 

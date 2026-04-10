@@ -141,7 +141,7 @@ Changes that do **not** need a changeset:
 ## Code style
 
 - **TypeScript strict mode** — `any` is discouraged, prefer narrowing
-- **Tailwind utility classes** via `cn()` from `@your-scope/components`
+- **Tailwind utility classes** via `cn()` from `com.db.tws.xsight.flow.components`
 - **shadcn/ui + Radix + cva** patterns for UI primitives — see [`doc/guidelines.md`](./doc/guidelines.md)
 - **Valtio** for stores in `packages/editor/src/stores`
 - **Zod** for runtime validation at trust boundaries
@@ -157,10 +157,6 @@ Open an issue with:
 - The package(s) and version(s) involved
 - What you expected vs what happened
 - Your environment (Node version, browser, OS)
-
-## Security
-
-Do not open public issues for security vulnerabilities. See [`SECURITY.md`](./SECURITY.md) for the private disclosure process.
 
 ---
 

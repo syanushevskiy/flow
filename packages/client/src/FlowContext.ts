@@ -1,6 +1,6 @@
 import { createContext } from "react";
-import type { FlowEvent, FlowData } from "@flow/api";
-import type { FlowConfig } from "@flow/core";
+import type { FlowEvent, FlowData } from "com.db.tws.xsight.flow.api";
+import type { FlowConfig } from "com.db.tws.xsight.flow.core";
 
 export interface FlowContextValue {
   /** Send flow data to the iframe editor */

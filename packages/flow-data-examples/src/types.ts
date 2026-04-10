@@ -1,4 +1,4 @@
-import type { FlowData } from "@flow/api";
+import type { FlowData } from "com.db.tws.xsight.flow.api";
 
 export interface FlowDataExample {
   name: string;

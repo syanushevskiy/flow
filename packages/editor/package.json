@@ -1,25 +1,57 @@
 {
-  "name": "@flow/editor",
+  "name": "com.db.tws.xsight.flow.editor",
   "version": "0.0.1",
-  "private": true,
   "type": "module",
+  "description": "Flow editor runtime internals — stores, services, providers. Published for reference; host apps should consume com.db.tws.xsight.flow.client.",
+  "keywords": [
+    "flow",
+    "react-flow",
+    "xyflow",
+    "editor",
+    "valtio",
+    "iframe-runtime"
+  ],
+  "author": "Your Name",
+  "homepage": "https://github.com/your-org/flow/tree/main/packages/editor#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/flow.git",
+    "directory": "packages/editor"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/flow/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    }
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@flow/api": "workspace:*",
-    "@flow/components": "workspace:*",
-    "@flow/core": "workspace:*",
+    "com.db.tws.xsight.flow.api": "workspace:*",
+    "com.db.tws.xsight.flow.components": "workspace:*",
+    "com.db.tws.xsight.flow.core": "workspace:*",
     "@xyflow/react": "12.4.4",
     "lucide-react": "0.468.0",
     "valtio": "2.1.2",

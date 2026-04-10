@@ -1,24 +1,56 @@
 {
-  "name": "@flow/flow-data-examples",
+  "name": "com.db.tws.xsight.flow.data-examples",
   "version": "0.0.1",
-  "private": true,
   "type": "module",
+  "description": "Reference FlowData fixtures for testing, playgrounds, and documentation examples.",
+  "keywords": [
+    "flow",
+    "react-flow",
+    "xyflow",
+    "examples",
+    "fixtures",
+    "test-data"
+  ],
+  "author": "Your Name",
+  "homepage": "https://github.com/your-org/flow/tree/main/packages/flow-data-examples#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/flow.git",
+    "directory": "packages/flow-data-examples"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/flow/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    }
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
   },
   "dependencies": {
-    "@flow/api": "workspace:*",
-    "@flow/core": "workspace:*"
+    "com.db.tws.xsight.flow.api": "workspace:*",
+    "com.db.tws.xsight.flow.core": "workspace:*"
   },
   "devDependencies": {
     "tsup": "8.4.0",

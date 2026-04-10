@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-Flow is an **enterprise banking flow editor** built on the **microfrontend** pattern. The editor runs in an isolated `<iframe>` and communicates with host applications exclusively via `postMessage`. Host applications embed the editor using a thin client library (`@flow/client`) and never touch editor internals. This architecture provides **strong isolation**, **independent deployability**, and **zero coupling** between the host and the editor.
+Flow is an **enterprise banking flow editor** built on the **microfrontend** pattern. The editor runs in an isolated `<iframe>` and communicates with host applications exclusively via `postMessage`. Host applications embed the editor using a thin client library (`com.db.tws.xsight.flow.client`) and never touch editor internals. This architecture provides **strong isolation**, **independent deployability**, and **zero coupling** between the host and the editor.
 
 ---
 
@@ -16,15 +16,15 @@ A microfrontend decomposes a web UI into independently developed, deployed, and 
 
 Flow uses **iframe-based isolation** — the strongest form of microfrontend boundary:
 
-- **Host application** — A 3rd-party banking app that embeds the editor. It imports `@flow/client` (a lightweight React library) and renders an `<iframe>`.
+- **Host application** — A 3rd-party banking app that embeds the editor. It imports `com.db.tws.xsight.flow.client` (a lightweight React library) and renders an `<iframe>`.
 - **Editor microfrontend** — A standalone React app (`apps/main`) served at `/xsight-flow/`. It runs in a separate browsing context with its own DOM, CSS, JavaScript, and state.
-- **Contract** — Defined in `@flow/api` as pure TypeScript types. Zero runtime code. The host sends `FlowMessage`, the editor sends `FlowEvent`.
+- **Contract** — Defined in `com.db.tws.xsight.flow.api` as pure TypeScript types. Zero runtime code. The host sends `FlowMessage`, the editor sends `FlowEvent`.
 
 ```mermaid
 graph TB
     subgraph "Host Application (Parent Window)"
         HostApp["3rd-Party Banking App"]
-        ClientLib["@flow/client<br/><small>FlowProvider + FlowEditor + useFlow()</small>"]
+        ClientLib["com.db.tws.xsight.flow.client<br/><small>FlowProvider + FlowEditor + useFlow()</small>"]
         HostApp --> ClientLib
     end
 
@@ -36,7 +36,7 @@ graph TB
         MRS["MessageReceiverService<br/><small>Origin + Zod validation</small>"]
         EditorProvider["EditorProvider<br/><small>Wires messages → stores</small>"]
         Stores["Valtio Stores<br/><small>flowState · editorState · historyState</small>"]
-        Core["@flow/core<br/><small>Transformations</small>"]
+        Core["com.db.tws.xsight.flow.core<br/><small>Transformations</small>"]
         UI["FlowCanvas + Toolbar + Sidebar"]
         MRS --> EditorProvider --> Stores --> Core --> UI
     end
@@ -70,22 +70,22 @@ The monorepo is organized into **packages** (libraries) and **apps** (deployable
 ```mermaid
 graph LR
     subgraph "Leaf"
-        Core["@flow/core<br/><small>Domain logic<br/>Types, transformations<br/>Zero dependencies</small>"]
+        Core["com.db.tws.xsight.flow.core<br/><small>Domain logic<br/>Types, transformations<br/>Zero dependencies</small>"]
     end
 
     subgraph "Contract"
-        API["@flow/api<br/><small>Types only<br/>Zero runtime code</small>"]
+        API["com.db.tws.xsight.flow.api<br/><small>Types only<br/>Zero runtime code</small>"]
     end
 
     subgraph "Host Side"
-        Client["@flow/client<br/><small>FlowProvider<br/>FlowEditor<br/>useFlow()</small>"]
-        Playground["@flow/playground<br/><small>Host simulator<br/>Dev tool</small>"]
-        Examples["@flow/flow-data-examples<br/><small>Sample FlowData<br/>payloads</small>"]
+        Client["com.db.tws.xsight.flow.client<br/><small>FlowProvider<br/>FlowEditor<br/>useFlow()</small>"]
+        Playground["com.db.tws.xsight.flow.playground<br/><small>Host simulator<br/>Dev tool</small>"]
+        Examples["com.db.tws.xsight.flow.data-examples<br/><small>Sample FlowData<br/>payloads</small>"]
     end
 
     subgraph "Iframe Side"
-        Components["@flow/components<br/><small>shadcn/ui + Tailwind<br/>Node types, edges<br/>Theme provider</small>"]
-        Editor["@flow/editor<br/><small>Stores, services<br/>Providers, hooks</small>"]
+        Components["com.db.tws.xsight.flow.components<br/><small>shadcn/ui + Tailwind<br/>Node types, edges<br/>Theme provider</small>"]
+        Editor["com.db.tws.xsight.flow.editor<br/><small>Stores, services<br/>Providers, hooks</small>"]
         Main["apps/main<br/><small>Iframe editor app<br/>Vite · port 5773</small>"]
     end
 
@@ -104,24 +104,24 @@ graph LR
 
 ### 3.2 Package Responsibilities
 
-| Package                    | Side   | Purpose                                                                                | Dependencies                   |
-| -------------------------- | ------ | -------------------------------------------------------------------------------------- | ------------------------------ |
-| `@flow/core`               | Shared | Domain types, pure transformation functions (tree → positioned nodes, edges, viewport) | None (leaf)                    |
-| `@flow/api`                | Shared | TypeScript-only contract: `FlowMessage`, `FlowEvent`, `FlowData`                       | `core` (types only)            |
-| `@flow/client`             | Host   | Embed library: `FlowProvider`, `FlowEditor`, `useFlow()`                               | `api`, `core`                  |
-| `@flow/components`         | Iframe | UI library: shadcn/ui components, React Flow node/edge types, theme                    | `core`                         |
-| `@flow/editor`             | Iframe | Editor runtime: Valtio stores, services, providers, hooks                              | `api`, `core`, `components`    |
-| `apps/main`                | Iframe | Deployable iframe app at `/xsight-flow/`                                               | `editor`, `components`         |
-| `@flow/playground`         | Host   | Dev-only host simulator                                                                | `client`, `flow-data-examples` |
-| `@flow/flow-data-examples` | Shared | Hardcoded sample `FlowData` payloads                                                   | `api`                          |
+| Package                                | Side   | Purpose                                                                                | Dependencies                   |
+| -------------------------------------- | ------ | -------------------------------------------------------------------------------------- | ------------------------------ |
+| `com.db.tws.xsight.flow.core`          | Shared | Domain types, pure transformation functions (tree → positioned nodes, edges, viewport) | None (leaf)                    |
+| `com.db.tws.xsight.flow.api`           | Shared | TypeScript-only contract: `FlowMessage`, `FlowEvent`, `FlowData`                       | `core` (types only)            |
+| `com.db.tws.xsight.flow.client`        | Host   | Embed library: `FlowProvider`, `FlowEditor`, `useFlow()`                               | `api`, `core`                  |
+| `com.db.tws.xsight.flow.components`    | Iframe | UI library: shadcn/ui components, React Flow node/edge types, theme                    | `core`                         |
+| `com.db.tws.xsight.flow.editor`        | Iframe | Editor runtime: Valtio stores, services, providers, hooks                              | `api`, `core`, `components`    |
+| `apps/main`                            | Iframe | Deployable iframe app at `/xsight-flow/`                                               | `editor`, `components`         |
+| `com.db.tws.xsight.flow.playground`    | Host   | Dev-only host simulator                                                                | `client`, `flow-data-examples` |
+| `com.db.tws.xsight.flow.data-examples` | Shared | Hardcoded sample `FlowData` payloads                                                   | `api`                          |
 
 ### 3.3 Dependency Rules
 
-1. `@flow/core` is always a **leaf** — it depends on no internal packages
-2. `@flow/api` contains **zero runtime code** — types and interfaces only
-3. `@flow/client` and `@flow/editor` **never depend on each other** — this is the microfrontend boundary
+1. `com.db.tws.xsight.flow.core` is always a **leaf** — it depends on no internal packages
+2. `com.db.tws.xsight.flow.api` contains **zero runtime code** — types and interfaces only
+3. `com.db.tws.xsight.flow.client` and `com.db.tws.xsight.flow.editor` **never depend on each other** — this is the microfrontend boundary
 4. **Circular dependencies are prohibited**
-5. `@flow/components` depends only on `@flow/core` — never on `@flow/editor`
+5. `com.db.tws.xsight.flow.components` depends only on `com.db.tws.xsight.flow.core` — never on `com.db.tws.xsight.flow.editor`
 
 ---
 
@@ -137,12 +137,12 @@ Communication is **asymmetric**:
 ```mermaid
 sequenceDiagram
     participant Host as Host App
-    participant Provider as FlowProvider<br/>@flow/client
+    participant Provider as FlowProvider<br/>com.db.tws.xsight.flow.client
     participant IFrame as iframe
-    participant MRS as MessageReceiverService<br/>@flow/editor
+    participant MRS as MessageReceiverService<br/>com.db.tws.xsight.flow.editor
     participant EP as EditorProvider
     participant Store as Valtio Stores
-    participant Core as @flow/core
+    participant Core as com.db.tws.xsight.flow.core
     participant UI as FlowCanvas
 
     Note over Host: User triggers data load
@@ -179,14 +179,14 @@ sequenceDiagram
     participant Store as Valtio Store
     participant MRS as MessageReceiverService
     participant IFrame as iframe
-    participant Provider as FlowProvider<br/>@flow/client
+    participant Provider as FlowProvider<br/>com.db.tws.xsight.flow.client
     participant Host as Host App
 
     User->>UI: Interact (select, delete, move)
     UI->>Store: Store action
 
     par Internal update
-        Store->>Store: Re-derive state via @flow/core
+        Store->>Store: Re-derive state via com.db.tws.xsight.flow.core
         Store-->>UI: Re-render
     and External event
         Store->>MRS: sendEvent(FlowEvent)
@@ -230,7 +230,7 @@ interface FlowMessage {
 
 ## 5. Data Transformation Pipeline
 
-`@flow/core` transforms host data into React Flow state. This happens entirely inside the iframe.
+`com.db.tws.xsight.flow.core` transforms host data into React Flow state. This happens entirely inside the iframe.
 
 ```mermaid
 flowchart LR
@@ -316,14 +316,14 @@ flowchart LR
     ED --> PM --> FP --> H
 ```
 
-| Layer                   | Mechanism                                                                   |
-| ----------------------- | --------------------------------------------------------------------------- |
-| **Browser**             | iframe creates separate browsing context (DOM, CSS, JS isolation)           |
-| **Origin validation**   | Both sides check `event.origin` against allowlists                          |
-| **Schema validation**   | Iframe validates all incoming payloads with Zod before processing           |
-| **Types-only contract** | `@flow/api` has zero runtime code — no executable code crosses the boundary |
-| **No eval**             | Message payloads contain data only, never executable code                   |
-| **Audit logging**       | `AuditService` logs all significant actions for compliance                  |
+| Layer                   | Mechanism                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------------------------- |
+| **Browser**             | iframe creates separate browsing context (DOM, CSS, JS isolation)                            |
+| **Origin validation**   | Both sides check `event.origin` against allowlists                                           |
+| **Schema validation**   | Iframe validates all incoming payloads with Zod before processing                            |
+| **Types-only contract** | `com.db.tws.xsight.flow.api` has zero runtime code — no executable code crosses the boundary |
+| **No eval**             | Message payloads contain data only, never executable code                                    |
+| **Audit logging**       | `AuditService` logs all significant actions for compliance                                   |
 
 ---
 
@@ -332,7 +332,7 @@ flowchart LR
 ```mermaid
 graph TB
     subgraph "Production"
-        HostProd["Host Banking App<br/><small>imports @flow/client<br/>from npm registry</small>"]
+        HostProd["Host Banking App<br/><small>imports com.db.tws.xsight.flow.client<br/>from npm registry</small>"]
         EditorProd["Editor App<br/><small>Static assets at<br/>/xsight-flow/</small>"]
         HostProd -- "iframe src='/xsight-flow/'" --> EditorProd
     end
@@ -380,7 +380,7 @@ graph TB
 ### Minimal Integration
 
 ```tsx
-import { FlowProvider, FlowEditor, useFlow } from "@flow/client";
+import { FlowProvider, FlowEditor, useFlow } from "com.db.tws.xsight.flow.client";
 
 function App() {
   return (

@@ -1,4 +1,4 @@
-import type { HierarchyNode, Viewport } from "@flow/core";
+import type { HierarchyNode, Viewport } from "com.db.tws.xsight.flow.core";
 import type { HistoryEntry } from "./history.types";
 import type { FlowData } from "./flow-data.types";
 
@@ -85,7 +85,7 @@ export interface FlowDataSavedPayload {
   data: FlowData;
 }
 
-export interface EditModeEnteredPayload {}
+export type EditModeEnteredPayload = Record<string, never>;
 
 export interface EditModeExitedPayload {
   cancelled: boolean;

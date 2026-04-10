@@ -20,7 +20,7 @@ import {
   TooltipProvider,
   cn,
   surfaceVariants,
-} from "@flow/components";
+} from "com.db.tws.xsight.flow.components";
 import { useEditorToolbar } from "../hooks/use-editor-toolbar";
 
 function ToolbarButton({
@@ -81,9 +81,7 @@ export function EditorToolbar() {
         )}
       >
         <ToolbarButton tooltip="Select" onClick={() => setMode("select")}>
-          <MousePointer2
-            className={cn("h-4 w-4", mode === "select" && "text-primary")}
-          />
+          <MousePointer2 className={cn("h-4 w-4", mode === "select" && "text-primary")} />
         </ToolbarButton>
         <ToolbarButton tooltip="Pan" onClick={() => setMode("pan")}>
           <Hand className={cn("h-4 w-4", mode === "pan" && "text-primary")} />
@@ -112,21 +110,11 @@ export function EditorToolbar() {
               <PlusCircle className="h-4 w-4" />
             </ToolbarButton>
             <div className="ml-auto flex items-center gap-1">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={cancelEditMode}
-                aria-label="Cancel"
-              >
+              <Button variant="outline" size="sm" onClick={cancelEditMode} aria-label="Cancel">
                 <X className="mr-1 h-4 w-4" />
                 Cancel
               </Button>
-              <Button
-                variant="default"
-                size="sm"
-                onClick={saveAndSendEvent}
-                aria-label="Save"
-              >
+              <Button variant="default" size="sm" onClick={saveAndSendEvent} aria-label="Save">
                 <Save className="mr-1 h-4 w-4" />
                 Save
               </Button>

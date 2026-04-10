@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import type { FlowData } from "@flow/api";
+import type { FlowData } from "com.db.tws.xsight.flow.api";
 import { useEditor } from "./use-editor";
 import { useInternalFlow } from "./use-flow";
 import { useHistory } from "./use-history";
@@ -41,10 +41,8 @@ export function useEditorToolbar() {
     redo,
     canUndo,
     canRedo,
-    zoomIn: () =>
-      setViewport({ ...viewport, zoom: Math.min(viewport.zoom * 1.2, 3) }),
-    zoomOut: () =>
-      setViewport({ ...viewport, zoom: Math.max(viewport.zoom / 1.2, 0.1) }),
+    zoomIn: () => setViewport({ ...viewport, zoom: Math.min(viewport.zoom * 1.2, 3) }),
+    zoomOut: () => setViewport({ ...viewport, zoom: Math.max(viewport.zoom / 1.2, 0.1) }),
     fitView: () => setViewport({ x: 0, y: 0, zoom: 1 }),
     isEditMode: editMode.isEditMode,
     enterEditMode: editMode.enterEditMode,
