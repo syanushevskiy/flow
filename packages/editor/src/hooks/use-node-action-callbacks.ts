@@ -1,15 +1,18 @@
 import { useContext, useMemo } from "react";
 import type { NodeActionCallbacks } from "com.db.tws.xsight.flow.components";
 import { EditorContext } from "../providers/editor.provider";
+import { useEditor } from "./use-editor";
 import { useEditMode } from "./use-edit-mode";
 import { deleteNodeWithHistory } from "../stores/actions/delete-node.action";
 
 export function useNodeActionCallbacks(): NodeActionCallbacks {
   const editorCtx = useContext(EditorContext);
+  const { mode } = useEditor();
   const editMode = useEditMode();
 
   return useMemo<NodeActionCallbacks>(
     () => ({
+      mode,
       onSettingsClick: (nodeId: string) => {
         editorCtx?.sendEvent({
           type: "NODE_SETTINGS_CLICK",
@@ -22,8 +25,26 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
           payload: { nodeId },
         });
       },
+      onDisplayClick: (nodeId: string) => {
+        editorCtx?.sendEvent({
+          type: "NODE_DISPLAY_CLICK",
+          payload: { nodeId },
+        });
+      },
+      onSubmitClick: (nodeId: string) => {
+        editorCtx?.sendEvent({
+          type: "NODE_SUBMIT_CLICK",
+          payload: { nodeId },
+        });
+      },
+      onMonitorClick: (nodeId: string) => {
+        editorCtx?.sendEvent({
+          type: "NODE_MONITOR_CLICK",
+          payload: { nodeId },
+        });
+      },
       onClose: (nodeId: string) => {
-        if (editMode.isEditMode) {
+        if (mode === "edit") {
           deleteNodeWithHistory(nodeId);
         } else {
           editorCtx?.sendEvent({
@@ -32,7 +53,6 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
           });
         }
       },
-      isEditMode: editMode.isEditMode,
       editingNodeId: editMode.editingNodeId,
       editingField: editMode.editingField,
       onTitleDoubleClick: (nodeId: string) => editMode.startEditingTitle(nodeId),
@@ -42,6 +62,6 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
         editMode.commitSubtitleChange(nodeId, value),
       onEditBlur: () => editMode.clearEditing(),
     }),
-    [editorCtx, editMode],
+    [editorCtx, editMode, mode],
   );
 }

@@ -1,11 +1,23 @@
 import { useSnapshot } from "valtio";
-import { editorState, setMode, selectNode, togglePanel } from "../stores/editor.store";
+import type { FlowMode } from "com.db.tws.xsight.flow.core";
+import {
+  editorState,
+  selectNode,
+  setMode,
+  setTool,
+  togglePanel,
+  type EditorTool,
+} from "../stores/editor.store";
 
 export interface UseEditorReturn {
-  mode: "select" | "pan" | "connect";
+  /** Canvas interaction tool (select / pan / connect). */
+  tool: EditorTool;
+  /** Flow operating mode (read / edit / submit). */
+  mode: FlowMode;
   selectedNodeId: string | null;
   expandedPanels: string[];
-  setMode: (mode: "select" | "pan" | "connect") => void;
+  setTool: (tool: EditorTool) => void;
+  setMode: (mode: FlowMode) => void;
   selectNode: (nodeId: string | null) => void;
   togglePanel: (panelId: string) => void;
 }
@@ -14,9 +26,11 @@ export function useEditor(): UseEditorReturn {
   const snap = useSnapshot(editorState);
 
   return {
+    tool: snap.tool,
     mode: snap.mode,
     selectedNodeId: snap.selectedNodeId,
     expandedPanels: snap.expandedPanels as string[],
+    setTool,
     setMode,
     selectNode,
     togglePanel,

@@ -54,8 +54,8 @@ function ToolbarButton({
 
 export function EditorToolbar() {
   const {
-    mode,
-    setMode,
+    tool,
+    setTool,
     undo,
     redo,
     canUndo,
@@ -80,11 +80,11 @@ export function EditorToolbar() {
           "flex items-center gap-1 border-b",
         )}
       >
-        <ToolbarButton tooltip="Select" onClick={() => setMode("select")}>
-          <MousePointer2 className={cn("h-4 w-4", mode === "select" && "text-primary")} />
+        <ToolbarButton tooltip="Select" onClick={() => setTool("select")}>
+          <MousePointer2 className={cn("h-4 w-4", tool === "select" && "text-primary")} />
         </ToolbarButton>
-        <ToolbarButton tooltip="Pan" onClick={() => setMode("pan")}>
-          <Hand className={cn("h-4 w-4", mode === "pan" && "text-primary")} />
+        <ToolbarButton tooltip="Pan" onClick={() => setTool("pan")}>
+          <Hand className={cn("h-4 w-4", tool === "pan" && "text-primary")} />
         </ToolbarButton>
         <Separator orientation="vertical" className="mx-1 h-6" />
         <ToolbarButton tooltip="Undo" onClick={undo} disabled={!canUndo}>

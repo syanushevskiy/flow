@@ -1,19 +1,17 @@
 import { forwardRef } from "react";
 import { Settings, Plus, Eye, Send, Activity } from "lucide-react";
+import type { FlowMode } from "com.db.tws.xsight.flow.core";
 import { cn } from "../../lib/cn";
-
-/** Operating mode that determines which action buttons a node displays. */
-export type NodeMode = "edit" | "readable" | "submit";
 
 /** Props for the node footer action buttons. */
 export interface NodeActionsProps {
-  /** Which button set to render (default `"edit"`). */
-  mode?: NodeMode;
+  /** Which button set to render (default `"read"`). */
+  mode?: FlowMode;
   /** Called when the Settings button is clicked (edit mode). */
   onSettingsClick?: () => void;
   /** Called when the Link stage button is clicked (edit mode). */
   onLinkStageClick?: () => void;
-  /** Called when the Display button is clicked (readable mode). */
+  /** Called when the Display button is clicked (read mode). */
   onDisplayClick?: () => void;
   /** Called when the Submit button is clicked (submit mode). */
   onSubmitClick?: () => void;
@@ -30,7 +28,7 @@ const btnClass =
 export const NodeActions = forwardRef<HTMLDivElement, NodeActionsProps>(
   (
     {
-      mode = "edit",
+      mode = "read",
       onSettingsClick,
       onLinkStageClick,
       onDisplayClick,
@@ -67,7 +65,7 @@ export const NodeActions = forwardRef<HTMLDivElement, NodeActionsProps>(
             </button>
           </>
         )}
-        {mode === "readable" && (
+        {mode === "read" && (
           <button type="button" onClick={onDisplayClick} className={btnClass} aria-label="Display">
             <Eye className="h-3 w-3" />
             Display

@@ -22,7 +22,7 @@ export function useEditMode(): UseEditModeReturn {
   const snap = useSnapshot(editorState);
 
   return {
-    isEditMode: snap.isEditMode,
+    isEditMode: snap.mode === "edit",
     editingNodeId: snap.editingNodeId,
     editingField: snap.editingField,
     enterEditMode: startEditMode,

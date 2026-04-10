@@ -41,7 +41,6 @@ export type {
   NodeHeaderProps,
   NodeStatusTagProps,
   NodeActionsProps,
-  NodeMode,
   StatusRingProps,
 } from "./components/flow-nodes";
 

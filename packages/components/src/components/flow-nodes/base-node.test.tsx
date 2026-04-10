@@ -69,56 +69,10 @@ describe("BaseNode", () => {
     }).not.toThrow();
   });
 
-  it("always renders Settings button", () => {
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" />);
-
-    expect(screen.getByLabelText("Settings")).toBeInTheDocument();
-    expect(screen.getByText("Settings")).toBeInTheDocument();
-  });
-
-  it("calls onSettingsClick with nodeId when Settings button is clicked", () => {
-    const onSettingsClick = vi.fn();
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" />, { onSettingsClick });
-
-    fireEvent.click(screen.getByLabelText("Settings"));
-    expect(onSettingsClick).toHaveBeenCalledWith("n1");
-  });
-
-  it("Settings button is safe to click without callback", () => {
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" />);
-
-    expect(() => {
-      fireEvent.click(screen.getByLabelText("Settings"));
-    }).not.toThrow();
-  });
-
-  it("always renders Link stage button", () => {
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" />);
-
-    expect(screen.getByLabelText("Link stage")).toBeInTheDocument();
-    expect(screen.getByText("Link stage")).toBeInTheDocument();
-  });
-
-  it("calls onLinkStageClick with nodeId when Link stage button is clicked", () => {
-    const onLinkStageClick = vi.fn();
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" />, { onLinkStageClick });
-
-    fireEvent.click(screen.getByLabelText("Link stage"));
-    expect(onLinkStageClick).toHaveBeenCalledWith("n1");
-  });
-
-  it("Link stage button is safe to click without callback", () => {
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" />);
-
-    expect(() => {
-      fireEvent.click(screen.getByLabelText("Link stage"));
-    }).not.toThrow();
-  });
-
   // -- Mode-based actions --
 
-  it("renders Display button in readable mode", () => {
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="readable" />);
+  it("renders Display button by default (read mode)", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" />);
 
     expect(screen.getByLabelText("Display")).toBeInTheDocument();
     expect(screen.getByText("Display")).toBeInTheDocument();
@@ -126,12 +80,60 @@ describe("BaseNode", () => {
     expect(screen.queryByLabelText("Link stage")).not.toBeInTheDocument();
   });
 
-  it("calls onDisplayClick with nodeId in readable mode", () => {
+  it("calls onDisplayClick with nodeId in read mode", () => {
     const onDisplayClick = vi.fn();
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="readable" />, { onDisplayClick });
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="read" />, { onDisplayClick });
 
     fireEvent.click(screen.getByLabelText("Display"));
     expect(onDisplayClick).toHaveBeenCalledWith("n1");
+  });
+
+  it("renders Settings and Link stage buttons in edit mode", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="edit" />);
+
+    expect(screen.getByLabelText("Settings")).toBeInTheDocument();
+    expect(screen.getByLabelText("Link stage")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Display")).not.toBeInTheDocument();
+  });
+
+  it("calls onSettingsClick with nodeId in edit mode", () => {
+    const onSettingsClick = vi.fn();
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="edit" />, { onSettingsClick });
+
+    fireEvent.click(screen.getByLabelText("Settings"));
+    expect(onSettingsClick).toHaveBeenCalledWith("n1");
+  });
+
+  it("calls onLinkStageClick with nodeId in edit mode", () => {
+    const onLinkStageClick = vi.fn();
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="edit" />, { onLinkStageClick });
+
+    fireEvent.click(screen.getByLabelText("Link stage"));
+    expect(onLinkStageClick).toHaveBeenCalledWith("n1");
+  });
+
+  it("edit-mode action buttons are safe to click without callbacks", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="edit" />);
+
+    expect(() => {
+      fireEvent.click(screen.getByLabelText("Settings"));
+      fireEvent.click(screen.getByLabelText("Link stage"));
+    }).not.toThrow();
+  });
+
+  it("context mode overrides default but is overridden by prop mode", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="edit" />, { mode: "submit" });
+
+    // prop wins over context
+    expect(screen.getByLabelText("Settings")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Submit")).not.toBeInTheDocument();
+  });
+
+  it("inherits mode from NodeActionContext when prop not set", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" />, { mode: "submit" });
+
+    expect(screen.getByLabelText("Submit")).toBeInTheDocument();
+    expect(screen.getByLabelText("Monitor")).toBeInTheDocument();
   });
 
   it("renders Submit and Monitor buttons in submit mode", () => {

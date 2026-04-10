@@ -1,4 +1,10 @@
-import type { HierarchyNode, FlowNode, FlowEdge, Viewport } from "com.db.tws.xsight.flow.core";
+import type {
+  FlowEdge,
+  FlowMode,
+  FlowNode,
+  HierarchyNode,
+  Viewport,
+} from "com.db.tws.xsight.flow.core";
 
 /**
  * Payload sent from the host to the editor describing a flow.
@@ -17,6 +23,10 @@ import type { HierarchyNode, FlowNode, FlowEdge, Viewport } from "com.db.tws.xsi
  * In both shapes `edges` and `viewport` are optional overrides. In
  * `hierarchy` they replace the derived values; in `layout` they
  * default to an empty edge list and the identity viewport.
+ *
+ * `mode` is an optional operating mode (`"read"`, `"edit"`, or `"submit"`)
+ * that controls which action buttons the editor and its nodes render.
+ * When unset, the editor falls back to its current mode.
  */
 export type FlowData = HierarchyFlowData | LayoutFlowData;
 
@@ -26,6 +36,7 @@ export interface HierarchyFlowData {
   nodes: HierarchyNode[];
   edges?: FlowEdge[];
   viewport?: Viewport;
+  mode?: FlowMode;
 }
 
 /** Exact shape — positioned nodes and explicit edges. */
@@ -34,4 +45,5 @@ export interface LayoutFlowData {
   nodes: FlowNode[];
   edges?: FlowEdge[];
   viewport?: Viewport;
+  mode?: FlowMode;
 }

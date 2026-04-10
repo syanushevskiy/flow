@@ -1,12 +1,18 @@
 import { createContext, useContext } from "react";
+import type { FlowMode } from "com.db.tws.xsight.flow.core";
 
 /** Callbacks provided via context to all flow nodes inside a `NodeActionContext.Provider`. */
 export interface NodeActionCallbacks {
+  /**
+   * Flow-level mode propagated to every node. Individual nodes may override
+   * via their own `mode` prop or `data.mode`. When unset, nodes default to `"read"`.
+   */
+  mode?: FlowMode;
   /** Called when the user clicks a node's settings button. */
   onSettingsClick?: (nodeId: string) => void;
   /** Called when the user clicks the "Link stage" button. */
   onLinkStageClick?: (nodeId: string) => void;
-  /** Called when the user clicks the "Display" button (readable mode). */
+  /** Called when the user clicks the "Display" button (read mode). */
   onDisplayClick?: (nodeId: string) => void;
   /** Called when the user clicks the "Submit" button (submit mode). */
   onSubmitClick?: (nodeId: string) => void;
@@ -14,8 +20,6 @@ export interface NodeActionCallbacks {
   onMonitorClick?: (nodeId: string) => void;
   /** Called when the user clicks the close (×) button on a node. */
   onClose?: (nodeId: string) => void;
-  /** When `true`, titles and subtitles become editable on double-click. */
-  isEditMode?: boolean;
   /** ID of the node whose title or subtitle is currently being edited. */
   editingNodeId?: string | null;
   /** Which field is being edited on the active node. */

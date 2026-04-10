@@ -1,12 +1,13 @@
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
 import { type VariantProps } from "class-variance-authority";
+import type { FlowMode } from "com.db.tws.xsight.flow.core";
 import { RING_GAP, StatusRing, type RingStatus, type RingWaveData } from "./status-ring";
 import { useNodeActions } from "./node-action-context";
 import { NodePrimitive, baseNodeVariants } from "./node-primitive";
 import { NodeFold } from "./node-fold";
 import { NodeHeader } from "./node-header";
 import { NodeStatusTag } from "./node-status-tag";
-import { NodeActions, type NodeMode } from "./node-actions";
+import { NodeActions } from "./node-actions";
 import { composeRefs } from "../../lib/compose-refs";
 
 export type { RingStatus, RingWaveData } from "./status-ring";
@@ -38,8 +39,8 @@ export interface BaseNodeProps {
   statusLabel?: string;
   /** Visual variant controlling the node's border accent. */
   variant?: VariantProps<typeof baseNodeVariants>["variant"];
-  /** Operating mode that determines which action buttons are displayed (default `"edit"`). */
-  mode?: NodeMode;
+  /** Operating mode that determines which action buttons are displayed (default `"read"`). */
+  mode?: FlowMode;
 }
 
 /**
@@ -70,6 +71,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     ref,
   ) => {
     const actions = useNodeActions();
+    const resolvedMode: FlowMode = mode ?? actions.mode ?? "read";
     const innerRef = useRef<HTMLDivElement>(null);
     const [nodeHeight, setNodeHeight] = useState(100);
 
@@ -101,10 +103,9 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     const isEditingTitle = actions.editingNodeId === nodeId && actions.editingField === "title";
     const isEditingSubtitle =
       actions.editingNodeId === nodeId && actions.editingField === "subtitle";
-    const onTitleDoubleClick = actions.isEditMode
-      ? () => actions.onTitleDoubleClick?.(nodeId)
-      : undefined;
-    const onSubtitleDoubleClick = actions.isEditMode
+    const isEditMode = resolvedMode === "edit";
+    const onTitleDoubleClick = isEditMode ? () => actions.onTitleDoubleClick?.(nodeId) : undefined;
+    const onSubtitleDoubleClick = isEditMode
       ? () => actions.onSubtitleDoubleClick?.(nodeId)
       : undefined;
     const onTitleChange = actions.onTitleChange
@@ -156,7 +157,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
           )
         ) : (
           <NodeActions
-            mode={mode}
+            mode={resolvedMode}
             onSettingsClick={onSettingsClick}
             onLinkStageClick={onLinkStageClick}
             onDisplayClick={onDisplayClick}

@@ -7,7 +7,7 @@ import { addNode } from "../stores/flow.store";
 import { EditorContext } from "../providers/editor.provider";
 
 export function useEditorToolbar() {
-  const { mode, setMode } = useEditor();
+  const { tool, setTool } = useEditor();
   const { setViewport, viewport } = useInternalFlow();
   const { canUndo, canRedo, undo, redo } = useHistory();
   const editMode = useEditMode();
@@ -34,8 +34,8 @@ export function useEditorToolbar() {
   };
 
   return {
-    mode,
-    setMode,
+    tool,
+    setTool,
     undo,
     redo,
     canUndo,

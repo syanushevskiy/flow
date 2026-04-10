@@ -1,5 +1,14 @@
 import { proxy } from "valtio";
-import type { FlowNode, FlowEdge, Viewport, ToolbarConfig } from "com.db.tws.xsight.flow.core";
+import type {
+  FlowEdge,
+  FlowMode,
+  FlowNode,
+  ToolbarConfig,
+  Viewport,
+} from "com.db.tws.xsight.flow.core";
+
+/** Canvas interaction tool — unrelated to the flow operating mode. */
+export type EditorTool = "select" | "pan" | "connect";
 
 export interface EditSnapshot {
   nodes: FlowNode[];
@@ -8,29 +17,39 @@ export interface EditSnapshot {
 }
 
 export interface EditorState {
-  mode: "select" | "pan" | "connect";
+  /** Canvas interaction tool (select / pan / connect). */
+  tool: EditorTool;
+  /** Flow operating mode (read / edit / submit). Drives action buttons. */
+  mode: FlowMode;
+  /** Mode to restore when exiting edit mode. */
+  previousMode: FlowMode | null;
   selectedNodeId: string | null;
   expandedPanels: string[];
   toolbarConfig: ToolbarConfig;
-  isEditMode: boolean;
   editSnapshot: EditSnapshot | null;
   editingNodeId: string | null;
   editingField: "title" | "subtitle" | null;
 }
 
 export const editorState = proxy<EditorState>({
-  mode: "select",
+  tool: "select",
+  mode: "read",
+  previousMode: null,
   selectedNodeId: null,
   expandedPanels: ["properties"],
   toolbarConfig: {},
-  isEditMode: false,
   editSnapshot: null,
   editingNodeId: null,
   editingField: null,
 });
 
-export function setMode(mode: "select" | "pan" | "connect") {
+export function setTool(tool: EditorTool) {
+  editorState.tool = tool;
+}
+
+export function setMode(mode: FlowMode) {
   editorState.mode = mode;
+  editorState.previousMode = null;
 }
 
 export function selectNode(nodeId: string | null) {
@@ -47,12 +66,16 @@ export function togglePanel(panelId: string) {
 }
 
 export function enterEditMode(snapshot: EditSnapshot) {
-  editorState.isEditMode = true;
+  if (editorState.mode !== "edit") {
+    editorState.previousMode = editorState.mode;
+    editorState.mode = "edit";
+  }
   editorState.editSnapshot = snapshot;
 }
 
 export function exitEditMode() {
-  editorState.isEditMode = false;
+  editorState.mode = editorState.previousMode ?? "read";
+  editorState.previousMode = null;
   editorState.editSnapshot = null;
   editorState.editingNodeId = null;
   editorState.editingField = null;
@@ -64,11 +87,12 @@ export function setEditingNode(nodeId: string | null, field: "title" | "subtitle
 }
 
 export function resetEditor() {
-  editorState.mode = "select";
+  editorState.tool = "select";
+  editorState.mode = "read";
+  editorState.previousMode = null;
   editorState.selectedNodeId = null;
   editorState.expandedPanels = ["properties"];
   editorState.toolbarConfig = {};
-  editorState.isEditMode = false;
   editorState.editSnapshot = null;
   editorState.editingNodeId = null;
   editorState.editingField = null;

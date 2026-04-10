@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
-import { ReactFlowProvider } from "@xyflow/react";
+import { ReactFlowProvider, type NodeProps } from "@xyflow/react";
 import { NodeActionContext, type NodeActionCallbacks } from "./node-action-context";
 import { RegularNode } from "./regular-node";
 
@@ -34,15 +34,16 @@ function renderNode(
   return render(
     <ReactFlowProvider>
       <NodeActionContext.Provider value={callbacks}>
-        <RegularNode {...(props as any)} />
+        <RegularNode {...(props as unknown as NodeProps)} />
       </NodeActionContext.Provider>
     </ReactFlowProvider>,
   );
 }
 
 describe("NodeActionContext", () => {
-  it("renders Settings and Link stage buttons when callbacks are provided", () => {
+  it("renders Settings and Link stage buttons when in edit mode", () => {
     renderNode({
+      mode: "edit",
       onSettingsClick: vi.fn(),
       onLinkStageClick: vi.fn(),
       onClose: vi.fn(),
@@ -53,8 +54,8 @@ describe("NodeActionContext", () => {
     expect(screen.getByLabelText("Close node")).toBeInTheDocument();
   });
 
-  it("renders all buttons even when no callbacks are provided", () => {
-    renderNode({});
+  it("renders edit-mode buttons even when no callbacks are provided", () => {
+    renderNode({ mode: "edit" });
 
     expect(screen.getByLabelText("Settings")).toBeInTheDocument();
     expect(screen.getByLabelText("Link stage")).toBeInTheDocument();
@@ -62,7 +63,7 @@ describe("NodeActionContext", () => {
   });
 
   it("buttons are safe to click without callbacks", () => {
-    renderNode({});
+    renderNode({ mode: "edit" });
 
     expect(() => {
       fireEvent.click(screen.getByLabelText("Settings"));
@@ -73,7 +74,7 @@ describe("NodeActionContext", () => {
 
   it("calls onSettingsClick with node id when Settings is clicked", () => {
     const onSettingsClick = vi.fn();
-    renderNode({ onSettingsClick }, { id: "node-42" });
+    renderNode({ mode: "edit", onSettingsClick }, { id: "node-42" });
 
     fireEvent.click(screen.getByLabelText("Settings"));
     expect(onSettingsClick).toHaveBeenCalledWith("node-42");
@@ -81,7 +82,7 @@ describe("NodeActionContext", () => {
 
   it("calls onLinkStageClick with node id when Link stage is clicked", () => {
     const onLinkStageClick = vi.fn();
-    renderNode({ onLinkStageClick }, { id: "node-99" });
+    renderNode({ mode: "edit", onLinkStageClick }, { id: "node-99" });
 
     fireEvent.click(screen.getByLabelText("Link stage"));
     expect(onLinkStageClick).toHaveBeenCalledWith("node-99");

@@ -35,11 +35,14 @@ const flowNodeSchema = z.object({
   data: z.record(z.unknown()),
 });
 
+const flowModeSchema = z.enum(["read", "edit", "submit"]);
+
 const hierarchyFlowDataSchema = z.object({
   kind: z.literal("hierarchy"),
   nodes: z.array(hierarchyNodeSchema),
   edges: z.array(flowEdgeSchema).optional(),
   viewport: viewportSchema.optional(),
+  mode: flowModeSchema.optional(),
 });
 
 const layoutFlowDataSchema = z.object({
@@ -47,6 +50,7 @@ const layoutFlowDataSchema = z.object({
   nodes: z.array(flowNodeSchema),
   edges: z.array(flowEdgeSchema).optional(),
   viewport: viewportSchema.optional(),
+  mode: flowModeSchema.optional(),
 });
 
 const flowDataSchema = z.discriminatedUnion("kind", [

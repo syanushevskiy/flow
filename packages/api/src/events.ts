@@ -1,4 +1,4 @@
-import type { HierarchyNode, Viewport } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, HierarchyNode, Viewport } from "com.db.tws.xsight.flow.core";
 import type { HistoryEntry } from "./history.types";
 import type { FlowData } from "./flow-data.types";
 
@@ -11,6 +11,9 @@ export type FlowEventType =
   | "NODE_MOVED"
   | "NODE_SETTINGS_CLICK"
   | "NODE_LINK_STAGE_CLICK"
+  | "NODE_DISPLAY_CLICK"
+  | "NODE_SUBMIT_CLICK"
+  | "NODE_MONITOR_CLICK"
   | "NODE_CLOSE"
   | "VIEWPORT_CHANGED"
   | "MODE_CHANGED"
@@ -53,7 +56,7 @@ export interface ViewportChangedPayload {
 }
 
 export interface ModeChangedPayload {
-  mode: "select" | "pan" | "connect";
+  mode: FlowMode;
 }
 
 export interface UndoPayload {
@@ -69,6 +72,18 @@ export interface NodeSettingsClickPayload {
 }
 
 export interface NodeLinkStageClickPayload {
+  nodeId: string;
+}
+
+export interface NodeDisplayClickPayload {
+  nodeId: string;
+}
+
+export interface NodeSubmitClickPayload {
+  nodeId: string;
+}
+
+export interface NodeMonitorClickPayload {
   nodeId: string;
 }
 
@@ -100,6 +115,9 @@ export interface FlowEventPayloadMap {
   NODE_MOVED: NodeMovedPayload;
   NODE_SETTINGS_CLICK: NodeSettingsClickPayload;
   NODE_LINK_STAGE_CLICK: NodeLinkStageClickPayload;
+  NODE_DISPLAY_CLICK: NodeDisplayClickPayload;
+  NODE_SUBMIT_CLICK: NodeSubmitClickPayload;
+  NODE_MONITOR_CLICK: NodeMonitorClickPayload;
   NODE_CLOSE: NodeClosePayload;
   VIEWPORT_CHANGED: ViewportChangedPayload;
   MODE_CHANGED: ModeChangedPayload;

@@ -1,4 +1,5 @@
 export type {
+  FlowMode,
   HierarchyNode,
   FlowNode,
   FlowEdge,
@@ -7,5 +8,10 @@ export type {
   FlowConfig,
   ToolbarConfig,
 } from "./types";
-export { deriveEdges, flattenHierarchy, computeAutoFitViewport, deriveFlowState } from "./transformations";
+export {
+  deriveEdges,
+  flattenHierarchy,
+  computeAutoFitViewport,
+  deriveFlowState,
+} from "./transformations";
 export { FlowValidationError, FlowTransformationError } from "./errors";

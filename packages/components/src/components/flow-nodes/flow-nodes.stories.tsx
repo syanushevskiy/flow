@@ -9,7 +9,7 @@ import { NodeStatusTag } from "./node-status-tag";
 import { NodeActions } from "./node-actions";
 import { StatusRing, RING_GAP, type RingStatus } from "./status-ring";
 import { BaseNode, type BaseNodeProps } from "./base-node";
-import type { NodeMode } from "./node-actions";
+import type { FlowMode } from "com.db.tws.xsight.flow.core";
 import { nodeTypes } from "./index";
 
 /* -------------------------------------------------------------------------- */
@@ -171,7 +171,7 @@ export const Playground: StoryObj<PlaygroundArgs> = {
     },
     mode: {
       control: "select",
-      options: ["edit", "readable", "submit"],
+      options: ["read", "edit", "submit"],
     },
     showSourceHandle: { control: "boolean" },
     showTargetHandle: { control: "boolean" },
@@ -306,7 +306,7 @@ export const NodeModes: Story = {
   render: () => (
     <ReactFlowProvider>
       <div className="flex gap-12 p-8">
-        {(["edit", "readable", "submit"] as NodeMode[]).map((mode) => (
+        {(["read", "edit", "submit"] as FlowMode[]).map((mode) => (
           <div key={mode} className="flex flex-col items-center gap-2">
             <div style={{ height: 220, width: 340 }}>
               <ReactFlow

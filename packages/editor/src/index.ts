@@ -41,6 +41,7 @@ export {
 } from "./stores/flow.store";
 export {
   editorState,
+  setTool,
   setMode,
   selectNode,
   togglePanel,
@@ -49,24 +50,15 @@ export {
   setEditingNode,
   resetEditor,
   type EditorState,
+  type EditorTool,
   type EditSnapshot,
 } from "./stores/editor.store";
-export {
-  historyState,
-  pushHistory,
-  undo,
-  redo,
-  type HistoryState,
-} from "./stores/history.store";
+export { historyState, pushHistory, undo, redo, type HistoryState } from "./stores/history.store";
 
 // Composite actions
 export { deleteNodeWithHistory } from "./stores/actions/delete-node.action";
 export { syncFromIframe } from "./stores/actions/sync-from-iframe.action";
-export {
-  startEditMode,
-  cancelEditMode,
-  saveEditMode,
-} from "./stores/actions/edit-mode.action";
+export { startEditMode, cancelEditMode, saveEditMode } from "./stores/actions/edit-mode.action";
 
 // Services
 export {
@@ -74,8 +66,4 @@ export {
   type MessageReceiverConfig,
 } from "./services/message-receiver.service";
 export { flowMessageSchema, type ValidatedFlowMessage } from "./services/validation.service";
-export {
-  type AuditService,
-  type AuditEvent,
-  ConsoleAuditService,
-} from "./services/audit.service";
+export { type AuditService, type AuditEvent, ConsoleAuditService } from "./services/audit.service";
