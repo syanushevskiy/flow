@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test";
-import { Given, When, Then, createBdd } from "playwright-bdd";
+import { createBdd } from "playwright-bdd";
 
 const { Given: given, When: when, Then: then } = createBdd();
 
