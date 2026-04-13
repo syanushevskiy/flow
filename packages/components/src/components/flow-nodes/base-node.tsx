@@ -37,6 +37,8 @@ export interface BaseNodeProps {
   actions?: ReactNode;
   /** Override the default status tag label (e.g. "Completed", "Failed"). */
   statusLabel?: string;
+  /** Optional icon rendered to the left of the title in the node header. */
+  icon?: ReactNode;
   /** Visual variant controlling the node's border accent. */
   variant?: VariantProps<typeof baseNodeVariants>["variant"];
   /** Operating mode that determines which action buttons are displayed (default `"read"`). */
@@ -65,6 +67,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       subtitle,
       actions: actionSlot,
       statusLabel,
+      icon,
       variant,
       mode,
     },
@@ -137,6 +140,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
           <NodeHeader
             title={title}
             subtitle={subtitle}
+            icon={icon}
             isEditingTitle={isEditingTitle}
             isEditingSubtitle={isEditingSubtitle}
             onTitleDoubleClick={onTitleDoubleClick}

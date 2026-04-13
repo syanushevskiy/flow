@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
 /** Props for the node title/subtitle header with optional inline editing. */
@@ -7,6 +7,8 @@ export interface NodeHeaderProps {
   title: string;
   /** Secondary label displayed below the title. */
   subtitle?: string;
+  /** Optional icon rendered to the left of the title. */
+  icon?: ReactNode;
   /** Additional CSS classes merged onto the root element. */
   className?: string;
   /** When `true`, the title renders as an editable input. */
@@ -31,6 +33,7 @@ export const NodeHeader = forwardRef<HTMLDivElement, NodeHeaderProps>(
     {
       title,
       subtitle,
+      icon,
       className,
       isEditingTitle,
       isEditingSubtitle,
@@ -50,34 +53,37 @@ export const NodeHeader = forwardRef<HTMLDivElement, NodeHeaderProps>(
           className,
         )}
       >
-        {isEditingTitle ? (
-          <input
-            className="nodrag text-sm font-bold text-center w-full bg-transparent border-b border-primary outline-none"
-            defaultValue={title}
-            autoFocus
-            aria-label="Edit title"
-            onMouseDown={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-            onBlur={(e) => {
-              onTitleChange?.(e.target.value);
-              onEditBlur?.();
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                onTitleChange?.((e.target as HTMLInputElement).value);
+        <div className="flex items-center gap-1.5">
+          {icon}
+          {isEditingTitle ? (
+            <input
+              className="nodrag text-sm font-bold text-center w-full bg-transparent border-b border-primary outline-none"
+              defaultValue={title}
+              autoFocus
+              aria-label="Edit title"
+              onMouseDown={(e) => e.stopPropagation()}
+              onClick={(e) => e.stopPropagation()}
+              onBlur={(e) => {
+                onTitleChange?.(e.target.value);
                 onEditBlur?.();
-              }
-              if (e.key === "Escape") onEditBlur?.();
-            }}
-          />
-        ) : (
-          <span
-            className="text-sm font-bold leading-tight text-center"
-            onDoubleClick={onTitleDoubleClick}
-          >
-            {title}
-          </span>
-        )}
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  onTitleChange?.((e.target as HTMLInputElement).value);
+                  onEditBlur?.();
+                }
+                if (e.key === "Escape") onEditBlur?.();
+              }}
+            />
+          ) : (
+            <span
+              className="text-sm font-bold leading-tight text-center"
+              onDoubleClick={onTitleDoubleClick}
+            >
+              {title}
+            </span>
+          )}
+        </div>
         {isEditingSubtitle ? (
           <input
             className="nodrag text-xs text-center w-full bg-transparent border-b border-primary outline-none mt-0.5"

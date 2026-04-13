@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { type NodeProps } from "@xyflow/react";
 import type { FlowMode } from "com.db.tws.xsight.flow.core";
 import { BaseNode, type BaseNodeProps } from "./base-node";
@@ -20,6 +20,8 @@ export interface FlowNodeConfig {
   showTargetHandle?: boolean;
   /** Fallback subtitle used when `data.subtitle` and `data.type` are both absent. */
   defaultSubtitle: string;
+  /** Optional icon rendered to the left of the title in the node header. */
+  icon?: ReactNode;
   /** Visual variant controlling the node's border accent. */
   variant?: BaseNodeProps["variant"];
   /** Default operating mode for action buttons. Can be overridden per-node via `data.mode`. */
@@ -49,6 +51,7 @@ export function createFlowNode(config: FlowNodeConfig) {
     showSourceHandle,
     showTargetHandle,
     defaultSubtitle,
+    icon,
     variant,
     mode: configMode,
   } = config;
@@ -74,6 +77,7 @@ export function createFlowNode(config: FlowNodeConfig) {
         ringStatus={ringStatus}
         ringWave={ringWave}
         className={className}
+        icon={icon}
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
         variant={variant}

@@ -65,8 +65,8 @@
     --radius: 0.5rem;
     --edge-success: 142 71% 45%;
     --edge-running: 217 91% 60%;
-    --node-initiation: 142 71% 45%;
-    --node-ending: 0 84.2% 60.2%;
+    --node-initiation: 255 50% 55%;
+    --node-ending: 220 15% 50%;
     --node-running: 217 91% 60%;
     --node-failed: 0 84.2% 60.2%;
     --node-success: 142 71% 45%;
@@ -95,8 +95,8 @@
     --ring: 240 4.9% 83.9%;
     --edge-success: 142 71% 45%;
     --edge-running: 217 91% 60%;
-    --node-initiation: 142 71% 45%;
-    --node-ending: 0 84.2% 60.2%;
+    --node-initiation: 255 50% 55%;
+    --node-ending: 220 15% 50%;
     --node-running: 217 91% 60%;
     --node-failed: 0 84.2% 60.2%;
     --node-success: 142 71% 45%;
