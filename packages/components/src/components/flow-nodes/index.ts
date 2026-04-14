@@ -15,7 +15,14 @@ export { BaseNode, type BaseNodeProps } from "./base-node";
 export { NodeFold, type NodeFoldProps } from "./node-fold";
 export { NodeHeader, type NodeHeaderProps } from "./node-header";
 export { NodeStatusTag, statusTagVariants, type NodeStatusTagProps } from "./node-status-tag";
-export { NodeActions, type NodeActionsProps } from "./node-actions";
+export {
+  NodeActions,
+  ActionButton,
+  ActionsDropdown,
+  type NodeActionsProps,
+  type ActionButtonProps,
+  type ActionsDropdownProps,
+} from "./node-actions";
 
 // Ring
 export {

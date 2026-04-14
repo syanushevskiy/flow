@@ -43,25 +43,25 @@ when("I click the {string} button on node {int}", async ({ page }, name: string,
 then("the actions dropdown should be visible", async ({ page }) => {
   const iframe = getEditorFrame(page);
   // The dropdown is an absolutely positioned div with the popover background
-  const dropdown = iframe.locator(".react-flow__node .absolute.bg-popover");
+  const dropdown = iframe.locator('.react-flow__node [role="menu"]');
   await expect(dropdown).toBeVisible({ timeout: 5000 });
 });
 
 then("the actions dropdown should not be visible", async ({ page }) => {
   const iframe = getEditorFrame(page);
-  const dropdown = iframe.locator(".react-flow__node .absolute.bg-popover");
+  const dropdown = iframe.locator('.react-flow__node [role="menu"]');
   await expect(dropdown).toHaveCount(0, { timeout: 5000 });
 });
 
 then("the actions dropdown should contain {string}", async ({ page }, label: string) => {
   const iframe = getEditorFrame(page);
-  const dropdown = iframe.locator(".react-flow__node .absolute.bg-popover");
+  const dropdown = iframe.locator('.react-flow__node [role="menu"]');
   await expect(dropdown.locator(`button[aria-label="${label}"]`)).toBeVisible({ timeout: 5000 });
 });
 
 when("I click {string} in the actions dropdown", async ({ page }, label: string) => {
   const iframe = getEditorFrame(page);
-  const dropdown = iframe.locator(".react-flow__node .absolute.bg-popover");
+  const dropdown = iframe.locator('.react-flow__node [role="menu"]');
   await dropdown.locator(`button[aria-label="${label}"]`).click();
 });
 
