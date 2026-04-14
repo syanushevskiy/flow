@@ -1,5 +1,6 @@
 export type {
   FlowMode,
+  FlowNodeAction,
   HierarchyNode,
   FlowNode,
   FlowEdge,

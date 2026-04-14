@@ -12,7 +12,8 @@ export function flattenHierarchy(hierarchy: HierarchyNode[]): FlowNode[] {
         x: index * (NODE_WIDTH + HORIZONTAL_GAP),
         y: 0,
       },
-      data: { ...node.data, label: node.label },
+      data: { ...node.data, label: node.label, ...(node.actions ? { actions: node.actions } : {}) },
+      actions: node.actions,
     }));
   }
 
@@ -28,7 +29,12 @@ export function flattenHierarchy(hierarchy: HierarchyNode[]): FlowNode[] {
           x: depth * (NODE_WIDTH + HORIZONTAL_GAP),
           y: yOffset * (NODE_HEIGHT + VERTICAL_GAP),
         },
-        data: { ...node.data, label: node.label },
+        data: {
+          ...node.data,
+          label: node.label,
+          ...(node.actions ? { actions: node.actions } : {}),
+        },
+        actions: node.actions,
       });
       yOffset++;
 

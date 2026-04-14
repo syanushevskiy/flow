@@ -1,17 +1,25 @@
 import { z } from "zod";
 
+const flowNodeActionSchema = z.object({
+  actionId: z.string(),
+  label: z.string(),
+  icon: z.string().optional(),
+});
+
 const hierarchyNodeSchema: z.ZodType<{
   id: string;
   type: string;
   label: string;
   data: Record<string, unknown>;
   children?: unknown[];
+  actions?: { actionId: string; label: string; icon?: string }[];
 }> = z.object({
   id: z.string(),
   type: z.string(),
   label: z.string(),
   data: z.record(z.unknown()),
   children: z.array(z.lazy(() => hierarchyNodeSchema)).optional(),
+  actions: z.array(flowNodeActionSchema).optional(),
 });
 
 const flowEdgeSchema = z.object({
@@ -33,6 +41,7 @@ const flowNodeSchema = z.object({
   type: z.string(),
   position: z.object({ x: z.number(), y: z.number() }),
   data: z.record(z.unknown()),
+  actions: z.array(flowNodeActionSchema).optional(),
 });
 
 const flowModeSchema = z.enum(["read", "edit", "submit"]);

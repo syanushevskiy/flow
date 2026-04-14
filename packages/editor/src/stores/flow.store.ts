@@ -43,7 +43,9 @@ export function setHierarchy(hierarchy: HierarchyNode[]) {
  */
 export function setFlowData(flowData: FlowData) {
   if (flowData.kind === "layout") {
-    flowState.nodes = flowData.nodes;
+    flowState.nodes = flowData.nodes.map((n) =>
+      n.actions ? { ...n, data: { ...n.data, actions: n.actions } } : n,
+    );
     flowState.edges = flowData.edges ?? [];
     flowState.viewport = flowData.viewport ?? { x: 0, y: 0, zoom: 1 };
     return;

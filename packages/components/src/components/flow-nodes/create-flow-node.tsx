@@ -1,6 +1,6 @@
 import { forwardRef, type ReactNode } from "react";
 import { type NodeProps } from "@xyflow/react";
-import type { FlowMode } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
 import { BaseNode, type BaseNodeProps } from "./base-node";
 import { type RingStatus, type RingWaveData } from "./status-ring";
 
@@ -82,6 +82,7 @@ export function createFlowNode(config: FlowNodeConfig) {
         showTargetHandle={showTargetHandle}
         variant={variant}
         mode={(data.mode as FlowMode) ?? configMode}
+        customActions={data.actions as FlowNodeAction[] | undefined}
       />
     );
   });

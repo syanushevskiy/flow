@@ -43,6 +43,12 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
           payload: { nodeId },
         });
       },
+      onActionClick: (nodeId: string, actionId: string) => {
+        editorCtx?.sendEvent({
+          type: "NODE_ACTION_CLICK",
+          payload: { nodeId, actionId },
+        });
+      },
       onClose: (nodeId: string) => {
         if (mode === "edit") {
           deleteNodeWithHistory(nodeId);

@@ -18,6 +18,8 @@ export interface NodeActionCallbacks {
   onSubmitClick?: (nodeId: string) => void;
   /** Called when the user clicks the "Monitor" button (submit mode). */
   onMonitorClick?: (nodeId: string) => void;
+  /** Called when the user clicks a custom action button on a node. */
+  onActionClick?: (nodeId: string, actionId: string) => void;
   /** Called when the user clicks the close (×) button on a node. */
   onClose?: (nodeId: string) => void;
   /** ID of the node whose title or subtitle is currently being edited. */

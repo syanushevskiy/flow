@@ -8,12 +8,23 @@
  */
 export type FlowMode = "read" | "edit" | "submit";
 
+/** A single action button that the host can attach to a flow node. */
+export interface FlowNodeAction {
+  /** Identifier sent back to the host when the action is clicked. */
+  actionId: string;
+  /** Button label text. */
+  label: string;
+  /** Optional icon name (maps to a lucide-react icon in the editor). */
+  icon?: string;
+}
+
 export interface HierarchyNode {
   id: string;
   type: string;
   label: string;
   data: Record<string, unknown>;
   children?: HierarchyNode[];
+  actions?: FlowNodeAction[];
 }
 
 export interface FlowNode {
@@ -21,6 +32,7 @@ export interface FlowNode {
   type: string;
   position: { x: number; y: number };
   data: Record<string, unknown>;
+  actions?: FlowNodeAction[];
 }
 
 export interface FlowEdge {

@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
 import { type VariantProps } from "class-variance-authority";
-import type { FlowMode } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
 import { RING_GAP, StatusRing, type RingStatus, type RingWaveData } from "./status-ring";
 import { useNodeActions } from "./node-action-context";
 import { NodePrimitive, baseNodeVariants } from "./node-primitive";
@@ -35,6 +35,8 @@ export interface BaseNodeProps {
   subtitle?: string;
   /** Custom footer content — replaces the default Settings / Link stage buttons when provided. */
   actions?: ReactNode;
+  /** Structured actions array. When provided, replaces mode-based buttons in the footer. */
+  customActions?: FlowNodeAction[];
   /** Override the default status tag label (e.g. "Completed", "Failed"). */
   statusLabel?: string;
   /** Optional icon rendered to the left of the title in the node header. */
@@ -66,6 +68,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       title,
       subtitle,
       actions: actionSlot,
+      customActions,
       statusLabel,
       icon,
       variant,
@@ -102,6 +105,9 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     const onSubmitClick = actions.onSubmitClick ? () => actions.onSubmitClick!(nodeId) : undefined;
     const onMonitorClick = actions.onMonitorClick
       ? () => actions.onMonitorClick!(nodeId)
+      : undefined;
+    const onActionClick = actions.onActionClick
+      ? (actionId: string) => actions.onActionClick!(nodeId, actionId)
       : undefined;
     const isEditingTitle = actions.editingNodeId === nodeId && actions.editingField === "title";
     const isEditingSubtitle =
@@ -167,6 +173,8 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
             onDisplayClick={onDisplayClick}
             onSubmitClick={onSubmitClick}
             onMonitorClick={onMonitorClick}
+            customActions={customActions}
+            onActionClick={onActionClick}
           />
         )}
       </NodePrimitive>

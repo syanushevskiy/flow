@@ -37,3 +37,8 @@ Feature: Flow Data Playground
     When I select the "Progress Wave" example from the dropdown
     And I click the "Send" button
     Then the editor should display 9 nodes
+
+  Scenario: Send Custom Actions example
+    When I select the "Custom Actions" example from the dropdown
+    And I click the "Send" button
+    Then the editor should display 3 nodes

@@ -24,6 +24,7 @@ export type {
   NodeDisplayClickPayload,
   NodeSubmitClickPayload,
   NodeMonitorClickPayload,
+  NodeActionClickPayload,
   NodeClosePayload,
   FlowErrorPayload,
   FlowDataSavedPayload,

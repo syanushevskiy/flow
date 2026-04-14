@@ -14,6 +14,7 @@ export type FlowEventType =
   | "NODE_DISPLAY_CLICK"
   | "NODE_SUBMIT_CLICK"
   | "NODE_MONITOR_CLICK"
+  | "NODE_ACTION_CLICK"
   | "NODE_CLOSE"
   | "VIEWPORT_CHANGED"
   | "MODE_CHANGED"
@@ -87,6 +88,11 @@ export interface NodeMonitorClickPayload {
   nodeId: string;
 }
 
+export interface NodeActionClickPayload {
+  nodeId: string;
+  actionId: string;
+}
+
 export interface NodeClosePayload {
   nodeId: string;
 }
@@ -118,6 +124,7 @@ export interface FlowEventPayloadMap {
   NODE_DISPLAY_CLICK: NodeDisplayClickPayload;
   NODE_SUBMIT_CLICK: NodeSubmitClickPayload;
   NODE_MONITOR_CLICK: NodeMonitorClickPayload;
+  NODE_ACTION_CLICK: NodeActionClickPayload;
   NODE_CLOSE: NodeClosePayload;
   VIEWPORT_CHANGED: ViewportChangedPayload;
   MODE_CHANGED: ModeChangedPayload;

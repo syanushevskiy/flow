@@ -240,7 +240,7 @@ export const StatusRingDemo: Story = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*  Custom Actions                                                             */
+/*  Custom Actions (ReactNode slot)                                            */
 /* -------------------------------------------------------------------------- */
 
 export const CustomActions: Story = {
@@ -268,6 +268,60 @@ export const CustomActions: Story = {
             </button>
           </>
         }
+      />
+    </FlowWrapper>
+  ),
+};
+
+/* -------------------------------------------------------------------------- */
+/*  FlowNodeAction — structured actions via data                               */
+/* -------------------------------------------------------------------------- */
+
+export const SingleAction: Story = {
+  name: "FlowNodeAction — Single",
+  render: () => (
+    <FlowWrapper>
+      <BaseNode
+        nodeId="single-action"
+        title="Single Action"
+        subtitle="one button, left-aligned"
+        customActions={[{ actionId: "export", label: "Export", icon: "download" }]}
+      />
+    </FlowWrapper>
+  ),
+};
+
+export const TwoActions: Story = {
+  name: "FlowNodeAction — Pair",
+  render: () => (
+    <FlowWrapper>
+      <BaseNode
+        nodeId="two-actions"
+        title="Two Actions"
+        subtitle="left and right buttons"
+        customActions={[
+          { actionId: "run", label: "Run", icon: "play" },
+          { actionId: "configure", label: "Configure", icon: "settings" },
+        ]}
+      />
+    </FlowWrapper>
+  ),
+};
+
+export const OverflowActions: Story = {
+  name: "FlowNodeAction — Overflow",
+  render: () => (
+    <FlowWrapper>
+      <BaseNode
+        nodeId="overflow-actions"
+        title="Many Actions"
+        subtitle="left button + dropdown"
+        customActions={[
+          { actionId: "approve", label: "Approve", icon: "check" },
+          { actionId: "reject", label: "Reject", icon: "x" },
+          { actionId: "escalate", label: "Escalate", icon: "zap" },
+          { actionId: "download", label: "Download", icon: "download" },
+        ]}
       />
     </FlowWrapper>
   ),
