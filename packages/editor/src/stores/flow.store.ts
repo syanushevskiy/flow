@@ -1,7 +1,7 @@
 import { proxy } from "valtio";
 import type { FlowNode, FlowEdge, Viewport, HierarchyNode } from "com.db.tws.xsight.flow.core";
 import type { FlowData } from "com.db.tws.xsight.flow.api";
-import { deriveFlowState } from "com.db.tws.xsight.flow.core";
+import { deriveFlowState, enrichNodeData } from "com.db.tws.xsight.flow.core";
 import {
   applyNodeChanges as rfApplyNodeChanges,
   applyEdgeChanges as rfApplyEdgeChanges,
@@ -43,9 +43,10 @@ export function setHierarchy(hierarchy: HierarchyNode[]) {
  */
 export function setFlowData(flowData: FlowData) {
   if (flowData.kind === "layout") {
-    flowState.nodes = flowData.nodes.map((n) =>
-      n.actions ? { ...n, data: { ...n.data, actions: n.actions } } : n,
-    );
+    flowState.nodes = flowData.nodes.map((n) => ({
+      ...n,
+      data: enrichNodeData(n.data, n.actions),
+    }));
     flowState.edges = flowData.edges ?? [];
     flowState.viewport = flowData.viewport ?? { x: 0, y: 0, zoom: 1 };
     return;

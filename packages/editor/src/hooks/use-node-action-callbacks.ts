@@ -1,4 +1,5 @@
 import { useContext, useMemo } from "react";
+import type { FlowEvent, FlowEventType } from "com.db.tws.xsight.flow.api";
 import type { NodeActionCallbacks } from "com.db.tws.xsight.flow.components";
 import { EditorContext } from "../providers/editor.provider";
 import { useEditor } from "./use-editor";
@@ -10,53 +11,30 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
   const { mode } = useEditor();
   const editMode = useEditMode();
 
-  return useMemo<NodeActionCallbacks>(
-    () => ({
+  return useMemo<NodeActionCallbacks>(() => {
+    const emit = <T extends FlowEventType>(type: T, payload: FlowEvent<T>["payload"]) => {
+      editorCtx?.sendEvent({ type, payload } as FlowEvent);
+    };
+
+    const emitNodeClick = (type: FlowEventType) => (nodeId: string) => {
+      emit(type, { nodeId } as FlowEvent<typeof type>["payload"]);
+    };
+
+    return {
       mode,
-      onSettingsClick: (nodeId: string) => {
-        editorCtx?.sendEvent({
-          type: "NODE_SETTINGS_CLICK",
-          payload: { nodeId },
-        });
-      },
-      onLinkStageClick: (nodeId: string) => {
-        editorCtx?.sendEvent({
-          type: "NODE_LINK_STAGE_CLICK",
-          payload: { nodeId },
-        });
-      },
-      onDisplayClick: (nodeId: string) => {
-        editorCtx?.sendEvent({
-          type: "NODE_DISPLAY_CLICK",
-          payload: { nodeId },
-        });
-      },
-      onSubmitClick: (nodeId: string) => {
-        editorCtx?.sendEvent({
-          type: "NODE_SUBMIT_CLICK",
-          payload: { nodeId },
-        });
-      },
-      onMonitorClick: (nodeId: string) => {
-        editorCtx?.sendEvent({
-          type: "NODE_MONITOR_CLICK",
-          payload: { nodeId },
-        });
-      },
+      onSettingsClick: emitNodeClick("NODE_SETTINGS_CLICK"),
+      onLinkStageClick: emitNodeClick("NODE_LINK_STAGE_CLICK"),
+      onDisplayClick: emitNodeClick("NODE_DISPLAY_CLICK"),
+      onSubmitClick: emitNodeClick("NODE_SUBMIT_CLICK"),
+      onMonitorClick: emitNodeClick("NODE_MONITOR_CLICK"),
       onActionClick: (nodeId: string, actionId: string) => {
-        editorCtx?.sendEvent({
-          type: "NODE_ACTION_CLICK",
-          payload: { nodeId, actionId },
-        });
+        emit("NODE_ACTION_CLICK", { nodeId, actionId });
       },
       onClose: (nodeId: string) => {
         if (mode === "edit") {
           deleteNodeWithHistory(nodeId);
         } else {
-          editorCtx?.sendEvent({
-            type: "NODE_CLOSE",
-            payload: { nodeId },
-          });
+          emit("NODE_CLOSE", { nodeId });
         }
       },
       editingNodeId: editMode.editingNodeId,
@@ -67,7 +45,6 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
       onSubtitleChange: (nodeId: string, value: string) =>
         editMode.commitSubtitleChange(nodeId, value),
       onEditBlur: () => editMode.clearEditing(),
-    }),
-    [editorCtx, editMode, mode],
-  );
+    };
+  }, [editorCtx, editMode, mode]);
 }

@@ -1,18 +1,17 @@
-import { useState } from "react";
-import { FlowProvider, FlowEditor, useFlow } from "com.db.tws.xsight.flow.client";
-import { allExamples } from "com.db.tws.xsight.flow.data-examples";
-import type { FlowData } from "com.db.tws.xsight.flow.api";
+import { FlowProvider, FlowEditor } from "com.db.tws.xsight.flow.client";
+import { usePlaygroundControls } from "./hooks/use-playground-controls";
 
 function PlaygroundControls() {
-  const { sendFlowData, lastEvent, isReady } = useFlow();
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [lastSent, setLastSent] = useState<FlowData | null>(null);
-
-  const handleSend = () => {
-    const example = allExamples[selectedIndex];
-    sendFlowData(example.data);
-    setLastSent(example.data);
-  };
+  const {
+    isReady,
+    lastEvent,
+    selectedIndex,
+    setSelectedIndex,
+    lastSent,
+    handleSend,
+    allExamples,
+    selectedDescription,
+  } = usePlaygroundControls();
 
   return (
     <div
@@ -61,9 +60,7 @@ function PlaygroundControls() {
           Send
         </button>
       </div>
-      <p style={{ margin: "0 0 4px", fontSize: 12, color: "#9ca3af" }}>
-        {allExamples[selectedIndex].description}
-      </p>
+      <p style={{ margin: "0 0 4px", fontSize: 12, color: "#9ca3af" }}>{selectedDescription}</p>
       {lastSent && (
         <details style={{ marginTop: 8 }}>
           <summary style={{ fontSize: 12, cursor: "pointer", color: "#6b7280" }}>

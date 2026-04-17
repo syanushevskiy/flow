@@ -437,6 +437,32 @@ export function NodePanel({ nodeId }: NodePanelProps) {
 }
 ```
 
+#### GOOD — Provider with hook
+
+```tsx
+// hooks/use-theme-state.ts — ALL logic lives here
+export function useThemeState(defaultTheme: string) {
+  const [theme, setTheme] = useState(() => localStorage.getItem("flow-theme") || defaultTheme);
+
+  useEffect(() => {
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(theme);
+    localStorage.setItem("flow-theme", theme);
+  }, [theme]);
+
+  return { theme, setTheme };
+}
+
+// components/theme-provider.tsx — ONLY context wiring
+export function ThemeProvider({ children, defaultTheme = "light" }: ThemeProviderProps) {
+  const value = useThemeState(defaultTheme);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+```
+
+> **Rule:** Even providers follow the render-only principle. The component creates the context
+> wrapper; all `useState`, `useEffect`, and derived values live in a custom hook.
+
 #### BAD
 
 ```tsx
@@ -854,7 +880,7 @@ The `cn()` function (clsx + tailwind-merge) is the standard way to combine base 
 
 ### DO
 
-- **Separate business logic from presentation.** All state, effects, API calls, and computed values live in hooks. Components only render JSX.
+- **Separate business logic from presentation.** Components MUST contain only custom hook calls and a JSX return. All `useState`, `useEffect`, `useRef`, `useCallback`, `useMemo`, computed values, and side effects live in custom hooks — never directly in a component body. This applies equally to providers, factories, and regular components.
 - **Use `cva` for all variant-driven styling.** Define base + variants, use `cn()` to merge with `className`.
 - **Extend native HTML attributes** (`React.HTMLAttributes`, `React.ButtonHTMLAttributes`, etc.) in prop interfaces so consumers get full DOM access.
 - **Use `forwardRef`** on all components that render a single DOM element.
@@ -872,7 +898,7 @@ The `cn()` function (clsx + tailwind-merge) is the standard way to combine base 
 
 ### DO NOT
 
-- **Do NOT put business logic in components.** No `fetch`, no direct state mutations, no complex computations inside component bodies.
+- **Do NOT put logic in components.** No `useState`, `useEffect`, `useRef`, `useCallback`, `useMemo`, `fetch`, direct state mutations, intermediate variables, or computed values inside component bodies. Components call custom hooks and return JSX — nothing else.
 
 ```tsx
 // BAD

@@ -1,14 +1,14 @@
-import { forwardRef, useEffect, useRef, useState, type ReactNode } from "react";
+import { forwardRef, type ReactNode } from "react";
 import { type VariantProps } from "class-variance-authority";
 import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
-import { RING_GAP, StatusRing, type RingStatus, type RingWaveData } from "./status-ring";
-import { useNodeActions } from "./node-action-context";
+import { StatusRing, type RingStatus, type RingWaveData } from "./status-ring";
 import { NodePrimitive, baseNodeVariants } from "./node-primitive";
 import { NodeFold } from "./node-fold";
 import { NodeHeader } from "./node-header";
 import { NodeStatusTag } from "./node-status-tag";
 import { NodeActions } from "./node-actions";
 import { composeRefs } from "../../lib/compose-refs";
+import { useBaseNode } from "./hooks/use-base-node";
 
 export type { RingStatus, RingWaveData } from "./status-ring";
 
@@ -76,54 +76,26 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     },
     ref,
   ) => {
-    const actions = useNodeActions();
-    const resolvedMode: FlowMode = mode ?? actions.mode ?? "read";
-    const innerRef = useRef<HTMLDivElement>(null);
-    const [nodeHeight, setNodeHeight] = useState(100);
-
-    useEffect(() => {
-      const el = innerRef.current;
-      if (!el || !ringStatus) return;
-      const obs = new ResizeObserver(([entry]) => {
-        setNodeHeight(entry.contentRect.height);
-      });
-      obs.observe(el);
-      return () => obs.disconnect();
-    }, [ringStatus]);
-
-    // Derive action bindings from context
-    const onClose = actions.onClose ? () => actions.onClose!(nodeId) : undefined;
-    const onSettingsClick = actions.onSettingsClick
-      ? () => actions.onSettingsClick!(nodeId)
-      : undefined;
-    const onLinkStageClick = actions.onLinkStageClick
-      ? () => actions.onLinkStageClick!(nodeId)
-      : undefined;
-    const onDisplayClick = actions.onDisplayClick
-      ? () => actions.onDisplayClick!(nodeId)
-      : undefined;
-    const onSubmitClick = actions.onSubmitClick ? () => actions.onSubmitClick!(nodeId) : undefined;
-    const onMonitorClick = actions.onMonitorClick
-      ? () => actions.onMonitorClick!(nodeId)
-      : undefined;
-    const onActionClick = actions.onActionClick
-      ? (actionId: string) => actions.onActionClick!(nodeId, actionId)
-      : undefined;
-    const isEditingTitle = actions.editingNodeId === nodeId && actions.editingField === "title";
-    const isEditingSubtitle =
-      actions.editingNodeId === nodeId && actions.editingField === "subtitle";
-    const isEditMode = resolvedMode === "edit";
-    const onTitleDoubleClick = isEditMode ? () => actions.onTitleDoubleClick?.(nodeId) : undefined;
-    const onSubtitleDoubleClick = isEditMode
-      ? () => actions.onSubtitleDoubleClick?.(nodeId)
-      : undefined;
-    const onTitleChange = actions.onTitleChange
-      ? (v: string) => actions.onTitleChange!(nodeId, v)
-      : undefined;
-    const onSubtitleChange = actions.onSubtitleChange
-      ? (v: string) => actions.onSubtitleChange!(nodeId, v)
-      : undefined;
-    const onEditBlur = actions.onEditBlur;
+    const {
+      innerRef,
+      nodeHeight,
+      resolvedMode,
+      handleOffset,
+      onClose,
+      onSettingsClick,
+      onLinkStageClick,
+      onDisplayClick,
+      onSubmitClick,
+      onMonitorClick,
+      onActionClick,
+      onTitleChange,
+      onSubtitleChange,
+      onEditBlur,
+      isEditingTitle,
+      isEditingSubtitle,
+      onTitleDoubleClick,
+      onSubtitleDoubleClick,
+    } = useBaseNode({ nodeId, mode, ringStatus });
 
     return (
       <NodePrimitive
@@ -134,7 +106,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         selected={selected}
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
-        handleOffset={ringStatus ? RING_GAP : 0}
+        handleOffset={handleOffset}
         style={ringStatus ? { overflow: "visible" } : undefined}
         data-status={ringStatus}
       >

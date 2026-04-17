@@ -68,33 +68,14 @@ export interface RedoPayload {
   entry: HistoryEntry;
 }
 
-export interface NodeSettingsClickPayload {
-  nodeId: string;
-}
-
-export interface NodeLinkStageClickPayload {
-  nodeId: string;
-}
-
-export interface NodeDisplayClickPayload {
-  nodeId: string;
-}
-
-export interface NodeSubmitClickPayload {
-  nodeId: string;
-}
-
-export interface NodeMonitorClickPayload {
+/** Payload for node-scoped click events that only carry the node id. */
+export interface NodeClickPayload {
   nodeId: string;
 }
 
 export interface NodeActionClickPayload {
   nodeId: string;
   actionId: string;
-}
-
-export interface NodeClosePayload {
-  nodeId: string;
 }
 
 export interface FlowErrorPayload {
@@ -119,13 +100,13 @@ export interface FlowEventPayloadMap {
   NODE_DELETED: NodeDeletedPayload;
   NODE_ADDED: NodeAddedPayload;
   NODE_MOVED: NodeMovedPayload;
-  NODE_SETTINGS_CLICK: NodeSettingsClickPayload;
-  NODE_LINK_STAGE_CLICK: NodeLinkStageClickPayload;
-  NODE_DISPLAY_CLICK: NodeDisplayClickPayload;
-  NODE_SUBMIT_CLICK: NodeSubmitClickPayload;
-  NODE_MONITOR_CLICK: NodeMonitorClickPayload;
+  NODE_SETTINGS_CLICK: NodeClickPayload;
+  NODE_LINK_STAGE_CLICK: NodeClickPayload;
+  NODE_DISPLAY_CLICK: NodeClickPayload;
+  NODE_SUBMIT_CLICK: NodeClickPayload;
+  NODE_MONITOR_CLICK: NodeClickPayload;
   NODE_ACTION_CLICK: NodeActionClickPayload;
-  NODE_CLOSE: NodeClosePayload;
+  NODE_CLOSE: NodeClickPayload;
   VIEWPORT_CHANGED: ViewportChangedPayload;
   MODE_CHANGED: ModeChangedPayload;
   UNDO: UndoPayload;

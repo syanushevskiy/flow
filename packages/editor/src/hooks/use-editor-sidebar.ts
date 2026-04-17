@@ -5,11 +5,12 @@ export function useEditorSidebar() {
   const { selectedNodeId, expandedPanels, togglePanel } = useEditor();
   const { nodes } = useInternalFlow();
 
-  const selectedNode = selectedNodeId ? nodes.find((n) => n.id === selectedNodeId) ?? null : null;
+  const selectedNode = selectedNodeId ? (nodes.find((n) => n.id === selectedNodeId) ?? null) : null;
+  const isPropertiesOpen = expandedPanels.includes("properties");
 
   return {
     selectedNode,
-    expandedPanels,
+    isPropertiesOpen,
     togglePanel,
   };
 }

@@ -1,24 +1,24 @@
 import type { HierarchyNode, FlowNode } from "../types/flow.types";
 import { NODE_WIDTH, NODE_HEIGHT, HORIZONTAL_GAP, VERTICAL_GAP } from "../constants/layout";
+import { enrichNodeData } from "./enrich-node-data";
+
+function toFlowNode(node: HierarchyNode, x: number, y: number): FlowNode {
+  return {
+    id: node.id,
+    type: node.type,
+    position: { x, y },
+    data: enrichNodeData({ ...node.data, label: node.label }, node.actions),
+    actions: node.actions,
+  };
+}
 
 export function flattenHierarchy(hierarchy: HierarchyNode[]): FlowNode[] {
   const isFlat = hierarchy.every((n) => !n.children?.length);
 
   if (isFlat) {
-    return hierarchy.map((node, index) => ({
-      id: node.id,
-      type: node.type,
-      position: {
-        x: index * (NODE_WIDTH + HORIZONTAL_GAP),
-        y: 0,
-      },
-      data: {
-        ...node.data,
-        label: node.label,
-        ...(node.actions ? { actions: node.actions } : {}),
-      },
-      actions: node.actions,
-    }));
+    return hierarchy.map((node, index) =>
+      toFlowNode(node, index * (NODE_WIDTH + HORIZONTAL_GAP), 0),
+    );
   }
 
   const nodes: FlowNode[] = [];
@@ -26,20 +26,13 @@ export function flattenHierarchy(hierarchy: HierarchyNode[]): FlowNode[] {
 
   function walk(items: HierarchyNode[], depth: number) {
     for (const node of items) {
-      nodes.push({
-        id: node.id,
-        type: node.type,
-        position: {
-          x: depth * (NODE_WIDTH + HORIZONTAL_GAP),
-          y: yOffset * (NODE_HEIGHT + VERTICAL_GAP),
-        },
-        data: {
-          ...node.data,
-          label: node.label,
-          ...(node.actions ? { actions: node.actions } : {}),
-        },
-        actions: node.actions,
-      });
+      nodes.push(
+        toFlowNode(
+          node,
+          depth * (NODE_WIDTH + HORIZONTAL_GAP),
+          yOffset * (NODE_HEIGHT + VERTICAL_GAP),
+        ),
+      );
       yOffset++;
 
       if (node.children?.length) {

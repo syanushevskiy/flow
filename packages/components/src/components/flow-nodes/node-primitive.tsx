@@ -52,7 +52,6 @@ export const NodePrimitive = forwardRef<HTMLDivElement, NodePrimitiveProps>(
       handleOffset = 0,
       style,
       variant,
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       nodeId,
       ...rest
     },
@@ -65,6 +64,7 @@ export const NodePrimitive = forwardRef<HTMLDivElement, NodePrimitiveProps>(
         style={style}
         data-selected={selected || undefined}
         data-variant={variant ?? "default"}
+        data-node-id={nodeId}
         {...rest}
       >
         {showTargetHandle && (

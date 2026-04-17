@@ -1,8 +1,15 @@
-import { forwardRef, type ReactNode } from "react";
+import { forwardRef } from "react";
 import { type NodeProps } from "@xyflow/react";
 import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
 import { BaseNode, type BaseNodeProps } from "./base-node";
-import { type RingStatus, type RingWaveData } from "./status-ring";
+import { type RingStatus } from "./status-ring";
+import { useRingWaveData } from "./hooks/use-ring-wave-data";
+import type { ReactNode } from "react";
+
+/** Type-safe accessor for untyped React Flow node `data` bag. */
+function field<T>(data: Record<string, unknown>, key: string): T | undefined {
+  return data[key] as T | undefined;
+}
 
 /** Configuration for creating a pre-configured flow node component via {@link createFlowNode}. */
 export interface FlowNodeConfig {
@@ -57,23 +64,15 @@ export function createFlowNode(config: FlowNodeConfig) {
   } = config;
 
   const Component = forwardRef<HTMLDivElement, NodeProps>(({ id, data, selected }, ref) => {
-    const ringWave: RingWaveData | undefined =
-      hasRingWave && typeof data.ringWaveOffset === "number"
-        ? {
-            offset: data.ringWaveOffset as number,
-            segment: data.ringWaveSegment as number,
-            cycle: data.ringWaveCycle as number,
-            tailCount: data.ringWaveTailCount as number | undefined,
-          }
-        : undefined;
+    const ringWave = useRingWaveData(data, hasRingWave);
 
     return (
       <BaseNode
         ref={ref}
         nodeId={id}
         selected={selected}
-        title={data.label as string}
-        subtitle={(data.subtitle as string) ?? (data.type as string) ?? defaultSubtitle}
+        title={field<string>(data, "label") ?? ""}
+        subtitle={field<string>(data, "subtitle") ?? field<string>(data, "type") ?? defaultSubtitle}
         ringStatus={ringStatus}
         ringWave={ringWave}
         className={className}
@@ -81,8 +80,8 @@ export function createFlowNode(config: FlowNodeConfig) {
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
         variant={variant}
-        mode={(data.mode as FlowMode) ?? configMode}
-        customActions={data.actions as FlowNodeAction[] | undefined}
+        mode={field<FlowMode>(data, "mode") ?? configMode}
+        customActions={field<FlowNodeAction[]>(data, "actions")}
       />
     );
   });

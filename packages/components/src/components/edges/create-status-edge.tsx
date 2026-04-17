@@ -1,5 +1,6 @@
-import { getBezierPath, type EdgeProps } from "@xyflow/react";
+import type { EdgeProps } from "@xyflow/react";
 import { WaveDot } from "./wave-dot";
+import { useStatusEdge, useWaveCheck } from "./hooks/use-status-edge";
 
 interface StatusEdgeConfig {
   color: string;
@@ -20,7 +21,7 @@ export function createStatusEdge(config: StatusEdgeConfig) {
     markerEnd,
     data,
   }: EdgeProps) {
-    const [edgePath] = getBezierPath({
+    const { edgePath } = useStatusEdge({
       sourceX,
       sourceY,
       sourcePosition,
@@ -28,12 +29,7 @@ export function createStatusEdge(config: StatusEdgeConfig) {
       targetY,
       targetPosition,
     });
-
-    const hasWave =
-      data &&
-      typeof data.waveOffset === "number" &&
-      typeof data.waveSegment === "number" &&
-      typeof data.waveCycle === "number";
+    const hasWave = useWaveCheck(data);
 
     return (
       <g>
@@ -47,7 +43,7 @@ export function createStatusEdge(config: StatusEdgeConfig) {
           strokeDasharray={config.strokeDasharray}
           style={config.animation ? { animation: config.animation } : undefined}
         />
-        {hasWave && (
+        {hasWave && data && (
           <WaveDot
             path={edgePath}
             waveOffset={data.waveOffset as number}

@@ -1,6 +1,46 @@
 import { forwardRef, type ReactNode } from "react";
 import { cn } from "../../lib/cn";
 
+/** Reusable inline edit input used for both title and subtitle editing. */
+function InlineEditInput({
+  defaultValue,
+  ariaLabel,
+  onChange,
+  onCancel,
+  className,
+}: {
+  defaultValue?: string;
+  ariaLabel: string;
+  onChange?: (value: string) => void;
+  onCancel?: () => void;
+  className?: string;
+}) {
+  return (
+    <input
+      className={cn(
+        "nodrag w-full bg-transparent border-b border-primary outline-none text-center",
+        className,
+      )}
+      defaultValue={defaultValue}
+      autoFocus
+      aria-label={ariaLabel}
+      onMouseDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+      onBlur={(e) => {
+        onChange?.(e.target.value);
+        onCancel?.();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          onChange?.((e.target as HTMLInputElement).value);
+          onCancel?.();
+        }
+        if (e.key === "Escape") onCancel?.();
+      }}
+    />
+  );
+}
+
 /** Props for the node title/subtitle header with optional inline editing. */
 export interface NodeHeaderProps {
   /** Primary label displayed in the header. */
@@ -56,24 +96,12 @@ export const NodeHeader = forwardRef<HTMLDivElement, NodeHeaderProps>(
         <div className="flex items-center gap-1.5">
           {icon}
           {isEditingTitle ? (
-            <input
-              className="nodrag text-sm font-bold text-center w-full bg-transparent border-b border-primary outline-none"
+            <InlineEditInput
               defaultValue={title}
-              autoFocus
-              aria-label="Edit title"
-              onMouseDown={(e) => e.stopPropagation()}
-              onClick={(e) => e.stopPropagation()}
-              onBlur={(e) => {
-                onTitleChange?.(e.target.value);
-                onEditBlur?.();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  onTitleChange?.((e.target as HTMLInputElement).value);
-                  onEditBlur?.();
-                }
-                if (e.key === "Escape") onEditBlur?.();
-              }}
+              ariaLabel="Edit title"
+              onChange={onTitleChange}
+              onCancel={onEditBlur}
+              className="text-sm font-bold"
             />
           ) : (
             <span
@@ -85,24 +113,12 @@ export const NodeHeader = forwardRef<HTMLDivElement, NodeHeaderProps>(
           )}
         </div>
         {isEditingSubtitle ? (
-          <input
-            className="nodrag text-xs text-center w-full bg-transparent border-b border-primary outline-none mt-0.5"
+          <InlineEditInput
             defaultValue={subtitle}
-            autoFocus
-            aria-label="Edit subtitle"
-            onMouseDown={(e) => e.stopPropagation()}
-            onClick={(e) => e.stopPropagation()}
-            onBlur={(e) => {
-              onSubtitleChange?.(e.target.value);
-              onEditBlur?.();
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                onSubtitleChange?.((e.target as HTMLInputElement).value);
-                onEditBlur?.();
-              }
-              if (e.key === "Escape") onEditBlur?.();
-            }}
+            ariaLabel="Edit subtitle"
+            onChange={onSubtitleChange}
+            onCancel={onEditBlur}
+            className="text-xs mt-0.5"
           />
         ) : (
           subtitle && (

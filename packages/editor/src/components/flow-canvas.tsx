@@ -1,61 +1,21 @@
-import { useCallback } from "react";
-import {
-  ReactFlow,
-  Controls,
-  MiniMap,
-  Background,
-  BackgroundVariant,
-  type OnSelectionChangeFunc,
-  type Viewport,
-  type OnNodesChange,
-  type OnEdgesChange,
-  type OnConnect,
-  type Connection,
-} from "@xyflow/react";
+import { ReactFlow, Controls, MiniMap, Background, BackgroundVariant } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { nodeTypes, edgeTypes, NodeActionContext } from "com.db.tws.xsight.flow.components";
-import { useInternalFlow } from "../hooks/use-flow";
-import { useNodeActionCallbacks } from "../hooks/use-node-action-callbacks";
-import { useEditMode } from "../hooks/use-edit-mode";
-import { applyNodeChanges, applyEdgeChanges, addEdge } from "../stores/flow.store";
+import { useFlowCanvas } from "../hooks/use-flow-canvas";
 
 export function FlowCanvas() {
-  const { nodes, edges, viewport, selectNodes, setViewport } = useInternalFlow();
-  const nodeActionCallbacks = useNodeActionCallbacks();
-  const { isEditMode } = useEditMode();
-
-  const onSelectionChange: OnSelectionChangeFunc = useCallback(
-    ({ nodes: selectedNodes }) => {
-      selectNodes(selectedNodes.map((n) => n.id));
-    },
-    [selectNodes],
-  );
-
-  const onViewportChange = useCallback(
-    (vp: Viewport) => {
-      setViewport(vp);
-    },
-    [setViewport],
-  );
-
-  const onNodesChange: OnNodesChange = useCallback((changes) => {
-    applyNodeChanges(changes);
-  }, []);
-
-  const onEdgesChange: OnEdgesChange = useCallback((changes) => {
-    applyEdgeChanges(changes);
-  }, []);
-
-  const onConnect: OnConnect = useCallback((connection: Connection) => {
-    if (connection.source && connection.target && connection.source !== connection.target) {
-      addEdge({
-        id: `e-${connection.source}-${connection.target}`,
-        source: connection.source,
-        target: connection.target,
-        type: "animated",
-      });
-    }
-  }, []);
+  const {
+    nodes,
+    edges,
+    viewport,
+    isEditMode,
+    nodeActionCallbacks,
+    onSelectionChange,
+    onViewportChange,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+  } = useFlowCanvas();
 
   return (
     <div className="flex-1 relative min-h-0">

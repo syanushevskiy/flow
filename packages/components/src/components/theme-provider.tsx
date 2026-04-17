@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
+import { useThemeState } from "../hooks/use-theme-state";
 
 interface ThemeContextValue {
   theme: string;
@@ -13,20 +14,8 @@ interface ThemeProviderProps {
 }
 
 export function ThemeProvider({ children, defaultTheme = "light" }: ThemeProviderProps) {
-  const [theme, setTheme] = useState(() => localStorage.getItem("flow-theme") || defaultTheme);
-
-  useEffect(() => {
-    const htmlElement = document.documentElement;
-    htmlElement.classList.remove("light", "dark");
-    htmlElement.classList.add(theme);
-    localStorage.setItem("flow-theme", theme);
-  }, [theme]);
-
-  return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  const value = useThemeState(defaultTheme);
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme(): ThemeContextValue {

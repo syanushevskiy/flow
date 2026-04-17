@@ -1,10 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type {
-  FlowEvent,
-  NodeSettingsClickPayload,
-  NodeLinkStageClickPayload,
-  NodeClosePayload,
-} from "./events";
+import type { FlowEvent, NodeClickPayload } from "./events";
 
 describe("FlowEvent types", () => {
   it("allows NODE_SETTINGS_CLICK event", () => {
@@ -38,9 +33,9 @@ describe("FlowEvent types", () => {
   });
 
   it("payload types are correctly shaped", () => {
-    const settingsPayload: NodeSettingsClickPayload = { nodeId: "a" };
-    const linkStagePayload: NodeLinkStageClickPayload = { nodeId: "b" };
-    const closePayload: NodeClosePayload = { nodeId: "c" };
+    const settingsPayload: NodeClickPayload = { nodeId: "a" };
+    const linkStagePayload: NodeClickPayload = { nodeId: "b" };
+    const closePayload: NodeClickPayload = { nodeId: "c" };
 
     expect(settingsPayload).toEqual({ nodeId: "a" });
     expect(linkStagePayload).toEqual({ nodeId: "b" });

@@ -9,8 +9,7 @@ import {
 import { useEditorSidebar } from "../hooks/use-editor-sidebar";
 
 export function EditorSidebar() {
-  const { selectedNode, expandedPanels, togglePanel } = useEditorSidebar();
-  const isPropertiesOpen = expandedPanels.includes("properties");
+  const { selectedNode, isPropertiesOpen, togglePanel } = useEditorSidebar();
 
   return (
     <aside className="w-64 border-l bg-background overflow-y-auto">

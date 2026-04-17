@@ -1,8 +1,12 @@
-import { forwardRef, useState, useRef, useEffect, useCallback } from "react";
+import { forwardRef } from "react";
 import { Settings, Plus, Eye, Send, Activity, MoreHorizontal } from "lucide-react";
 import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
 import { cn } from "../../lib/cn";
 import { actionIconMap } from "./action-icon-map";
+import { useActionsDropdown } from "./hooks/use-actions-dropdown";
+
+const btnClass =
+  "flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors";
 
 /** Resolve an icon name to a sized lucide element, or `null` if unknown. */
 function resolveIcon(name?: string) {
@@ -41,41 +45,14 @@ export interface ActionsDropdownProps {
 
 /** Dropdown that shows overflow actions (from the second action onwards). */
 export function ActionsDropdown({ actions, onClick }: ActionsDropdownProps) {
-  const [open, setOpen] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  const close = useCallback(() => {
-    setOpen(false);
-    triggerRef.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-        setOpen(false);
-      }
-    }
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        close();
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    document.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open, close]);
+  const { open, toggle, close, containerRef, triggerRef } = useActionsDropdown();
 
   return (
     <div ref={containerRef} className="relative">
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
         className={btnClass}
         aria-label="Actions"
         aria-haspopup="menu"
@@ -135,9 +112,6 @@ export interface NodeActionsProps {
   /** Additional CSS classes merged onto the root element. */
   className?: string;
 }
-
-const btnClass =
-  "flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors";
 
 /** Node footer with mode-dependent action buttons. */
 export const NodeActions = forwardRef<HTMLDivElement, NodeActionsProps>(

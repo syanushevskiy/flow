@@ -9,6 +9,16 @@ given("the playground is open", async ({ page }) => {
 
 given("the editor iframe is ready", async ({ page }) => {
   await expect(page.getByText("Editor ready: Yes")).toBeVisible({ timeout: 15000 });
+
+  // Disable pointer events on the MiniMap so it cannot intercept clicks
+  // on nodes positioned underneath it in the bottom-right corner.
+  const iframeHandle = await page.locator("iframe[title='Flow Editor']").elementHandle();
+  const frame = await iframeHandle?.contentFrame();
+  await frame?.evaluate(() => {
+    const style = document.createElement("style");
+    style.textContent = ".react-flow__minimap { pointer-events: none !important; }";
+    document.head.appendChild(style);
+  });
 });
 
 when("I select the {string} example from the dropdown", async ({ page }, name: string) => {
