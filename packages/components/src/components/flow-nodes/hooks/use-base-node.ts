@@ -2,15 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import type { FlowMode } from "com.db.tws.xsight.flow.core";
 import { useNodeActions } from "../node-action-context";
 import { RING_GAP } from "../status-ring";
-import type { RingStatus } from "../status-ring";
+import type { RingStatus, RingVariant } from "../status-ring";
 
 export interface UseBaseNodeOptions {
   nodeId: string;
   mode?: FlowMode;
   ringStatus?: RingStatus;
+  ringVariant?: RingVariant;
 }
 
-export function useBaseNode({ nodeId, mode, ringStatus }: UseBaseNodeOptions) {
+export function useBaseNode({ nodeId, mode, ringStatus, ringVariant }: UseBaseNodeOptions) {
   const ctx = useNodeActions();
   const resolvedMode: FlowMode = mode ?? ctx.mode ?? "read";
   const innerRef = useRef<HTMLDivElement>(null);
@@ -41,7 +42,7 @@ export function useBaseNode({ nodeId, mode, ringStatus }: UseBaseNodeOptions) {
     innerRef,
     nodeHeight,
     resolvedMode,
-    handleOffset: ringStatus ? RING_GAP : 0,
+    handleOffset: ringStatus && ringVariant !== "inset" ? RING_GAP : 0,
     onClose: bind(ctx.onClose),
     onSettingsClick: bind(ctx.onSettingsClick),
     onLinkStageClick: bind(ctx.onLinkStageClick),

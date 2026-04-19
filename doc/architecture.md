@@ -8,29 +8,38 @@
 
 ### High-Level System Diagram
 
-```mermaid
-graph TB
-    subgraph "Host Application (Parent Window)"
-        HostApp["3rd-Party Banking App"]
-        ClientLib["com.db.tws.xsight.flow.client<br/><small>FlowProvider · FlowEditor · useFlow()</small>"]
-        HostApp --> ClientLib
-    end
+```plantuml
+@startuml
+skinparam rectangle {
+    RoundCorner 10
+}
 
-    subgraph "Iframe Boundary (postMessage)"
-        IFrame["&lt;iframe src='/xsight-flow/'&gt;"]
-    end
+rectangle "Host Application (Parent Window)" {
+    [3rd-Party Banking App] as HostApp
+    [com.db.tws.xsight.flow.client\n//FlowProvider · FlowEditor · useFlow()//] as ClientLib
+    HostApp --> ClientLib
+}
 
-    subgraph "Editor Microfrontend (Iframe)"
-        MRS["MessageReceiverService<br/><small>Origin + Zod validation</small>"]
-        EditorProv["EditorProvider"]
-        Stores["Valtio Stores"]
-        CoreTrans["com.db.tws.xsight.flow.core Transformations"]
-        UI["FlowCanvas + Toolbar + Sidebar"]
-        MRS --> EditorProv --> Stores --> CoreTrans --> UI
-    end
+rectangle "Iframe Boundary (postMessage)" {
+    [<iframe src='/xsight-flow/'>] as IFrame
+}
 
-    ClientLib -- "FlowMessage" --> IFrame --> MRS
-    UI -- "FlowEvent" --> ClientLib
+rectangle "Editor Microfrontend (Iframe)" {
+    [MessageReceiverService\n//Origin + Zod validation//] as MRS
+    [EditorProvider] as EditorProv
+    [Valtio Stores] as Stores
+    [com.db.tws.xsight.flow.core Transformations] as CoreTrans
+    [FlowCanvas + Toolbar + Sidebar] as UI
+    MRS --> EditorProv
+    EditorProv --> Stores
+    Stores --> CoreTrans
+    CoreTrans --> UI
+}
+
+ClientLib -down-> IFrame : FlowMessage
+IFrame -down-> MRS
+UI -up-> ClientLib : FlowEvent
+@enduml
 ```
 
 ---
@@ -181,27 +190,32 @@ Simulates a 3rd-party host application embedding the flow editor.
 
 ## Dependency Graph
 
-```mermaid
-graph BT
-    Core["com.db.tws.xsight.flow.core<br/><small>leaf — no deps</small>"]
-    API["com.db.tws.xsight.flow.api<br/><small>types only</small>"]
-    Client["com.db.tws.xsight.flow.client<br/><small>host-side library</small>"]
-    Editor["com.db.tws.xsight.flow.editor<br/><small>iframe-side internals</small>"]
-    Components["com.db.tws.xsight.flow.components<br/><small>UI library</small>"]
-    Examples["com.db.tws.xsight.flow.data-examples<br/><small>example payloads</small>"]
-    Playground["com.db.tws.xsight.flow.playground<br/><small>host simulator</small>"]
-    Main["apps/main<br/><small>iframe editor app</small>"]
+```plantuml
+@startuml
+skinparam package {
+    RoundCorner 10
+}
 
-    Core --> API
-    Core --> Components
-    API --> Client
-    API --> Editor
-    API --> Examples
-    Components --> Editor
-    Client --> Playground
-    Examples --> Playground
-    Editor --> Main
-    Components --> Main
+rectangle "com.db.tws.xsight.flow.core\n//leaf — no deps//" as Core
+rectangle "com.db.tws.xsight.flow.api\n//types only//" as API
+rectangle "com.db.tws.xsight.flow.client\n//host-side library//" as Client
+rectangle "com.db.tws.xsight.flow.editor\n//iframe-side internals//" as Editor
+rectangle "com.db.tws.xsight.flow.components\n//UI library//" as Components
+rectangle "com.db.tws.xsight.flow.data-examples\n//example payloads//" as Examples
+rectangle "com.db.tws.xsight.flow.playground\n//host simulator//" as Playground
+rectangle "apps/main\n//iframe editor app//" as Main
+
+Core <-- API
+Core <-- Components
+API <-- Client
+API <-- Editor
+API <-- Examples
+Components <-- Editor
+Client <-- Playground
+Examples <-- Playground
+Editor <-- Main
+Components <-- Main
+@enduml
 ```
 
 Key rules:
@@ -258,47 +272,49 @@ type FlowEventType =
 
 ### Host App → Iframe Editor
 
-```mermaid
-sequenceDiagram
-    participant Host as Host App
-    participant FP as FlowProvider
-    participant MRS as MessageReceiverService
-    participant EP as EditorProvider
-    participant Store as Valtio Stores
-    participant Core as com.db.tws.xsight.flow.core
-    participant UI as FlowCanvas + Editor
+```plantuml
+@startuml
+participant "Host App" as Host
+participant "FlowProvider" as FP
+participant "MessageReceiverService" as MRS
+participant "EditorProvider" as EP
+participant "Valtio Stores" as Store
+participant "com.db.tws.xsight.flow.core" as Core
+participant "FlowCanvas + Editor" as UI
 
-    Host->>FP: sendFlowData(data, config)
-    FP->>MRS: postMessage(FlowMessage)
-    MRS->>MRS: Validate origin + Zod schema
-    MRS->>EP: onMessage(FlowMessage)
-    EP->>Store: setFlowData(data)
-    Store->>Core: deriveFlowState(hierarchy)
-    Core-->>Store: { nodes, edges, viewport }
-    Store-->>UI: Reactive render
+Host -> FP : sendFlowData(data, config)
+FP -> MRS : postMessage(FlowMessage)
+MRS -> MRS : Validate origin + Zod schema
+MRS -> EP : onMessage(FlowMessage)
+EP -> Store : setFlowData(data)
+Store -> Core : deriveFlowState(hierarchy)
+Core --> Store : { nodes, edges, viewport }
+Store --> UI : Reactive render
+@enduml
 ```
 
 ### Iframe Editor → Host App
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant UI as FlowCanvas
-    participant Store as Valtio Store
-    participant MRS as MessageReceiverService
-    participant FP as FlowProvider
-    participant Host as Host App
+```plantuml
+@startuml
+participant "User" as User
+participant "FlowCanvas" as UI
+participant "Valtio Store" as Store
+participant "MessageReceiverService" as MRS
+participant "FlowProvider" as FP
+participant "Host App" as Host
 
-    User->>UI: Interact (select, delete, move)
-    UI->>Store: Store action
+User -> UI : Interact (select, delete, move)
+UI -> Store : Store action
 
-    par Internal
-        Store-->>UI: Re-derive & re-render
-    and External
-        Store->>MRS: sendEvent(FlowEvent)
-        MRS->>FP: parent.postMessage(FlowEvent)
-        FP-->>Host: useFlow().lastEvent updates
-    end
+par Internal
+    Store --> UI : Re-derive & re-render
+else External
+    Store -> MRS : sendEvent(FlowEvent)
+    MRS -> FP : parent.postMessage(FlowEvent)
+    FP --> Host : useFlow().lastEvent updates
+end
+@enduml
 ```
 
 ---
@@ -307,15 +323,21 @@ sequenceDiagram
 
 Theming uses **CSS custom properties** consumed by Tailwind CSS v4, following the shadcn/ui convention.
 
-```mermaid
-flowchart TD
-    A["globals.css<br/><small>:root { --background, --primary, ... }<br/>.dark { --background, --primary, ... }</small>"]
-    B["Tailwind @theme<br/><small>--color-background: hsl(var(--background))</small>"]
-    C["Components<br/><small>className='bg-background text-primary'</small>"]
-    D["ThemeProvider<br/><small>Toggles .dark class on &lt;html&gt;</small>"]
+```plantuml
+@startuml
+skinparam rectangle {
+    RoundCorner 10
+}
 
-    A --> B --> C
-    D --> A
+rectangle "globals.css\n//:root { --background, --primary, ... }\n.dark { --background, --primary, ... }//" as A
+rectangle "Tailwind @theme\n//--color-background: hsl(var(--background))//" as B
+rectangle "Components\n//className='bg-background text-primary'//" as C
+rectangle "ThemeProvider\n//Toggles .dark class on <html>//" as D
+
+A --> B
+B --> C
+D --> A
+@enduml
 ```
 
 `ThemeProvider` manages theme switching via CSS classes on `<html>`.

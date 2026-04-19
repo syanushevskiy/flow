@@ -27,6 +27,9 @@ export interface RingWaveData {
 /** Visual status of a flow node's ring indicator. */
 export type RingStatus = "success" | "running" | "failed";
 
+/** Ring placement variant: `"outer"` (default gap) or `"inset"` (hugs the node border). */
+export type RingVariant = "outer" | "inset";
+
 export const STATUS_TAGS: Record<RingStatus, { label: string; color: string }> = {
   success: {
     label: "Completed",
@@ -50,22 +53,27 @@ export interface StatusRingProps {
   height: number;
   /** Optional animated comet wave data. */
   ringWave?: RingWaveData;
+  /** Ring placement variant (default `"outer"`). */
+  variant?: RingVariant;
 }
 
 /** Animated SVG ring rendered around a flow node to indicate status. */
-export function StatusRing({ status, height, ringWave }: StatusRingProps) {
+export function StatusRing({ status, height, ringWave, variant = "outer" }: StatusRingProps) {
   const color = RING_COLORS[status];
-  const svgW = NODE_WIDTH + (RING_GAP + RING_STROKE) * 2;
-  const svgH = height + (RING_GAP + RING_STROKE) * 2;
-  const offset = RING_GAP + RING_STROKE;
+  const isInset = variant === "inset";
+
+  const svgW = isInset ? NODE_WIDTH + RING_STROKE : NODE_WIDTH + (RING_GAP + RING_STROKE) * 2;
+  const svgH = isInset ? height + RING_STROKE : height + (RING_GAP + RING_STROKE) * 2;
+  const offset = isInset ? RING_STROKE / 2 : RING_GAP + RING_STROKE;
+  const cornerRadius = isInset ? NODE_RADIUS : RING_RADIUS;
 
   const rectProps = {
     x: RING_STROKE / 2,
     y: RING_STROKE / 2,
     width: svgW - RING_STROKE,
     height: svgH - RING_STROKE,
-    rx: RING_RADIUS,
-    ry: RING_RADIUS,
+    rx: cornerRadius,
+    ry: cornerRadius,
     fill: "none" as const,
   };
 
@@ -76,7 +84,7 @@ export function StatusRing({ status, height, ringWave }: StatusRingProps) {
     const ry = RING_STROKE / 2;
     const rw = svgW - RING_STROKE;
     const rh = svgH - RING_STROKE;
-    const cr = RING_RADIUS;
+    const cr = cornerRadius;
 
     const ringPath = [
       `M ${rx} ${ry + rh / 2}`,

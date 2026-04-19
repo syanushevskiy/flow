@@ -4,6 +4,9 @@ import { RegularNode } from "./regular-node";
 import { RunningNode } from "./running-node";
 import { FailedNode } from "./failed-node";
 import { SuccessNode } from "./success-node";
+import { SuccessInsetNode } from "./success-inset-node";
+import { RunningInsetNode } from "./running-inset-node";
+import { FailedInsetNode } from "./failed-inset-node";
 
 // Primitive shell
 export { NodePrimitive, baseNodeVariants, type NodePrimitiveProps } from "./node-primitive";
@@ -30,6 +33,7 @@ export {
   RING_GAP,
   type StatusRingProps,
   type RingStatus,
+  type RingVariant,
   type RingWaveData,
 } from "./status-ring";
 
@@ -43,6 +47,9 @@ export { RegularNode } from "./regular-node";
 export { RunningNode } from "./running-node";
 export { FailedNode } from "./failed-node";
 export { SuccessNode } from "./success-node";
+export { SuccessInsetNode } from "./success-inset-node";
+export { RunningInsetNode } from "./running-inset-node";
+export { FailedInsetNode } from "./failed-inset-node";
 
 // Context
 export { NodeActionContext, useNodeActions, type NodeActionCallbacks } from "./node-action-context";
@@ -54,4 +61,7 @@ export const nodeTypes = {
   running: RunningNode,
   failed: FailedNode,
   success: SuccessNode,
+  "success-inset": SuccessInsetNode,
+  "running-inset": RunningInsetNode,
+  "failed-inset": FailedInsetNode,
 } as const;

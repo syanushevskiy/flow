@@ -1,7 +1,7 @@
 import { forwardRef, type ReactNode } from "react";
 import { type VariantProps } from "class-variance-authority";
 import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
-import { StatusRing, type RingStatus, type RingWaveData } from "./status-ring";
+import { StatusRing, type RingStatus, type RingVariant, type RingWaveData } from "./status-ring";
 import { NodePrimitive, baseNodeVariants } from "./node-primitive";
 import { NodeFold } from "./node-fold";
 import { NodeHeader } from "./node-header";
@@ -10,7 +10,7 @@ import { NodeActions } from "./node-actions";
 import { composeRefs } from "../../lib/compose-refs";
 import { useBaseNode } from "./hooks/use-base-node";
 
-export type { RingStatus, RingWaveData } from "./status-ring";
+export type { RingStatus, RingVariant, RingWaveData } from "./status-ring";
 
 export interface BaseNodeProps {
   /** Unique node identifier used for action callbacks. */
@@ -29,6 +29,8 @@ export interface BaseNodeProps {
   ringStatus?: RingStatus;
   /** Animated wave data for the status ring (e.g. running progress). */
   ringWave?: RingWaveData;
+  /** Ring placement variant: `"outer"` (default gap) or `"inset"` (hugs the node border). */
+  ringVariant?: RingVariant;
   /** Primary label displayed in the node header. */
   title?: string;
   /** Secondary label displayed below the title. */
@@ -65,6 +67,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       showTargetHandle = true,
       ringStatus,
       ringWave,
+      ringVariant,
       title,
       subtitle,
       actions: actionSlot,
@@ -95,7 +98,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       isEditingSubtitle,
       onTitleDoubleClick,
       onSubtitleDoubleClick,
-    } = useBaseNode({ nodeId, mode, ringStatus });
+    } = useBaseNode({ nodeId, mode, ringStatus, ringVariant });
 
     return (
       <NodePrimitive
@@ -107,10 +110,17 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
         handleOffset={handleOffset}
-        style={ringStatus ? { overflow: "visible" } : undefined}
+        style={ringStatus && ringVariant !== "inset" ? { overflow: "visible" } : undefined}
         data-status={ringStatus}
       >
-        {ringStatus && <StatusRing status={ringStatus} height={nodeHeight} ringWave={ringWave} />}
+        {ringStatus && (
+          <StatusRing
+            status={ringStatus}
+            height={nodeHeight}
+            ringWave={ringWave}
+            variant={ringVariant}
+          />
+        )}
 
         <NodeFold onClose={onClose} />
 

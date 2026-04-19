@@ -9,6 +9,7 @@ import { complexWorkflow } from "./examples/complex-workflow";
 import { progressWaveWorkflow } from "./examples/progress-wave-workflow";
 import { submitWorkflow } from "./examples/submit-workflow";
 import { actionsExample } from "./examples/actions-example";
+import { insetRingWorkflow } from "./examples/inset-ring-workflow";
 
 export {
   orgChart,
@@ -18,6 +19,7 @@ export {
   runningWorkflow,
   complexWorkflow,
   progressWaveWorkflow,
+  insetRingWorkflow,
   submitWorkflow,
   actionsExample,
 };
@@ -30,6 +32,7 @@ export const allExamples = [
   runningWorkflow,
   complexWorkflow,
   progressWaveWorkflow,
+  insetRingWorkflow,
   submitWorkflow,
   actionsExample,
 ];

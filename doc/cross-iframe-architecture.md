@@ -95,95 +95,112 @@ Communication is **asymmetric**:
 
 ## UML Sequence Diagram — Host → Iframe → Render
 
-```mermaid
-sequenceDiagram
-    participant Host as Host App<br/>com.db.tws.xsight.flow.client
-    participant Provider as FlowProvider
-    participant Iframe as <iframe>
-    participant MRS as MessageReceiverService<br/>com.db.tws.xsight.flow.editor
-    participant EP as EditorProvider
-    participant Store as Valtio Store<br/>(flowState)
-    participant Core as com.db.tws.xsight.flow.core<br/>deriveFlowState()
-    participant UI as FlowCanvas + Editor
+```plantuml
+@startuml
+participant "Host App\ncom.db.tws.xsight.flow.client" as Host
+participant "FlowProvider" as Provider
+participant "<iframe>" as Iframe
+participant "MessageReceiverService\ncom.db.tws.xsight.flow.editor" as MRS
+participant "EditorProvider" as EP
+participant "Valtio Store\n(flowState)" as Store
+participant "com.db.tws.xsight.flow.core\nderiveFlowState()" as Core
+participant "FlowCanvas + Editor" as UI
 
-    Note over Host: User triggers sendFlowData()
+note over Host : User triggers sendFlowData()
 
-    Host->>+Provider: sendFlowData(data, config)
-    Provider->>+Iframe: postMessage(FlowMessage, origin)
-    Iframe->>+MRS: message event fires
+Host -> Provider : sendFlowData(data, config)
+activate Provider
+Provider -> Iframe : postMessage(FlowMessage, origin)
+activate Iframe
+Iframe -> MRS : message event fires
+activate MRS
 
-    MRS->>MRS: Validate origin against allowlist
-    MRS->>MRS: Validate FlowMessage with Zod schema
+MRS -> MRS : Validate origin against allowlist
+MRS -> MRS : Validate FlowMessage with Zod schema
 
-    alt Invalid origin or malformed payload
-        MRS-->>Iframe: silently dropped
-    end
+alt Invalid origin or malformed payload
+    MRS --> Iframe : silently dropped
+end
 
-    MRS->>+EP: onMessage callback(FlowMessage)
-    EP->>+Store: syncFromIframe(payload.data)
-    EP->>EP: Apply config if present
+MRS -> EP : onMessage callback(FlowMessage)
+activate EP
+EP -> Store : syncFromIframe(payload.data)
+activate Store
+EP -> EP : Apply config if present
 
-    Note over Core: com.db.tws.xsight.flow.core derives<br/>edges, positions, viewport<br/>from node hierarchy
+note over Core : com.db.tws.xsight.flow.core derives\nedges, positions, viewport\nfrom node hierarchy
 
-    Store->>+Core: node hierarchy changed
-    Core->>Core: flattenHierarchy() → Node[] with positions
-    Core->>Core: deriveEdges() → Edge[] from parent→child
-    Core->>Core: computeAutoFitViewport()
+Store -> Core : node hierarchy changed
+activate Core
+Core -> Core : flattenHierarchy() -> Node[] with positions
+Core -> Core : deriveEdges() -> Edge[] from parent->child
+Core -> Core : computeAutoFitViewport()
 
-    par Render Canvas
-        Core->>+UI: useInternalFlow() → { nodes, edges, viewport }
-        UI->>UI: Render node graph, apply viewport
-    and Render Editor
-        Core->>+UI: useEditor() → { mode, config, selection }
-        UI->>UI: Render toolbar, panels, node editors
-    end
+par Render Canvas
+    Core -> UI : useInternalFlow() -> { nodes, edges, viewport }
+    activate UI
+    UI -> UI : Render node graph, apply viewport
+else Render Editor
+    Core -> UI : useEditor() -> { mode, config, selection }
+    UI -> UI : Render toolbar, panels, node editors
+end
 
-    deactivate UI
-    deactivate Core
-    deactivate Store
-    deactivate EP
-    deactivate MRS
-    deactivate Iframe
-    deactivate Provider
+deactivate UI
+deactivate Core
+deactivate Store
+deactivate EP
+deactivate MRS
+deactivate Iframe
+deactivate Provider
+@enduml
 ```
 
 ### UML Sequence Diagram — Iframe → Host (Events)
 
-```mermaid
-sequenceDiagram
-    participant User as User
-    participant UI as FlowCanvas / Editor
-    participant Store as Valtio Store<br/>(flowState)
-    participant Core as com.db.tws.xsight.flow.core<br/>deriveFlowState()
-    participant MRS as MessageReceiverService<br/>com.db.tws.xsight.flow.editor
-    participant Iframe as <iframe>
-    participant Provider as FlowProvider<br/>com.db.tws.xsight.flow.client
-    participant Host as Host App
+```plantuml
+@startuml
+participant "User" as User
+participant "FlowCanvas / Editor" as UI
+participant "Valtio Store\n(flowState)" as Store
+participant "com.db.tws.xsight.flow.core\nderiveFlowState()" as Core
+participant "MessageReceiverService\ncom.db.tws.xsight.flow.editor" as MRS
+participant "<iframe>" as Iframe
+participant "FlowProvider\ncom.db.tws.xsight.flow.client" as Provider
+participant "Host App" as Host
 
-    User->>+UI: Interacts (edit, delete, select, move)
-    UI->>+Store: Store action (e.g., deleteNodeWithHistory)
+User -> UI : Interacts (edit, delete, select, move)
+activate UI
+UI -> Store : Store action (e.g., deleteNodeWithHistory)
+activate Store
 
-    Note over Core: Internal state (edges, viewport)<br/>re-derived automatically—<br/>NOT sent to host
+note over Core : Internal state (edges, viewport)\nre-derived automatically—\nNOT sent to host
 
-    Store->>+Core: Re-derive edges, positions, viewport
-    Core-->>-UI: UI re-renders with new derived state
+Store -> Core : Re-derive edges, positions, viewport
+activate Core
+Core --> UI : UI re-renders with new derived state
+deactivate Core
 
-    Store->>+MRS: Action triggers event dispatch
-    MRS->>+Iframe: window.parent.postMessage(FlowEvent, origin)
+Store -> MRS : Action triggers event dispatch
+activate MRS
+MRS -> Iframe : window.parent.postMessage(FlowEvent, origin)
+activate Iframe
 
-    Iframe->>+Provider: message event fires
-    Provider->>Provider: Validate origin
-    Provider->>Provider: Update lastEvent state
-    Provider->>+Host: useFlow().lastEvent updates
+Iframe -> Provider : message event fires
+activate Provider
+Provider -> Provider : Validate origin
+Provider -> Provider : Update lastEvent state
+Provider -> Host : useFlow().lastEvent updates
+activate Host
 
-    Note over Host: Host reacts to event<br/>(e.g., NODE_SELECTED, FLOW_UPDATED)
+note over Host : Host reacts to event\n(e.g., NODE_SELECTED, FLOW_UPDATED)
 
-    deactivate Host
-    deactivate Provider
-    deactivate Iframe
-    deactivate MRS
-    deactivate Store
-    deactivate UI
+deactivate Host
+deactivate Provider
+deactivate Iframe
+deactivate MRS
+deactivate Store
+deactivate UI
+@enduml
 ```
 
 ---

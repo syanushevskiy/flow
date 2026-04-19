@@ -240,6 +240,50 @@ export const StatusRingDemo: Story = {
 };
 
 /* -------------------------------------------------------------------------- */
+/*  Inset Ring                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export const InsetRingDemo: Story = {
+  name: "Inset Ring",
+  render: () => (
+    <ReactFlowProvider>
+      <div className="flex gap-16 p-8">
+        {(["success", "running", "failed"] as const).map((status) => (
+          <div key={status} className="flex flex-col items-center gap-2">
+            <div style={{ height: 180, width: 380 }}>
+              <ReactFlow
+                nodeTypes={{
+                  [`demo-inset-${status}`]: () => (
+                    <BaseNode
+                      nodeId={`inset-${status}`}
+                      title={status.charAt(0).toUpperCase() + status.slice(1)}
+                      subtitle="inset ring"
+                      ringStatus={status}
+                      ringVariant="inset"
+                    />
+                  ),
+                }}
+                nodes={[
+                  {
+                    id: status,
+                    type: `demo-inset-${status}`,
+                    position: { x: 60, y: 20 },
+                    data: {},
+                  },
+                ]}
+                edges={[]}
+                fitView
+              />
+            </div>
+            <span className="text-xs text-muted-foreground">{status} (inset)</span>
+          </div>
+        ))}
+      </div>
+    </ReactFlowProvider>
+  ),
+};
+
+/* -------------------------------------------------------------------------- */
 /*  Custom Actions (ReactNode slot)                                            */
 /* -------------------------------------------------------------------------- */
 
