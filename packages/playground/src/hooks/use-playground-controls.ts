@@ -10,7 +10,7 @@ export function usePlaygroundControls() {
 
   const handleSend = () => {
     const example = allExamples[selectedIndex];
-    sendFlowData(example.data);
+    sendFlowData(example.data, example.config);
     setLastSent(example.data);
   };
 

@@ -1,5 +1,5 @@
 import { useSnapshot } from "valtio";
-import type { FlowMode } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, RingType } from "com.db.tws.xsight.flow.core";
 import {
   editorState,
   selectNode,
@@ -14,6 +14,10 @@ export interface UseEditorReturn {
   tool: EditorTool;
   /** Flow operating mode (read / edit / submit). */
   mode: FlowMode;
+  /** Whether the editor is in dark mode. */
+  darkMode: boolean;
+  /** Global ring placement type from config. `null` = use component defaults. */
+  ringType: RingType | null;
   selectedNodeId: string | null;
   expandedPanels: string[];
   setTool: (tool: EditorTool) => void;
@@ -28,6 +32,8 @@ export function useEditor(): UseEditorReturn {
   return {
     tool: snap.tool,
     mode: snap.mode,
+    darkMode: snap.darkMode,
+    ringType: snap.ringType,
     selectedNodeId: snap.selectedNodeId,
     expandedPanels: snap.expandedPanels as string[],
     setTool,

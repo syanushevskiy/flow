@@ -259,7 +259,7 @@ export const InsetRingDemo: Story = {
                       title={status.charAt(0).toUpperCase() + status.slice(1)}
                       subtitle="inset ring"
                       ringStatus={status}
-                      ringVariant="inset"
+                      ringType="inset"
                     />
                   ),
                 }}

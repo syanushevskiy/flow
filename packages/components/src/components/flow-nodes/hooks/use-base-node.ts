@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from "react";
-import type { FlowMode } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, RingType } from "com.db.tws.xsight.flow.core";
 import { useNodeActions } from "../node-action-context";
 import { RING_GAP } from "../status-ring";
-import type { RingStatus, RingVariant } from "../status-ring";
+import type { RingStatus } from "../status-ring";
 
 export interface UseBaseNodeOptions {
   nodeId: string;
   mode?: FlowMode;
   ringStatus?: RingStatus;
-  ringVariant?: RingVariant;
+  ringType?: RingType;
 }
 
-export function useBaseNode({ nodeId, mode, ringStatus, ringVariant }: UseBaseNodeOptions) {
+export function useBaseNode({ nodeId, mode, ringStatus, ringType }: UseBaseNodeOptions) {
   const ctx = useNodeActions();
   const resolvedMode: FlowMode = mode ?? ctx.mode ?? "read";
+  // Per-node prop overrides the global config value from FlowConfig.
+  const resolvedRingType: RingType | undefined = ringType ?? ctx.ringType;
   const innerRef = useRef<HTMLDivElement>(null);
   const [nodeHeight, setNodeHeight] = useState(100);
 
@@ -42,7 +44,8 @@ export function useBaseNode({ nodeId, mode, ringStatus, ringVariant }: UseBaseNo
     innerRef,
     nodeHeight,
     resolvedMode,
-    handleOffset: ringStatus && ringVariant !== "inset" ? RING_GAP : 0,
+    resolvedRingType,
+    handleOffset: ringStatus && resolvedRingType !== "inset" ? RING_GAP : 0,
     onClose: bind(ctx.onClose),
     onSettingsClick: bind(ctx.onSettingsClick),
     onLinkStageClick: bind(ctx.onLinkStageClick),

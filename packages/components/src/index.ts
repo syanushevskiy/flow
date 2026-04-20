@@ -61,6 +61,7 @@ export {
 export type {
   BaseNodeProps,
   RingStatus,
+  RingType,
   RingWaveData,
   NodeActionCallbacks,
   FlowNodeConfig,

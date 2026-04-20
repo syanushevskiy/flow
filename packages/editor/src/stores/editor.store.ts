@@ -3,6 +3,7 @@ import type {
   FlowEdge,
   FlowMode,
   FlowNode,
+  RingType,
   ToolbarConfig,
   Viewport,
 } from "com.db.tws.xsight.flow.core";
@@ -26,6 +27,10 @@ export interface EditorState {
   selectedNodeId: string | null;
   expandedPanels: string[];
   toolbarConfig: ToolbarConfig;
+  /** When `true`, the editor renders in dark mode. */
+  darkMode: boolean;
+  /** Global ring placement type applied to all status ring nodes. `null` = use component defaults. */
+  ringType: RingType | null;
   editSnapshot: EditSnapshot | null;
   editingNodeId: string | null;
   editingField: "title" | "subtitle" | null;
@@ -38,6 +43,8 @@ export const editorState = proxy<EditorState>({
   selectedNodeId: null,
   expandedPanels: ["properties"],
   toolbarConfig: {},
+  darkMode: false,
+  ringType: null,
   editSnapshot: null,
   editingNodeId: null,
   editingField: null,
@@ -93,6 +100,8 @@ export function resetEditor() {
   editorState.selectedNodeId = null;
   editorState.expandedPanels = ["properties"];
   editorState.toolbarConfig = {};
+  editorState.darkMode = false;
+  editorState.ringType = undefined;
   editorState.editSnapshot = null;
   editorState.editingNodeId = null;
   editorState.editingField = null;

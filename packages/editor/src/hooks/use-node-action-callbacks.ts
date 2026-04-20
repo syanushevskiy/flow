@@ -8,7 +8,7 @@ import { deleteNodeWithHistory } from "../stores/actions/delete-node.action";
 
 export function useNodeActionCallbacks(): NodeActionCallbacks {
   const editorCtx = useContext(EditorContext);
-  const { mode } = useEditor();
+  const { mode, ringType } = useEditor();
   const editMode = useEditMode();
 
   return useMemo<NodeActionCallbacks>(() => {
@@ -22,6 +22,7 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
 
     return {
       mode,
+      ringType: ringType ?? undefined,
       onSettingsClick: emitNodeClick("NODE_SETTINGS_CLICK"),
       onLinkStageClick: emitNodeClick("NODE_LINK_STAGE_CLICK"),
       onDisplayClick: emitNodeClick("NODE_DISPLAY_CLICK"),
@@ -46,5 +47,5 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
         editMode.commitSubtitleChange(nodeId, value),
       onEditBlur: () => editMode.clearEditing(),
     };
-  }, [editorCtx, editMode, mode]);
+  }, [editorCtx, editMode, mode, ringType]);
 }

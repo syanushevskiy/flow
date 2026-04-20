@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { FlowMode } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, RingType } from "com.db.tws.xsight.flow.core";
 
 /** Callbacks provided via context to all flow nodes inside a `NodeActionContext.Provider`. */
 export interface NodeActionCallbacks {
@@ -8,6 +8,8 @@ export interface NodeActionCallbacks {
    * via their own `mode` prop or `data.mode`. When unset, nodes default to `"read"`.
    */
   mode?: FlowMode;
+  /** Global ring placement variant from FlowConfig, applied as default to all status ring nodes. */
+  ringType?: RingType;
   /** Called when the user clicks a node's settings button. */
   onSettingsClick?: (nodeId: string) => void;
   /** Called when the user clicks the "Link stage" button. */

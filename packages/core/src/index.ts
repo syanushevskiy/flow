@@ -8,7 +8,9 @@ export type {
   DerivedFlowState,
   FlowConfig,
   ToolbarConfig,
+  RingType,
 } from "./types";
+export { RING_TYPES } from "./types";
 export {
   deriveEdges,
   flattenHierarchy,

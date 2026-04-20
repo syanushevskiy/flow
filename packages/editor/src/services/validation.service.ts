@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RING_TYPES } from "com.db.tws.xsight.flow.core";
 
 const flowNodeActionSchema = z.object({
   actionId: z.string(),
@@ -72,6 +73,8 @@ const flowMessagePayloadSchema = z.object({
   config: z
     .object({
       theme: z.string().optional(),
+      darkMode: z.boolean().optional(),
+      ringType: z.enum(RING_TYPES).optional(),
       readOnly: z.boolean().optional(),
       toolbar: z.record(z.unknown()).optional(),
     })

@@ -33,7 +33,7 @@ export {
   RING_GAP,
   type StatusRingProps,
   type RingStatus,
-  type RingVariant,
+  type RingType,
   type RingWaveData,
 } from "./status-ring";
 

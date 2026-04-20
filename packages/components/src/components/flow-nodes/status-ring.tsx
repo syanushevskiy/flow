@@ -1,3 +1,4 @@
+import type { RingType } from "com.db.tws.xsight.flow.core";
 import { generateCometSvg } from "../../lib/generate-comet-svg";
 import { NODE_WIDTH } from "./node-constants";
 
@@ -27,8 +28,7 @@ export interface RingWaveData {
 /** Visual status of a flow node's ring indicator. */
 export type RingStatus = "success" | "running" | "failed";
 
-/** Ring placement variant: `"outer"` (default gap) or `"inset"` (hugs the node border). */
-export type RingVariant = "outer" | "inset";
+export type { RingType } from "com.db.tws.xsight.flow.core";
 
 export const STATUS_TAGS: Record<RingStatus, { label: string; color: string }> = {
   success: {
@@ -54,7 +54,7 @@ export interface StatusRingProps {
   /** Optional animated comet wave data. */
   ringWave?: RingWaveData;
   /** Ring placement variant (default `"outer"`). */
-  variant?: RingVariant;
+  variant?: RingType;
 }
 
 /** Animated SVG ring rendered around a flow node to indicate status. */

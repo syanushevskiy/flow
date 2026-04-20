@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import { type NodeProps } from "@xyflow/react";
 import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
 import { BaseNode, type BaseNodeProps } from "./base-node";
-import { type RingStatus, type RingVariant } from "./status-ring";
+import { type RingStatus, type RingType } from "./status-ring";
 import { useRingWaveData } from "./hooks/use-ring-wave-data";
 import type { ReactNode } from "react";
 
@@ -17,8 +17,8 @@ export interface FlowNodeConfig {
   displayName: string;
   /** Fixed ring status applied to every instance of this node type. */
   ringStatus?: RingStatus;
-  /** Ring placement variant: `"outer"` (default gap) or `"inset"` (hugs the node border). */
-  ringVariant?: RingVariant;
+  /** Ring placement type: `"outer"` (default gap) or `"inset"` (hugs the node border). */
+  ringType?: RingType;
   /** When `true`, the node reads `ringWave*` fields from `data` to animate the status ring. */
   hasRingWave?: boolean;
   /** Additional CSS classes forwarded to {@link BaseNode}. */
@@ -55,7 +55,7 @@ export function createFlowNode(config: FlowNodeConfig) {
   const {
     displayName,
     ringStatus,
-    ringVariant,
+    ringType,
     hasRingWave,
     className,
     showSourceHandle,
@@ -77,7 +77,7 @@ export function createFlowNode(config: FlowNodeConfig) {
         title={field<string>(data, "label") ?? ""}
         subtitle={field<string>(data, "subtitle") ?? field<string>(data, "type") ?? defaultSubtitle}
         ringStatus={ringStatus}
-        ringVariant={ringVariant}
+        ringType={ringType}
         ringWave={ringWave}
         className={className}
         icon={icon}

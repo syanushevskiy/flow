@@ -10,6 +10,7 @@ import { progressWaveWorkflow } from "./examples/progress-wave-workflow";
 import { submitWorkflow } from "./examples/submit-workflow";
 import { actionsExample } from "./examples/actions-example";
 import { insetRingWorkflow } from "./examples/inset-ring-workflow";
+import { darkModeWaveWorkflow } from "./examples/dark-mode-wave-workflow";
 
 export {
   orgChart,
@@ -20,6 +21,7 @@ export {
   complexWorkflow,
   progressWaveWorkflow,
   insetRingWorkflow,
+  darkModeWaveWorkflow,
   submitWorkflow,
   actionsExample,
 };
@@ -33,6 +35,7 @@ export const allExamples = [
   complexWorkflow,
   progressWaveWorkflow,
   insetRingWorkflow,
+  darkModeWaveWorkflow,
   submitWorkflow,
   actionsExample,
 ];
