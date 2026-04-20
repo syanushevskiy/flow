@@ -101,7 +101,7 @@ export function resetEditor() {
   editorState.expandedPanels = ["properties"];
   editorState.toolbarConfig = {};
   editorState.darkMode = false;
-  editorState.ringType = undefined;
+  editorState.ringType = null;
   editorState.editSnapshot = null;
   editorState.editingNodeId = null;
   editorState.editingField = null;
