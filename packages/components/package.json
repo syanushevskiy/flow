@@ -2,6 +2,7 @@
   "name": "com.db.tws.xsight.flow.components",
   "version": "0.0.1",
   "type": "module",
+  "author": "Sergey Yanushevskiy",
   "description": "Shared UI component library for Flow — React Flow node and edge primitives built with shadcn/ui, Radix, Tailwind CSS, and class-variance-authority.",
   "keywords": [
     "react",

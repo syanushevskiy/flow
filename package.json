@@ -2,6 +2,7 @@
   "name": "com.db.tws.xsight.flow.root",
   "private": true,
   "type": "module",
+  "author": "Sergey Yanushevskiy",
   "description": "Flow — a React Flow–based visual editor monorepo (component library + iframe-isolated editor runtime).",
   "keywords": [
     "react",

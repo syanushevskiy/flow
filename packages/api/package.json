@@ -2,6 +2,7 @@
   "name": "com.db.tws.xsight.flow.api",
   "version": "0.0.1",
   "type": "module",
+  "author": "Sergey Yanushevskiy",
   "description": "Type contracts between the host application and the Flow editor iframe — the shared message protocol.",
   "keywords": [
     "flow",

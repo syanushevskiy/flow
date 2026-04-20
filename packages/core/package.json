@@ -2,6 +2,7 @@
   "name": "com.db.tws.xsight.flow.core",
   "version": "0.0.1",
   "type": "module",
+  "author": "Sergey Yanushevskiy",
   "description": "Domain models, types, and pure transformation functions for the Flow editor — no React, no runtime dependencies.",
   "keywords": [
     "flow",

@@ -2,6 +2,7 @@
   "name": "com.db.tws.xsight.flow.data-examples",
   "version": "0.0.1",
   "type": "module",
+  "author": "Sergey Yanushevskiy",
   "description": "Reference FlowData fixtures for testing, playgrounds, and documentation examples.",
   "keywords": [
     "flow",
