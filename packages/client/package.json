@@ -12,16 +12,6 @@
     "sdk",
     "host-library"
   ],
-  "author": "Your Name",
-  "homepage": "https://github.com/your-org/flow/tree/main/packages/client#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/your-org/flow.git",
-    "directory": "packages/client"
-  },
-  "bugs": {
-    "url": "https://github.com/your-org/flow/issues"
-  },
   "engines": {
     "node": ">=20.0.0"
   },

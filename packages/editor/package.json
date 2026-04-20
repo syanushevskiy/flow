@@ -11,16 +11,6 @@
     "valtio",
     "iframe-runtime"
   ],
-  "author": "Your Name",
-  "homepage": "https://github.com/your-org/flow/tree/main/packages/editor#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/your-org/flow.git",
-    "directory": "packages/editor"
-  },
-  "bugs": {
-    "url": "https://github.com/your-org/flow/issues"
-  },
   "engines": {
     "node": ">=20.0.0"
   },

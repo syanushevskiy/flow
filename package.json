@@ -3,15 +3,6 @@
   "private": true,
   "type": "module",
   "description": "Flow — a React Flow–based visual editor monorepo (component library + iframe-isolated editor runtime).",
-  "homepage": "https://github.com/your-org/flow#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/your-org/flow.git"
-  },
-  "bugs": {
-    "url": "https://github.com/your-org/flow/issues"
-  },
-  "author": "Your Name",
   "keywords": [
     "react",
     "react-flow",

@@ -4,12 +4,6 @@
   "private": true,
   "type": "module",
   "description": "Flow iframe editor app — the runtime hosted inside the iframe. Not a publishable library.",
-  "homepage": "https://github.com/your-org/flow/tree/main/apps/main#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/your-org/flow.git",
-    "directory": "apps/main"
-  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

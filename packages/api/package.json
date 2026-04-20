@@ -12,16 +12,6 @@
     "typescript",
     "types"
   ],
-  "author": "Your Name",
-  "homepage": "https://github.com/your-org/flow/tree/main/packages/api#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/your-org/flow.git",
-    "directory": "packages/api"
-  },
-  "bugs": {
-    "url": "https://github.com/your-org/flow/issues"
-  },
   "engines": {
     "node": ">=20.0.0"
   },

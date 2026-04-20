@@ -13,7 +13,6 @@ Thank you for taking the time to contribute! This document describes how to set 
 ## Setup
 
 ```bash
-git clone https://github.com/your-org/flow.git
 cd flow
 pnpm install
 ```

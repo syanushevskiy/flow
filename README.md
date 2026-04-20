@@ -127,7 +127,6 @@ Full documentation lives in [`doc/`](./doc/README.md):
 Clone and install:
 
 ```bash
-git clone https://github.com/your-org/flow.git
 cd flow
 pnpm install
 ```

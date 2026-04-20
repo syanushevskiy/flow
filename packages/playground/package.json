@@ -4,12 +4,6 @@
   "private": true,
   "type": "module",
   "description": "Third-party host simulator for the Flow editor — local development playground. Not publishable.",
-  "homepage": "https://github.com/your-org/flow/tree/main/packages/playground#readme",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/your-org/flow.git",
-    "directory": "packages/playground"
-  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
