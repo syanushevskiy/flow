@@ -177,4 +177,18 @@ describe("BaseNode", () => {
 
     expect(ref).toHaveBeenCalledWith(expect.any(HTMLDivElement));
   });
+
+  it("renders a custom actions slot when provided, replacing mode buttons", () => {
+    renderWithProvider(
+      <BaseNode nodeId="n1" title="Node" actions={<button data-testid="custom">Custom</button>} />,
+    );
+    expect(screen.getByTestId("custom")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Display")).not.toBeInTheDocument();
+  });
+
+  it("actions={null} renders no action footer at all", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" actions={null} />);
+    expect(screen.queryByLabelText("Display")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Settings")).not.toBeInTheDocument();
+  });
 });

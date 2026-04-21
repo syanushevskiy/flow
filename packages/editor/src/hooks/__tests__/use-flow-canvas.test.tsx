@@ -1,0 +1,108 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { useFlowCanvas } from "../use-flow-canvas";
+import { resetFlow, flowState } from "../../stores/flow.store";
+import { resetEditor } from "../../stores/reset-editor";
+import { setMode } from "../../stores/tool.store";
+
+beforeEach(() => {
+  resetFlow();
+  resetEditor();
+});
+
+describe("useFlowCanvas", () => {
+  it("exposes current nodes, edges, and viewport from the store", () => {
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    flowState.viewport = { x: 10, y: 20, zoom: 0.5 };
+    const { result } = renderHook(() => useFlowCanvas());
+    expect(result.current.nodes).toHaveLength(1);
+    expect(result.current.viewport).toEqual({ x: 10, y: 20, zoom: 0.5 });
+  });
+
+  it("isEditMode follows toolState.mode", async () => {
+    const { result } = renderHook(() => useFlowCanvas());
+    expect(result.current.isEditMode).toBe(false);
+    await act(async () => {
+      setMode("edit");
+      await Promise.resolve();
+    });
+    expect(result.current.isEditMode).toBe(true);
+  });
+
+  it("onSelectionChange writes selected node ids to the store", () => {
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() => {
+      result.current.onSelectionChange({
+        nodes: [{ id: "n1" }, { id: "n2" }] as { id: string }[],
+        edges: [],
+      });
+    });
+    expect(flowState.selectedNodeIds).toEqual(["n1", "n2"]);
+  });
+
+  it("onViewportChange updates the store viewport", () => {
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() => result.current.onViewportChange({ x: 5, y: 6, zoom: 2 }));
+    expect(flowState.viewport).toEqual({ x: 5, y: 6, zoom: 2 });
+  });
+
+  it("onNodesChange applies remove changes", () => {
+    flowState.nodes = [
+      { id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} },
+      { id: "b", type: "regular", position: { x: 0, y: 0 }, data: {} },
+    ];
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() => result.current.onNodesChange([{ id: "a", type: "remove" }]));
+    expect(flowState.nodes.map((n) => n.id)).toEqual(["b"]);
+  });
+
+  it("onEdgesChange applies remove changes", () => {
+    flowState.edges = [
+      { id: "e1", source: "a", target: "b" },
+      { id: "e2", source: "b", target: "c" },
+    ];
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() => result.current.onEdgesChange([{ id: "e1", type: "remove" }]));
+    expect(flowState.edges.map((e) => e.id)).toEqual(["e2"]);
+  });
+
+  it("onConnect adds an edge for distinct source/target", () => {
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() =>
+      result.current.onConnect({
+        source: "a",
+        target: "b",
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    );
+    expect(flowState.edges).toHaveLength(1);
+    expect(flowState.edges[0]).toMatchObject({ source: "a", target: "b", type: "animated" });
+  });
+
+  it("onConnect is a no-op when source equals target", () => {
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() =>
+      result.current.onConnect({
+        source: "a",
+        target: "a",
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    );
+    expect(flowState.edges).toHaveLength(0);
+  });
+
+  it("onConnect is a no-op when source or target is missing", () => {
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() =>
+      result.current.onConnect({
+        source: null,
+        target: "b",
+        sourceHandle: null,
+        targetHandle: null,
+      }),
+    );
+    expect(flowState.edges).toHaveLength(0);
+  });
+});

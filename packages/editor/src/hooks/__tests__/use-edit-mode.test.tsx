@@ -1,0 +1,100 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { useEditMode } from "../use-edit-mode";
+import { resetEditor } from "../../stores/reset-editor";
+import { resetFlow, flowState } from "../../stores/flow.store";
+import { toolState, setMode } from "../../stores/tool.store";
+import { editModeState } from "../../stores/edit-mode.store";
+
+beforeEach(() => {
+  resetEditor();
+  resetFlow();
+});
+
+describe("useEditMode", () => {
+  it("isEditMode tracks toolState.mode === 'edit'", async () => {
+    const { result } = renderHook(() => useEditMode());
+    expect(result.current.isEditMode).toBe(false);
+    await act(async () => {
+      setMode("edit");
+      await Promise.resolve();
+    });
+    expect(result.current.isEditMode).toBe(true);
+  });
+
+  it("enterEditMode captures a snapshot and sets mode=edit", () => {
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    const { result } = renderHook(() => useEditMode());
+    act(() => result.current.enterEditMode());
+    expect(toolState.mode).toBe("edit");
+    expect(editModeState.editSnapshot).not.toBeNull();
+  });
+
+  it("cancelEditMode restores the snapshot and exits edit mode", () => {
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    const { result } = renderHook(() => useEditMode());
+    act(() => result.current.enterEditMode());
+    flowState.nodes.push({ id: "b", type: "regular", position: { x: 0, y: 0 }, data: {} });
+    act(() => result.current.cancelEditMode());
+    expect(flowState.nodes.map((n) => n.id)).toEqual(["a"]);
+    expect(toolState.mode).not.toBe("edit");
+  });
+
+  it("saveEditMode returns LayoutFlowData and exits edit mode", () => {
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    const { result } = renderHook(() => useEditMode());
+    act(() => result.current.enterEditMode());
+    let data;
+    act(() => {
+      data = result.current.saveEditMode();
+    });
+    expect(data).toMatchObject({ kind: "layout" });
+    expect(toolState.mode).not.toBe("edit");
+  });
+
+  it("startEditingTitle / startEditingSubtitle set editingField", async () => {
+    const { result } = renderHook(() => useEditMode());
+    await act(async () => {
+      result.current.startEditingTitle("n1");
+      await Promise.resolve();
+    });
+    expect(result.current.editingNodeId).toBe("n1");
+    expect(result.current.editingField).toBe("title");
+
+    await act(async () => {
+      result.current.startEditingSubtitle("n1");
+      await Promise.resolve();
+    });
+    expect(result.current.editingField).toBe("subtitle");
+  });
+
+  it("commitTitleChange updates data.label and clears editing", () => {
+    flowState.nodes = [
+      { id: "a", type: "regular", position: { x: 0, y: 0 }, data: { label: "Old" } },
+    ];
+    const { result } = renderHook(() => useEditMode());
+    act(() => result.current.startEditingTitle("a"));
+    act(() => result.current.commitTitleChange("a", "New"));
+    expect(flowState.nodes[0].data.label).toBe("New");
+    expect(result.current.editingNodeId).toBeNull();
+  });
+
+  it("commitSubtitleChange updates data.subtitle and clears editing", () => {
+    flowState.nodes = [
+      { id: "a", type: "regular", position: { x: 0, y: 0 }, data: { subtitle: "Old" } },
+    ];
+    const { result } = renderHook(() => useEditMode());
+    act(() => result.current.startEditingSubtitle("a"));
+    act(() => result.current.commitSubtitleChange("a", "New"));
+    expect(flowState.nodes[0].data.subtitle).toBe("New");
+    expect(result.current.editingField).toBeNull();
+  });
+
+  it("clearEditing resets node id and field to null", () => {
+    const { result } = renderHook(() => useEditMode());
+    act(() => result.current.startEditingTitle("n1"));
+    act(() => result.current.clearEditing());
+    expect(result.current.editingNodeId).toBeNull();
+    expect(result.current.editingField).toBeNull();
+  });
+});
