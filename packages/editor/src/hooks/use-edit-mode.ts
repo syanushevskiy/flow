@@ -1,6 +1,7 @@
 import { useSnapshot } from "valtio";
 import type { LayoutFlowData } from "com.db.tws.xsight.flow.api";
-import { editorState, setEditingNode } from "../stores/editor.store";
+import { editModeState, setEditingNode } from "../stores/edit-mode.store";
+import { toolState } from "../stores/tool.store";
 import { updateNodeData } from "../stores/flow.store";
 import { startEditMode, cancelEditMode, saveEditMode } from "../stores/actions/edit-mode.action";
 
@@ -19,12 +20,13 @@ export interface UseEditModeReturn {
 }
 
 export function useEditMode(): UseEditModeReturn {
-  const snap = useSnapshot(editorState);
+  const tool = useSnapshot(toolState);
+  const editMode = useSnapshot(editModeState);
 
   return {
-    isEditMode: snap.mode === "edit",
-    editingNodeId: snap.editingNodeId,
-    editingField: snap.editingField,
+    isEditMode: tool.mode === "edit",
+    editingNodeId: editMode.editingNodeId,
+    editingField: editMode.editingField,
     enterEditMode: startEditMode,
     cancelEditMode,
     saveEditMode,

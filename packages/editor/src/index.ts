@@ -19,7 +19,7 @@ export { useEditor, type UseEditorReturn } from "./hooks/use-editor";
 export { useHistory, type UseHistoryReturn } from "./hooks/use-history";
 export { useEditMode, type UseEditModeReturn } from "./hooks/use-edit-mode";
 
-// Stores
+// Stores — flow
 export {
   flowState,
   getSelectedNodes,
@@ -39,26 +39,55 @@ export {
   resetFlow,
   type FlowState,
 } from "./stores/flow.store";
+
+// Stores — editor (decomposed)
 export {
-  editorState,
+  toolState,
   setTool,
   setMode,
-  selectNode,
-  togglePanel,
-  enterEditMode,
-  exitEditMode,
-  setEditingNode,
-  resetEditor,
-  type EditorState,
+  setPreviousMode,
+  setToolbarConfig,
+  resetTool,
+  type ToolState,
   type EditorTool,
+} from "./stores/tool.store";
+export {
+  selectionState,
+  selectNode,
+  resetSelection,
+  type SelectionState,
+} from "./stores/selection.store";
+export {
+  uiPrefsState,
+  setDarkMode,
+  setRingType,
+  togglePanel,
+  resetUiPrefs,
+  type UiPrefsState,
+} from "./stores/ui-prefs.store";
+export {
+  editModeState,
+  setEditSnapshot,
+  setEditingNode,
+  resetEditMode,
+  type EditModeState,
   type EditSnapshot,
-} from "./stores/editor.store";
+  type EditingField,
+} from "./stores/edit-mode.store";
+export { resetEditor } from "./stores/reset-editor";
+
 export { historyState, pushHistory, undo, redo, type HistoryState } from "./stores/history.store";
 
 // Composite actions
 export { deleteNodeWithHistory } from "./stores/actions/delete-node.action";
 export { syncFromIframe } from "./stores/actions/sync-from-iframe.action";
-export { startEditMode, cancelEditMode, saveEditMode } from "./stores/actions/edit-mode.action";
+export {
+  startEditMode,
+  cancelEditMode,
+  saveEditMode,
+  enterEditMode,
+  exitEditMode,
+} from "./stores/actions/edit-mode.action";
 
 // Services
 export {

@@ -1,22 +1,13 @@
 import { useSnapshot } from "valtio";
 import type { FlowMode, RingType } from "com.db.tws.xsight.flow.core";
-import {
-  editorState,
-  selectNode,
-  setMode,
-  setTool,
-  togglePanel,
-  type EditorTool,
-} from "../stores/editor.store";
+import { toolState, setMode, setTool, type EditorTool } from "../stores/tool.store";
+import { selectionState, selectNode } from "../stores/selection.store";
+import { uiPrefsState, togglePanel } from "../stores/ui-prefs.store";
 
 export interface UseEditorReturn {
-  /** Canvas interaction tool (select / pan / connect). */
   tool: EditorTool;
-  /** Flow operating mode (read / edit / submit). */
   mode: FlowMode;
-  /** Whether the editor is in dark mode. */
   darkMode: boolean;
-  /** Global ring placement type from config. `null` = use component defaults. */
   ringType: RingType | null;
   selectedNodeId: string | null;
   expandedPanels: string[];
@@ -27,15 +18,17 @@ export interface UseEditorReturn {
 }
 
 export function useEditor(): UseEditorReturn {
-  const snap = useSnapshot(editorState);
+  const tool = useSnapshot(toolState);
+  const selection = useSnapshot(selectionState);
+  const uiPrefs = useSnapshot(uiPrefsState);
 
   return {
-    tool: snap.tool,
-    mode: snap.mode,
-    darkMode: snap.darkMode,
-    ringType: snap.ringType,
-    selectedNodeId: snap.selectedNodeId,
-    expandedPanels: snap.expandedPanels as string[],
+    tool: tool.tool,
+    mode: tool.mode,
+    darkMode: uiPrefs.darkMode,
+    ringType: uiPrefs.ringType,
+    selectedNodeId: selection.selectedNodeId,
+    expandedPanels: uiPrefs.expandedPanels as string[],
     setTool,
     setMode,
     selectNode,

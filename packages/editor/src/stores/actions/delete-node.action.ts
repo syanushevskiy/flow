@@ -1,14 +1,12 @@
 import { flowState, removeNode } from "../flow.store";
-import { editorState } from "../editor.store";
+import { selectionState, selectNode } from "../selection.store";
 import { pushHistory } from "../history.store";
 
 export function deleteNodeWithHistory(nodeId: string) {
   const node = flowState.nodes.find((n) => n.id === nodeId);
   if (!node) return;
 
-  const connectedEdges = flowState.edges.filter(
-    (e) => e.source === nodeId || e.target === nodeId,
-  );
+  const connectedEdges = flowState.edges.filter((e) => e.source === nodeId || e.target === nodeId);
 
   pushHistory({
     type: "DELETE_NODE",
@@ -18,7 +16,7 @@ export function deleteNodeWithHistory(nodeId: string) {
 
   removeNode(nodeId);
 
-  if (editorState.selectedNodeId === nodeId) {
-    editorState.selectedNodeId = null;
+  if (selectionState.selectedNodeId === nodeId) {
+    selectNode(null);
   }
 }
