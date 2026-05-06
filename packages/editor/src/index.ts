@@ -96,3 +96,33 @@ export {
 } from "./services/message-receiver.service";
 export { flowMessageSchema, type ValidatedFlowMessage } from "./services/validation.service";
 export { type AuditService, type AuditEvent, ConsoleAuditService } from "./services/audit.service";
+
+// Logger (Redux-style console logger for valtio stores)
+export {
+  initFlowLogger,
+  configureFlowLogger,
+  resetFlowLoggerConfig,
+  getFlowLoggerOptions,
+  enableLogger,
+  disableLogger,
+  enableAllLoggers,
+  disableAllLoggers,
+  setLoggerEnabled,
+  isLoggerEnabled,
+  getActiveLoggers,
+  getLoggerStatus,
+  diffFromOps,
+  DEFAULT_COLORS,
+  LOGGER_STORES,
+  type LoggerStoreName,
+  type LoggerOptions,
+  type LoggerColors,
+  type LoggerCallbackContext,
+  type LogLevel,
+  type ConsoleLike,
+  type FormattedOp,
+  type DiffEntry,
+  type DiffKind,
+  type FlowLoggerApi,
+  type LoggerStatus,
+} from "./stores/logger";

@@ -12,6 +12,7 @@ export default defineConfig({
     "com.db.tws.xsight.flow.core",
     "com.db.tws.xsight.flow.components",
     "com.db.tws.xsight.flow.api",
+    "com.db.tws.xsight.flow.valtio-logger",
     "@xyflow/react",
     "valtio",
     "zod",

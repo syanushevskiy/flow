@@ -43,9 +43,10 @@
     "com.db.tws.xsight.flow.api": "workspace:*",
     "com.db.tws.xsight.flow.components": "workspace:*",
     "com.db.tws.xsight.flow.core": "workspace:*",
+    "com.db.tws.xsight.flow.valtio-logger": "workspace:*",
     "@xyflow/react": "12.4.4",
     "lucide-react": "0.468.0",
-    "valtio": "2.1.2",
+    "valtio": "2.1.4",
     "zod": "3.24.3"
   },
   "devDependencies": {

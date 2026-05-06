@@ -1,0 +1,62 @@
+{
+  "name": "com.db.tws.xsight.flow.valtio-logger",
+  "version": "0.0.1",
+  "type": "module",
+  "author": "Sergey Yanushevskiy",
+  "description": "Redux-logger-style console logger for valtio proxy stores. Subscribe-based core + optional valtio-plugin adapter.",
+  "keywords": [
+    "valtio",
+    "logger",
+    "redux-logger",
+    "devtools",
+    "debug",
+    "state-management"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin.d.ts",
+      "import": "./dist/plugin.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "valtio": "2.1.4"
+  },
+  "peerDependencies": {
+    "valtio-plugin": "^1.11.0"
+  },
+  "peerDependenciesMeta": {
+    "valtio-plugin": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "tsup": "8.4.0",
+    "typescript": "5.8.3",
+    "valtio-plugin": "1.11.4"
+  }
+}
