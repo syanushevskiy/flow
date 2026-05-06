@@ -2,13 +2,13 @@ import { useSnapshot } from "valtio";
 import type { LayoutFlowData } from "com.db.tws.xsight.flow.api";
 import { editModeState, setEditingNode } from "../stores/edit-mode.store";
 import { toolState } from "../stores/tool.store";
-import { updateNodeData } from "../stores/flow.store";
+import { updateNodeField } from "../stores/flow.store";
 import { startEditMode, cancelEditMode, saveEditMode } from "../stores/actions/edit-mode.action";
 
 export interface UseEditModeReturn {
   isEditMode: boolean;
   editingNodeId: string | null;
-  editingField: "title" | "subtitle" | null;
+  editingField: "title" | "subTitle" | null;
   enterEditMode: () => void;
   cancelEditMode: () => void;
   saveEditMode: () => LayoutFlowData;
@@ -31,13 +31,13 @@ export function useEditMode(): UseEditModeReturn {
     cancelEditMode,
     saveEditMode,
     startEditingTitle: (nodeId: string) => setEditingNode(nodeId, "title"),
-    startEditingSubtitle: (nodeId: string) => setEditingNode(nodeId, "subtitle"),
+    startEditingSubtitle: (nodeId: string) => setEditingNode(nodeId, "subTitle"),
     commitTitleChange: (nodeId: string, value: string) => {
-      updateNodeData(nodeId, { label: value });
+      updateNodeField(nodeId, "title", value);
       setEditingNode(null, null);
     },
     commitSubtitleChange: (nodeId: string, value: string) => {
-      updateNodeData(nodeId, { subtitle: value });
+      updateNodeField(nodeId, "subTitle", value);
       setEditingNode(null, null);
     },
     clearEditing: () => setEditingNode(null, null),

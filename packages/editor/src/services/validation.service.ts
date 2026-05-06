@@ -10,14 +10,20 @@ const flowNodeActionSchema = z.object({
 const hierarchyNodeSchema: z.ZodType<{
   id: string;
   type: string;
-  label: string;
+  title: string;
+  status?: string;
+  subTitle?: string;
+  description?: string;
   data: Record<string, unknown>;
   children?: unknown[];
   actions?: { actionId: string; label: string; icon?: string }[];
 }> = z.object({
   id: z.string(),
   type: z.string(),
-  label: z.string(),
+  title: z.string(),
+  status: z.string().optional(),
+  subTitle: z.string().optional(),
+  description: z.string().optional(),
   data: z.record(z.unknown()),
   children: z.array(z.lazy(() => hierarchyNodeSchema)).optional(),
   actions: z.array(flowNodeActionSchema).optional(),
@@ -40,6 +46,10 @@ const viewportSchema = z.object({
 const flowNodeSchema = z.object({
   id: z.string(),
   type: z.string(),
+  title: z.string(),
+  status: z.string().optional(),
+  subTitle: z.string().optional(),
+  description: z.string().optional(),
   position: z.object({ x: z.number(), y: z.number() }),
   data: z.record(z.unknown()),
   actions: z.array(flowNodeActionSchema).optional(),

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { FlowEdge, FlowNode } from "com.db.tws.xsight.flow.core";
+import type { FlowEdge, FixedLayoutNode } from "com.db.tws.xsight.flow.core";
 import { flowState, resetFlow } from "../../flow.store";
 import { toolState, resetTool, setMode } from "../../tool.store";
 import { editModeState, resetEditMode, type EditSnapshot } from "../../edit-mode.store";
@@ -11,11 +11,12 @@ import {
   exitEditMode,
 } from "../edit-mode.action";
 
-const node = (id: string, x = 0, y = 0): FlowNode => ({
+const node = (id: string, x = 0, y = 0): FixedLayoutNode => ({
   id,
   type: "regular",
+  title: id,
   position: { x, y },
-  data: { label: id },
+  data: {},
 });
 
 const edge = (id: string, source: string, target: string): FlowEdge => ({

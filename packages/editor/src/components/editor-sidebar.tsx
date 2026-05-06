@@ -30,7 +30,7 @@ export function EditorSidebar() {
           <div className={cn(stackVariants({ direction: "col", gap: "md" }), "mt-4")}>
             {selectedNode ? (
               <div className="text-sm">
-                <p className="font-medium">{String(selectedNode.data.label ?? selectedNode.id)}</p>
+                <p className="font-medium">{selectedNode.title || selectedNode.id}</p>
                 <p className="text-muted-foreground">Type: {selectedNode.type}</p>
               </div>
             ) : (

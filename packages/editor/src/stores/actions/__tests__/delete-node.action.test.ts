@@ -1,15 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { FlowEdge, FlowNode } from "com.db.tws.xsight.flow.core";
+import type { FlowEdge, FixedLayoutNode } from "com.db.tws.xsight.flow.core";
 import { flowState, resetFlow } from "../../flow.store";
 import { selectionState, selectNode, resetSelection } from "../../selection.store";
 import { historyState } from "../../history.store";
 import { deleteNodeWithHistory } from "../delete-node.action";
 
-const node = (id: string): FlowNode => ({
+const node = (id: string): FixedLayoutNode => ({
   id,
   type: "regular",
+  title: id,
   position: { x: 0, y: 0 },
-  data: { label: id },
+  data: {},
 });
 
 const edge = (id: string, source: string, target: string): FlowEdge => ({

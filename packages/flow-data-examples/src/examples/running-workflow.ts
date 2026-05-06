@@ -10,26 +10,27 @@ export const runningWorkflow: FlowDataExample = {
       {
         id: "start",
         type: "initiation",
-        label: "Trigger",
+        title: "Trigger",
         data: { trigger: "webhook" },
       },
       {
         id: "process",
         type: "regular",
-        label: "Process Data",
+        title: "Process Data",
         data: { action: "transform" },
       },
       {
         id: "running",
         type: "running",
-        label: "Sending Email",
+        title: "Sending Email",
         data: { action: "email_send" },
       },
       {
         id: "done",
         type: "ending",
-        label: "Complete",
-        data: { status: "done" },
+        title: "Complete",
+        status: "done",
+        data: {},
       },
     ],
     edges: [

@@ -23,7 +23,7 @@ describe("useEditMode", () => {
   });
 
   it("enterEditMode captures a snapshot and sets mode=edit", () => {
-    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    flowState.nodes = [{ id: "a", type: "regular", title: "", position: { x: 0, y: 0 }, data: {} }];
     const { result } = renderHook(() => useEditMode());
     act(() => result.current.enterEditMode());
     expect(toolState.mode).toBe("edit");
@@ -31,17 +31,23 @@ describe("useEditMode", () => {
   });
 
   it("cancelEditMode restores the snapshot and exits edit mode", () => {
-    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    flowState.nodes = [{ id: "a", type: "regular", title: "", position: { x: 0, y: 0 }, data: {} }];
     const { result } = renderHook(() => useEditMode());
     act(() => result.current.enterEditMode());
-    flowState.nodes.push({ id: "b", type: "regular", position: { x: 0, y: 0 }, data: {} });
+    flowState.nodes.push({
+      id: "b",
+      type: "regular",
+      title: "",
+      position: { x: 0, y: 0 },
+      data: {},
+    });
     act(() => result.current.cancelEditMode());
     expect(flowState.nodes.map((n) => n.id)).toEqual(["a"]);
     expect(toolState.mode).not.toBe("edit");
   });
 
   it("saveEditMode returns LayoutFlowData and exits edit mode", () => {
-    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    flowState.nodes = [{ id: "a", type: "regular", title: "", position: { x: 0, y: 0 }, data: {} }];
     const { result } = renderHook(() => useEditMode());
     act(() => result.current.enterEditMode());
     let data;
@@ -65,28 +71,37 @@ describe("useEditMode", () => {
       result.current.startEditingSubtitle("n1");
       await Promise.resolve();
     });
-    expect(result.current.editingField).toBe("subtitle");
+    expect(result.current.editingField).toBe("subTitle");
   });
 
-  it("commitTitleChange updates data.label and clears editing", () => {
+  it("commitTitleChange updates node.title and clears editing", () => {
     flowState.nodes = [
-      { id: "a", type: "regular", position: { x: 0, y: 0 }, data: { label: "Old" } },
+      { id: "a", type: "regular", title: "Old", position: { x: 0, y: 0 }, data: {} },
     ];
     const { result } = renderHook(() => useEditMode());
     act(() => result.current.startEditingTitle("a"));
     act(() => result.current.commitTitleChange("a", "New"));
-    expect(flowState.nodes[0].data.label).toBe("New");
+    expect(flowState.nodes[0].title).toBe("New");
+    expect(flowState.nodes[0].data.title).toBe("New");
     expect(result.current.editingNodeId).toBeNull();
   });
 
-  it("commitSubtitleChange updates data.subtitle and clears editing", () => {
+  it("commitSubtitleChange updates node.subTitle and clears editing", () => {
     flowState.nodes = [
-      { id: "a", type: "regular", position: { x: 0, y: 0 }, data: { subtitle: "Old" } },
+      {
+        id: "a",
+        type: "regular",
+        title: "T",
+        subTitle: "Old",
+        position: { x: 0, y: 0 },
+        data: {},
+      },
     ];
     const { result } = renderHook(() => useEditMode());
     act(() => result.current.startEditingSubtitle("a"));
     act(() => result.current.commitSubtitleChange("a", "New"));
-    expect(flowState.nodes[0].data.subtitle).toBe("New");
+    expect(flowState.nodes[0].subTitle).toBe("New");
+    expect(flowState.nodes[0].data.subTitle).toBe("New");
     expect(result.current.editingField).toBeNull();
   });
 

@@ -1,11 +1,11 @@
-import type { FlowNode, Viewport } from "../types/flow.types";
+import type { FixedLayoutNode, Viewport } from "../types/flow.types";
 import { NODE_WIDTH, NODE_HEIGHT } from "../constants/layout";
 
 const PADDING = 50;
 const DEFAULT_CANVAS_WIDTH = 1200;
 const DEFAULT_CANVAS_HEIGHT = 800;
 
-export function computeAutoFitViewport(nodes: FlowNode[]): Viewport {
+export function computeAutoFitViewport(nodes: FixedLayoutNode[]): Viewport {
   if (nodes.length === 0) {
     return { x: 0, y: 0, zoom: 1 };
   }

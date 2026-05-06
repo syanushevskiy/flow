@@ -1,7 +1,7 @@
 import type {
   FlowEdge,
   FlowMode,
-  FlowNode,
+  FixedLayoutNode,
   HierarchyNode,
   Viewport,
 } from "com.db.tws.xsight.flow.core";
@@ -42,7 +42,7 @@ export interface HierarchyFlowData {
 /** Exact shape — positioned nodes and explicit edges. */
 export interface LayoutFlowData {
   kind: "layout";
-  nodes: FlowNode[];
+  nodes: FixedLayoutNode[];
   edges?: FlowEdge[];
   viewport?: Viewport;
   mode?: FlowMode;

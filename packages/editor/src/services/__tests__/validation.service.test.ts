@@ -25,9 +25,9 @@ describe("flowMessageSchema", () => {
             {
               id: "root",
               type: "regular",
-              label: "Root",
+              title: "Root",
               data: {},
-              children: [{ id: "child", type: "regular", label: "Child", data: {} }],
+              children: [{ id: "child", type: "regular", title: "Child", data: {} }],
             },
           ],
           mode: "edit",

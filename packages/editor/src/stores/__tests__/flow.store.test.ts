@@ -1,5 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { FlowEdge, FlowNode, HierarchyNode, Viewport } from "com.db.tws.xsight.flow.core";
+import type {
+  FlowEdge,
+  FixedLayoutNode,
+  HierarchyNode,
+  Viewport,
+} from "com.db.tws.xsight.flow.core";
 import type { FlowData } from "com.db.tws.xsight.flow.api";
 import type { NodeChange, EdgeChange } from "@xyflow/react";
 import {
@@ -11,6 +16,7 @@ import {
   removeNode,
   updateNodePosition,
   updateNodeData,
+  updateNodeField,
   addEdge,
   removeEdge,
   selectNodes,
@@ -21,11 +27,12 @@ import {
   resetFlow,
 } from "../flow.store";
 
-const makeNode = (id: string, overrides: Partial<FlowNode> = {}): FlowNode => ({
+const makeNode = (id: string, overrides: Partial<FixedLayoutNode> = {}): FixedLayoutNode => ({
   id,
   type: "regular",
+  title: id,
   position: { x: 0, y: 0 },
-  data: { label: id },
+  data: {},
   ...overrides,
 });
 
@@ -75,9 +82,9 @@ describe("flow.store", () => {
         {
           id: "root",
           type: "regular",
-          label: "Root",
+          title: "Root",
           data: {},
-          children: [{ id: "child", type: "regular", label: "Child", data: {} }],
+          children: [{ id: "child", type: "regular", title: "Child", data: {} }],
         },
       ];
       setHierarchy(hierarchy);
@@ -91,7 +98,7 @@ describe("flow.store", () => {
     it("replaces prior state", () => {
       flowState.nodes = [makeNode("stale")];
       flowState.edges = [makeEdge("stale", "a", "b")];
-      setHierarchy([{ id: "only", type: "regular", label: "Only", data: {} }]);
+      setHierarchy([{ id: "only", type: "regular", title: "Only", data: {} }]);
 
       expect(flowState.nodes.map((n) => n.id)).toEqual(["only"]);
       expect(flowState.edges).toEqual([]);
@@ -125,20 +132,30 @@ describe("flow.store", () => {
       expect(flowState.viewport).toEqual({ x: 0, y: 0, zoom: 1 });
     });
 
-    it("layout: enriches node data with provided actions", () => {
+    it("layout: mirrors top-level Node fields and actions into data", () => {
       const data: FlowData = {
         kind: "layout",
         nodes: [
           {
-            ...makeNode("a"),
+            ...makeNode("a", {
+              title: "Node A",
+              subTitle: "subtitle A",
+              description: "desc A",
+              status: "done",
+            }),
             actions: [{ actionId: "run", label: "Run" }],
           },
         ],
       };
       setFlowData(data);
 
-      const enriched = flowState.nodes[0].data;
-      expect(enriched).toBeDefined();
+      expect(flowState.nodes[0].data).toMatchObject({
+        title: "Node A",
+        subTitle: "subtitle A",
+        description: "desc A",
+        status: "done",
+        actions: [{ actionId: "run", label: "Run" }],
+      });
     });
 
     it("derives state when kind=hierarchy", () => {
@@ -148,15 +165,16 @@ describe("flow.store", () => {
           {
             id: "root",
             type: "regular",
-            label: "Root",
+            title: "Root",
             data: {},
-            children: [{ id: "child", type: "regular", label: "Child", data: {} }],
+            children: [{ id: "child", type: "regular", title: "Child", data: {} }],
           },
         ],
       };
       setFlowData(data);
 
       expect(flowState.nodes.length).toBe(2);
+      expect(flowState.nodes.map((n) => n.title)).toEqual(["Root", "Child"]);
       expect(flowState.edges.length).toBe(1);
     });
 
@@ -168,9 +186,9 @@ describe("flow.store", () => {
           {
             id: "root",
             type: "regular",
-            label: "Root",
+            title: "Root",
             data: {},
-            children: [{ id: "child", type: "regular", label: "Child", data: {} }],
+            children: [{ id: "child", type: "regular", title: "Child", data: {} }],
           },
         ],
         edges: explicit,
@@ -183,7 +201,7 @@ describe("flow.store", () => {
     it("hierarchy: explicit viewport overrides derived viewport", () => {
       const data: FlowData = {
         kind: "hierarchy",
-        nodes: [{ id: "a", type: "regular", label: "A", data: {} }],
+        nodes: [{ id: "a", type: "regular", title: "A", data: {} }],
         viewport: { x: 100, y: 200, zoom: 0.5 },
       };
       setFlowData(data);
@@ -255,21 +273,75 @@ describe("flow.store", () => {
 
   describe("updateNodeData", () => {
     it("merges new data keys with existing data", () => {
-      flowState.nodes = [makeNode("a", { data: { label: "Old", extra: 1 } })];
-      updateNodeData("a", { label: "New" });
-      expect(flowState.nodes[0].data).toEqual({ label: "New", extra: 1 });
+      flowState.nodes = [makeNode("a", { data: { foo: "Old", extra: 1 } })];
+      updateNodeData("a", { foo: "New" });
+      expect(flowState.nodes[0].data).toEqual({ foo: "New", extra: 1 });
     });
 
     it("adds new keys without dropping existing ones", () => {
-      flowState.nodes = [makeNode("a", { data: { label: "A" } })];
-      updateNodeData("a", { subtitle: "Sub" });
-      expect(flowState.nodes[0].data).toEqual({ label: "A", subtitle: "Sub" });
+      flowState.nodes = [makeNode("a", { data: { foo: "A" } })];
+      updateNodeData("a", { bar: "Sub" });
+      expect(flowState.nodes[0].data).toEqual({ foo: "A", bar: "Sub" });
     });
 
     it("is a no-op when the node does not exist", () => {
-      flowState.nodes = [makeNode("a", { data: { label: "A" } })];
-      updateNodeData("ghost", { label: "X" });
-      expect(flowState.nodes[0].data).toEqual({ label: "A" });
+      flowState.nodes = [makeNode("a", { data: { foo: "A" } })];
+      updateNodeData("ghost", { foo: "X" });
+      expect(flowState.nodes[0].data).toEqual({ foo: "A" });
+    });
+  });
+
+  describe("updateNodeField", () => {
+    it("writes title to top-level and mirrors into data", () => {
+      flowState.nodes = [makeNode("a", { title: "Old" })];
+      updateNodeField("a", "title", "New");
+      expect(flowState.nodes[0].title).toBe("New");
+      expect(flowState.nodes[0].data.title).toBe("New");
+    });
+
+    it("writes subTitle to top-level and mirrors into data", () => {
+      flowState.nodes = [makeNode("a")];
+      updateNodeField("a", "subTitle", "Sub");
+      expect(flowState.nodes[0].subTitle).toBe("Sub");
+      expect(flowState.nodes[0].data.subTitle).toBe("Sub");
+    });
+
+    it("writes status to top-level and mirrors into data", () => {
+      flowState.nodes = [makeNode("a")];
+      updateNodeField("a", "status", "done");
+      expect(flowState.nodes[0].status).toBe("done");
+      expect(flowState.nodes[0].data.status).toBe("done");
+    });
+
+    it("writes description to top-level and mirrors into data", () => {
+      flowState.nodes = [makeNode("a")];
+      updateNodeField("a", "description", "Desc");
+      expect(flowState.nodes[0].description).toBe("Desc");
+      expect(flowState.nodes[0].data.description).toBe("Desc");
+    });
+
+    it("preserves other data keys when mirroring", () => {
+      flowState.nodes = [makeNode("a", { data: { ringWaveOffset: 0.5, action: "validate" } })];
+      updateNodeField("a", "title", "T");
+      expect(flowState.nodes[0].data).toEqual({
+        ringWaveOffset: 0.5,
+        action: "validate",
+        title: "T",
+      });
+    });
+
+    it("is a no-op when the node does not exist", () => {
+      flowState.nodes = [makeNode("a", { title: "Untouched" })];
+      updateNodeField("ghost", "title", "X");
+      expect(flowState.nodes[0].title).toBe("Untouched");
+      expect(flowState.nodes[0].data).not.toHaveProperty("title");
+    });
+
+    it("does not mutate sibling nodes", () => {
+      flowState.nodes = [makeNode("a", { title: "A" }), makeNode("b", { title: "B" })];
+      updateNodeField("a", "title", "A2");
+      expect(flowState.nodes[0].title).toBe("A2");
+      expect(flowState.nodes[1].title).toBe("B");
     });
   });
 

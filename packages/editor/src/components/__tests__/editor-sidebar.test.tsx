@@ -16,13 +16,14 @@ describe("EditorSidebar", () => {
     expect(screen.getByText("Select a node to edit")).toBeInTheDocument();
   });
 
-  it("shows the selected node label and type", () => {
+  it("shows the selected node title and type", () => {
     flowState.nodes = [
       {
         id: "a",
         type: "regular",
+        title: "Node A",
         position: { x: 0, y: 0 },
-        data: { label: "Node A" },
+        data: {},
       },
     ];
     selectNode("a");
@@ -40,8 +41,10 @@ describe("EditorSidebar", () => {
     });
   });
 
-  it("falls back to the node id when label is missing", () => {
-    flowState.nodes = [{ id: "only-id", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+  it("falls back to the node id when title is missing", () => {
+    flowState.nodes = [
+      { id: "only-id", type: "regular", title: "", position: { x: 0, y: 0 }, data: {} },
+    ];
     selectNode("only-id");
     render(<EditorSidebar />);
     expect(screen.getByText("only-id")).toBeInTheDocument();

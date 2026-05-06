@@ -10,25 +10,25 @@ export const orgChart: FlowDataExample = {
       {
         id: "org-acme",
         type: "regular",
-        label: "Acme Corp",
+        title: "Acme Corp",
         data: { role: "organization" },
         children: [
           {
             id: "dept-engineering",
             type: "regular",
-            label: "Engineering",
+            title: "Engineering",
             data: { role: "department" },
             children: [
               {
                 id: "team-frontend",
                 type: "regular",
-                label: "Frontend",
+                title: "Frontend",
                 data: { role: "team" },
               },
               {
                 id: "team-backend",
                 type: "regular",
-                label: "Backend",
+                title: "Backend",
                 data: { role: "team" },
               },
             ],
@@ -36,7 +36,7 @@ export const orgChart: FlowDataExample = {
           {
             id: "dept-sales",
             type: "regular",
-            label: "Sales",
+            title: "Sales",
             data: { role: "department" },
           },
         ],

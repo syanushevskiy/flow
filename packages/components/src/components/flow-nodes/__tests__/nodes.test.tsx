@@ -20,8 +20,8 @@ const baseProps = {
   type: "regular",
   selected: false,
   data: {
-    label: "Node",
-    subtitle: "sub",
+    title: "Node",
+    subTitle: "sub",
     ringWaveOffset: 0.1,
     ringWaveSegment: 0.25,
     ringWaveCycle: 2,
@@ -49,7 +49,7 @@ describe("concrete node components", () => {
   it("renders InitiationNode with its default subtitle", () => {
     const { getByText } = renderNode(InitiationNode, {
       ...baseProps,
-      data: { label: "Start" },
+      data: { title: "Start" },
     } as NodeProps);
     expect(getByText("Start")).toBeInTheDocument();
     expect(getByText("initiation")).toBeInTheDocument();
@@ -58,30 +58,30 @@ describe("concrete node components", () => {
   it("renders EndingNode", () => {
     const { getByText } = renderNode(EndingNode, {
       ...baseProps,
-      data: { label: "End" },
+      data: { title: "End" },
     } as NodeProps);
     expect(getByText("End")).toBeInTheDocument();
     expect(getByText("ending")).toBeInTheDocument();
   });
 
-  it("renders RegularNode with label + subtitle", () => {
+  it("renders RegularNode with title + subTitle", () => {
     const { getByText } = renderNode(RegularNode);
     expect(getByText("Node")).toBeInTheDocument();
     expect(getByText("sub")).toBeInTheDocument();
   });
 
-  it("falls back to `type` when subtitle is missing on RegularNode", () => {
+  it("falls back to `type` when subTitle is missing on RegularNode", () => {
     const { getByText } = renderNode(RegularNode, {
       ...baseProps,
-      data: { label: "Only label", type: "widget" },
+      data: { title: "Only title", type: "widget" },
     } as NodeProps);
     expect(getByText("widget")).toBeInTheDocument();
   });
 
-  it("falls back to the factory default subtitle when both subtitle and type are missing", () => {
+  it("falls back to the factory default subtitle when both subTitle and type are missing", () => {
     const { getByText } = renderNode(RegularNode, {
       ...baseProps,
-      data: { label: "Only label" },
+      data: { title: "Only title" },
     } as NodeProps);
     expect(getByText("regular")).toBeInTheDocument();
   });

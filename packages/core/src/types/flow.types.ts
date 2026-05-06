@@ -18,21 +18,34 @@ export interface FlowNodeAction {
   icon?: string;
 }
 
-export interface HierarchyNode {
+/**
+ * Node status
+ */
+export type FlowNodeBaseStatus = "success" | "running" | "failed" | string;
+/**
+ * Base shape shared by hierarchy and layout nodes.
+ *
+ * Named `FlowNodeBase` (not `Node`) to avoid colliding with the global
+ * DOM `Node` type — autocomplete and import refactors get confused
+ * otherwise.
+ */
+export interface FlowNodeBase {
   id: string;
   type: string;
-  label: string;
+  title: string;
+  status?: FlowNodeBaseStatus;
+  subTitle?: string;
+  description?: string;
   data: Record<string, unknown>;
-  children?: HierarchyNode[];
   actions?: FlowNodeAction[];
 }
 
-export interface FlowNode {
-  id: string;
-  type: string;
+export interface HierarchyNode extends FlowNodeBase {
+  children?: HierarchyNode[];
+}
+
+export interface FixedLayoutNode extends FlowNodeBase {
   position: { x: number; y: number };
-  data: Record<string, unknown>;
-  actions?: FlowNodeAction[];
 }
 
 export interface FlowEdge {
@@ -50,7 +63,7 @@ export interface Viewport {
 }
 
 export interface DerivedFlowState {
-  nodes: FlowNode[];
+  nodes: FixedLayoutNode[];
   edges: FlowEdge[];
   viewport: Viewport;
 }

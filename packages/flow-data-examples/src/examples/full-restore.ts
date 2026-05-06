@@ -10,20 +10,23 @@ export const fullRestore: FlowDataExample = {
       {
         id: "step-1",
         type: "initiation",
+        title: "Start",
         position: { x: 0, y: 0 },
-        data: { label: "Start" },
+        data: {},
       },
       {
         id: "step-2",
         type: "regular",
+        title: "Process",
         position: { x: 350, y: 0 },
-        data: { label: "Process", processor: "default" },
+        data: { processor: "default" },
       },
       {
         id: "step-3",
         type: "ending",
+        title: "End",
         position: { x: 700, y: 0 },
-        data: { label: "End" },
+        data: {},
       },
     ],
     edges: [

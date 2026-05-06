@@ -32,16 +32,17 @@ export const insetRingWorkflow: FlowDataExample = {
       {
         id: "start",
         type: "initiation",
+        title: "Trigger",
         position: { x: 0, y: ROW_OFFSET },
-        data: { label: "Trigger", trigger: "webhook" },
+        data: { trigger: "webhook" },
       },
       // Col 1: validate (shared)
       {
         id: "validate",
         type: "success-inset",
+        title: "Validate Input",
         position: { x: COL, y: ROW_OFFSET },
         data: {
-          label: "Validate Input",
           action: "validate",
           ringWaveOffset: 1 * SEG,
           ringWaveSegment: SEG,
@@ -52,15 +53,16 @@ export const insetRingWorkflow: FlowDataExample = {
       {
         id: "transform",
         type: "regular",
+        title: "Transform Data",
         position: { x: COL * 2, y: 0 },
-        data: { label: "Transform Data", action: "transform" },
+        data: { action: "transform" },
       },
       {
         id: "permissions",
         type: "success-inset",
+        title: "Check Permissions",
         position: { x: COL * 2, y: ROW_OFFSET * 2 },
         data: {
-          label: "Check Permissions",
           action: "permissions",
           ringWaveOffset: 3 * SEG,
           ringWaveSegment: SEG,
@@ -71,15 +73,16 @@ export const insetRingWorkflow: FlowDataExample = {
       {
         id: "enrich",
         type: "regular",
+        title: "Enrich Payload",
         position: { x: COL * 3, y: 0 },
-        data: { label: "Enrich Payload", action: "enrich" },
+        data: { action: "enrich" },
       },
       {
         id: "audit",
         type: "success-inset",
+        title: "Audit Log",
         position: { x: COL * 3, y: ROW_OFFSET * 2 },
         data: {
-          label: "Audit Log",
           action: "audit",
           ringWaveOffset: 5 * SEG,
           ringWaveSegment: SEG,
@@ -90,21 +93,25 @@ export const insetRingWorkflow: FlowDataExample = {
       {
         id: "sending",
         type: "running-inset",
+        title: "Sending Email",
         position: { x: COL * 4, y: ROW_OFFSET },
-        data: { label: "Sending Email", action: "email_send" },
+        data: { action: "email_send" },
       },
       // Col 5–6: after running
       {
         id: "notify",
         type: "regular",
+        title: "Send Notification",
         position: { x: COL * 5, y: ROW_OFFSET },
-        data: { label: "Send Notification", action: "notify" },
+        data: { action: "notify" },
       },
       {
         id: "done",
         type: "ending",
+        title: "Complete",
+        status: "done",
         position: { x: COL * 6, y: ROW_OFFSET },
-        data: { label: "Complete", status: "done" },
+        data: {},
       },
     ],
     edges: [

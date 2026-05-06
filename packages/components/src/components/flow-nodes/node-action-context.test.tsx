@@ -10,7 +10,7 @@ function renderNode(
 ) {
   const props = {
     id: "node-1",
-    data: { label: "Test Node", type: "regular" },
+    data: { title: "Test Node", type: "regular" },
     selected: false,
     type: "regular",
     ...nodeProps,
@@ -96,10 +96,10 @@ describe("NodeActionContext", () => {
     expect(onClose).toHaveBeenCalledWith("node-7");
   });
 
-  it("renders node title and subtitle from data", () => {
+  it("renders node title and subTitle from data", () => {
     renderNode(
       { onSettingsClick: vi.fn() },
-      { data: { label: "My Node", subtitle: "custom sub" } },
+      { data: { title: "My Node", subTitle: "custom sub" } },
     );
 
     expect(screen.getByText("My Node")).toBeInTheDocument();

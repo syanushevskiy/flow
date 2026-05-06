@@ -1,13 +1,13 @@
 import { proxy } from "valtio";
-import type { FlowEdge, FlowNode, Viewport } from "com.db.tws.xsight.flow.core";
+import type { FlowEdge, FixedLayoutNode, Viewport } from "com.db.tws.xsight.flow.core";
 
 export interface EditSnapshot {
-  nodes: FlowNode[];
+  nodes: FixedLayoutNode[];
   edges: FlowEdge[];
   viewport: Viewport;
 }
 
-export type EditingField = "title" | "subtitle" | null;
+export type EditingField = "title" | "subTitle" | null;
 
 export interface EditModeState {
   editSnapshot: EditSnapshot | null;

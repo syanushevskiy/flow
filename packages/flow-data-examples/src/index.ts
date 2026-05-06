@@ -7,6 +7,7 @@ import { minimalSingleNode } from "./examples/minimal-single-node";
 import { runningWorkflow } from "./examples/running-workflow";
 import { complexWorkflow } from "./examples/complex-workflow";
 import { progressWaveWorkflow } from "./examples/progress-wave-workflow";
+import { progressWaveHierarchy } from "./examples/progress-wave-hierarchy";
 import { submitWorkflow } from "./examples/submit-workflow";
 import { actionsExample } from "./examples/actions-example";
 import { insetRingWorkflow } from "./examples/inset-ring-workflow";
@@ -20,6 +21,7 @@ export {
   runningWorkflow,
   complexWorkflow,
   progressWaveWorkflow,
+  progressWaveHierarchy,
   insetRingWorkflow,
   darkModeWaveWorkflow,
   submitWorkflow,
@@ -34,6 +36,7 @@ export const allExamples = [
   runningWorkflow,
   complexWorkflow,
   progressWaveWorkflow,
+  progressWaveHierarchy,
   insetRingWorkflow,
   darkModeWaveWorkflow,
   submitWorkflow,

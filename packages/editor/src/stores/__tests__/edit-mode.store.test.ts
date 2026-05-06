@@ -8,7 +8,7 @@ import {
 } from "../edit-mode.store";
 
 const snapshotFixture: EditSnapshot = {
-  nodes: [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: { label: "A" } }],
+  nodes: [{ id: "a", type: "regular", title: "A", position: { x: 0, y: 0 }, data: {} }],
   edges: [],
   viewport: { x: 0, y: 0, zoom: 1 },
 };
@@ -44,10 +44,10 @@ describe("edit-mode.store", () => {
       expect(editModeState.editingField).toBe("title");
     });
 
-    it("switches from title to subtitle on the same node", () => {
+    it("switches from title to subTitle on the same node", () => {
       setEditingNode("a", "title");
-      setEditingNode("a", "subtitle");
-      expect(editModeState.editingField).toBe("subtitle");
+      setEditingNode("a", "subTitle");
+      expect(editModeState.editingField).toBe("subTitle");
     });
 
     it("clears both when passed (null, null)", () => {

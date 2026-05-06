@@ -2,7 +2,7 @@ export type {
   FlowMode,
   FlowNodeAction,
   HierarchyNode,
-  FlowNode,
+  FixedLayoutNode,
   FlowEdge,
   Viewport,
   DerivedFlowState,

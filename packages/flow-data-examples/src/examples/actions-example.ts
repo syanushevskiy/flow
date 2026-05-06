@@ -23,14 +23,14 @@ export const actionsExample: FlowDataExample = {
       {
         id: "single",
         type: "initiation",
-        label: "Single Action",
+        title: "Single Action",
         data: {},
         actions: [{ actionId: "export", label: "Export", icon: "download" }],
       },
       {
         id: "pair",
         type: "regular",
-        label: "Two Actions",
+        title: "Two Actions",
         data: {},
         actions: [
           { actionId: "run", label: "Run", icon: "play" },
@@ -40,7 +40,7 @@ export const actionsExample: FlowDataExample = {
       {
         id: "overflow",
         type: "ending",
-        label: "Many Actions",
+        title: "Many Actions",
         data: {},
         actions: [
           { actionId: "approve", label: "Approve", icon: "check" },

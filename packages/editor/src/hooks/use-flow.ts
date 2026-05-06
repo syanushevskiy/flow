@@ -1,13 +1,13 @@
 import { useMemo } from "react";
 import { useSnapshot } from "valtio";
 import { flowState, getSelectedNodes, selectNodes, setViewport } from "../stores/flow.store";
-import type { FlowNode, FlowEdge, Viewport } from "com.db.tws.xsight.flow.core";
+import type { FixedLayoutNode, FlowEdge, Viewport } from "com.db.tws.xsight.flow.core";
 
 export interface UseInternalFlowReturn {
-  nodes: FlowNode[];
+  nodes: FixedLayoutNode[];
   edges: FlowEdge[];
   viewport: Viewport;
-  selectedNodes: FlowNode[];
+  selectedNodes: FixedLayoutNode[];
   nodeCount: number;
   edgeCount: number;
   hasSelection: boolean;
@@ -21,7 +21,7 @@ export function useInternalFlow(): UseInternalFlowReturn {
   const selectedNodes = useMemo(() => getSelectedNodes(snap as typeof flowState), [snap]);
 
   return {
-    nodes: snap.nodes as FlowNode[],
+    nodes: snap.nodes as FixedLayoutNode[],
     edges: snap.edges as FlowEdge[],
     viewport: snap.viewport as Viewport,
     selectedNodes,

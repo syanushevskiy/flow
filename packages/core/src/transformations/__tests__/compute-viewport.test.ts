@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { computeAutoFitViewport } from "../compute-viewport";
-import type { FlowNode } from "../../types/flow.types";
+import type { FixedLayoutNode } from "../../types/flow.types";
 
-const node = (id: string, x: number, y: number): FlowNode => ({
+const node = (id: string, x: number, y: number): FixedLayoutNode => ({
   id,
   type: "regular",
   position: { x, y },

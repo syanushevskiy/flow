@@ -27,7 +27,7 @@ export interface FlowNodeConfig {
   showSourceHandle?: boolean;
   /** Show the left-side target handle (default `true`). */
   showTargetHandle?: boolean;
-  /** Fallback subtitle used when `data.subtitle` and `data.type` are both absent. */
+  /** Fallback subtitle used when `data.subTitle` and `data.type` are both absent. */
   defaultSubtitle: string;
   /** Optional icon rendered to the left of the title in the node header. */
   icon?: ReactNode;
@@ -74,8 +74,9 @@ export function createFlowNode(config: FlowNodeConfig) {
         ref={ref}
         nodeId={id}
         selected={selected}
-        title={field<string>(data, "label") ?? ""}
-        subtitle={field<string>(data, "subtitle") ?? field<string>(data, "type") ?? defaultSubtitle}
+        title={field<string>(data, "title") ?? ""}
+        subtitle={field<string>(data, "subTitle") ?? field<string>(data, "type") ?? defaultSubtitle}
+        statusLabel={field<string>(data, "status")}
         ringStatus={ringStatus}
         ringType={ringType}
         ringWave={ringWave}

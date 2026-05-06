@@ -27,7 +27,7 @@ export interface NodeActionCallbacks {
   /** ID of the node whose title or subtitle is currently being edited. */
   editingNodeId?: string | null;
   /** Which field is being edited on the active node. */
-  editingField?: "title" | "subtitle" | null;
+  editingField?: "title" | "subTitle" | null;
   /** Called when the user double-clicks a node title in edit mode. */
   onTitleDoubleClick?: (nodeId: string) => void;
   /** Called when the user double-clicks a node subtitle in edit mode. */

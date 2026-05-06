@@ -1,5 +1,10 @@
 import { proxy } from "valtio";
-import type { FlowNode, FlowEdge, Viewport, HierarchyNode } from "com.db.tws.xsight.flow.core";
+import type {
+  FixedLayoutNode,
+  FlowEdge,
+  Viewport,
+  HierarchyNode,
+} from "com.db.tws.xsight.flow.core";
 import type { FlowData } from "com.db.tws.xsight.flow.api";
 import { deriveFlowState, enrichNodeData } from "com.db.tws.xsight.flow.core";
 import {
@@ -10,7 +15,7 @@ import {
 } from "@xyflow/react";
 
 export interface FlowState {
-  nodes: FlowNode[];
+  nodes: FixedLayoutNode[];
   edges: FlowEdge[];
   viewport: Viewport;
   selectedNodeIds: string[];
@@ -23,7 +28,7 @@ export const flowState = proxy<FlowState>({
   selectedNodeIds: [],
 });
 
-export function getSelectedNodes(state: FlowState): FlowNode[] {
+export function getSelectedNodes(state: FlowState): FixedLayoutNode[] {
   const selected = new Set(state.selectedNodeIds);
   return state.nodes.filter((n) => selected.has(n.id));
 }
@@ -45,7 +50,7 @@ export function setFlowData(flowData: FlowData) {
   if (flowData.kind === "layout") {
     flowState.nodes = flowData.nodes.map((n) => ({
       ...n,
-      data: enrichNodeData(n.data, n.actions),
+      data: enrichNodeData(n),
     }));
     flowState.edges = flowData.edges ?? [];
     flowState.viewport = flowData.viewport ?? { x: 0, y: 0, zoom: 1 };
@@ -58,7 +63,7 @@ export function setFlowData(flowData: FlowData) {
   flowState.viewport = flowData.viewport ?? derived.viewport;
 }
 
-export function addNode(node: FlowNode) {
+export function addNode(node: FixedLayoutNode) {
   flowState.nodes.push(node);
 }
 
@@ -78,6 +83,25 @@ export function updateNodeData(nodeId: string, data: Partial<Record<string, unkn
   if (node) {
     node.data = { ...node.data, ...data };
   }
+}
+
+/**
+ * Updates one of the node's top-level Node fields (title, subTitle, status,
+ * description) and mirrors the change into `data` so React Flow renders it.
+ *
+ * The dual write (top-level + `data`) is intentional: top-level is the
+ * authoring surface, `data` is what React Flow's node component receives.
+ * Always go through this function to keep them in sync — never mutate
+ * `node.title` or `node.data.title` directly.
+ */
+export function updateNodeField(
+  nodeId: string,
+  field: "title" | "subTitle" | "status" | "description",
+  value: string,
+) {
+  flowState.nodes = flowState.nodes.map((n) =>
+    n.id === nodeId ? { ...n, [field]: value, data: { ...n.data, [field]: value } } : n,
+  );
 }
 
 export function addEdge(edge: FlowEdge) {
@@ -100,7 +124,7 @@ export function setViewport(viewport: Viewport) {
 }
 
 export function restoreSnapshot(snapshot: {
-  nodes: FlowNode[];
+  nodes: FixedLayoutNode[];
   edges: FlowEdge[];
   viewport: Viewport;
 }) {
@@ -110,7 +134,7 @@ export function restoreSnapshot(snapshot: {
 }
 
 export function applyNodeChanges(changes: NodeChange[]) {
-  flowState.nodes = rfApplyNodeChanges(changes, flowState.nodes) as FlowNode[];
+  flowState.nodes = rfApplyNodeChanges(changes, flowState.nodes) as FixedLayoutNode[];
 }
 
 export function applyEdgeChanges(changes: EdgeChange[]) {

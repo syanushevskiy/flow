@@ -118,20 +118,22 @@ describe("useNodeActionCallbacks", () => {
       result.current.onSubtitleDoubleClick?.("n1");
       await Promise.resolve();
     });
-    expect(result.current.editingField).toBe("subtitle");
+    expect(result.current.editingField).toBe("subTitle");
   });
 
-  it("onTitleChange / onSubtitleChange update node data", () => {
+  it("onTitleChange / onSubtitleChange update node fields", () => {
     flowState.nodes = [
-      { id: "a", type: "regular", position: { x: 0, y: 0 }, data: { label: "Old" } },
+      { id: "a", type: "regular", title: "Old", position: { x: 0, y: 0 }, data: {} },
     ];
     const { result } = renderHook(() => useNodeActionCallbacks(), {
       wrapper: wrap(makeCtx()),
     });
     result.current.onTitleChange?.("a", "New");
-    expect(flowState.nodes[0].data.label).toBe("New");
+    expect(flowState.nodes[0].title).toBe("New");
+    expect(flowState.nodes[0].data.title).toBe("New");
     result.current.onSubtitleChange?.("a", "Sub");
-    expect(flowState.nodes[0].data.subtitle).toBe("Sub");
+    expect(flowState.nodes[0].subTitle).toBe("Sub");
+    expect(flowState.nodes[0].data.subTitle).toBe("Sub");
   });
 
   it("onEditBlur clears editing state", async () => {

@@ -1,4 +1,6 @@
 import { useContext } from "react";
+import type { FixedLayoutNode } from "com.db.tws.xsight.flow.core";
+import { enrichNodeData } from "com.db.tws.xsight.flow.core";
 import { useEditor } from "./use-editor";
 import { useInternalFlow } from "./use-flow";
 import { useHistory } from "./use-history";
@@ -22,15 +24,18 @@ export function useEditorToolbar() {
   };
 
   const handleAddNode = () => {
-    addNode({
+    const node: FixedLayoutNode = {
       id: crypto.randomUUID(),
       type: "regular",
+      title: "New Node",
+      subTitle: "regular",
       position: {
         x: -viewport.x / viewport.zoom + 400,
         y: -viewport.y / viewport.zoom + 300,
       },
-      data: { label: "New Node", subtitle: "regular" },
-    });
+      data: {},
+    };
+    addNode({ ...node, data: enrichNodeData(node) });
   };
 
   return {

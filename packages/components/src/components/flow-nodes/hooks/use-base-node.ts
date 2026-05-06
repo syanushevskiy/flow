@@ -57,7 +57,7 @@ export function useBaseNode({ nodeId, mode, ringStatus, ringType }: UseBaseNodeO
     onSubtitleChange: bindArg(ctx.onSubtitleChange),
     onEditBlur: ctx.onEditBlur,
     isEditingTitle: ctx.editingNodeId === nodeId && ctx.editingField === "title",
-    isEditingSubtitle: ctx.editingNodeId === nodeId && ctx.editingField === "subtitle",
+    isEditingSubtitle: ctx.editingNodeId === nodeId && ctx.editingField === "subTitle",
     onTitleDoubleClick: isEditMode ? () => ctx.onTitleDoubleClick?.(nodeId) : undefined,
     onSubtitleDoubleClick: isEditMode ? () => ctx.onSubtitleDoubleClick?.(nodeId) : undefined,
   };
