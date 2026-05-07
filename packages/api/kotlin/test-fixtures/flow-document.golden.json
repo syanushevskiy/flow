@@ -1,0 +1,27 @@
+{
+  "data": {
+    "kind": "hierarchy",
+    "nodes": [
+      {
+        "id": "root",
+        "type": "regular",
+        "title": "Root",
+        "status": "success",
+        "data": {},
+        "children": [
+          {
+            "id": "child",
+            "type": "regular",
+            "title": "Child",
+            "data": {}
+          }
+        ]
+      }
+    ],
+    "mode": "edit"
+  },
+  "config": {
+    "darkMode": true,
+    "ringType": "outer"
+  }
+}
