@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import type { FlowEdge, FixedLayoutNode } from "com.db.tws.xsight.flow.core";
+import type { FlowEdge, FixedLayoutNode } from "com.db.tws.xsight.flow.api";
 import { flowState, resetFlow } from "../../flow.store";
 import { toolState, resetTool, setMode } from "../../tool.store";
 import { editModeState, resetEditMode, type EditSnapshot } from "../../edit-mode.store";

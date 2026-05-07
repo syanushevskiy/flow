@@ -4,8 +4,8 @@ import type {
   FlowEdge,
   Viewport,
   HierarchyNode,
-} from "com.db.tws.xsight.flow.core";
-import type { FlowData } from "com.db.tws.xsight.flow.api";
+  FlowData,
+} from "com.db.tws.xsight.flow.api";
 import { deriveFlowState, enrichNodeData } from "com.db.tws.xsight.flow.core";
 import {
   applyNodeChanges as rfApplyNodeChanges,

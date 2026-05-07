@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { FlowMode, RingType } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, RingType } from "com.db.tws.xsight.flow.api";
 import { useNodeActions } from "../node-action-context";
 import { RING_GAP } from "../status-ring";
 import type { RingStatus } from "../status-ring";

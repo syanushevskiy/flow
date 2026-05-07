@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { FlowMode, RingType } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, RingType } from "com.db.tws.xsight.flow.api";
 
 /** Callbacks provided via context to all flow nodes inside a `NodeActionContext.Provider`. */
 export interface NodeActionCallbacks {

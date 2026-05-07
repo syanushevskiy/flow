@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeAutoFitViewport } from "../compute-viewport";
-import type { FixedLayoutNode } from "../../types/flow.types";
+import type { FixedLayoutNode } from "com.db.tws.xsight.flow.api";
 
 const node = (id: string, x: number, y: number): FixedLayoutNode => ({
   id,

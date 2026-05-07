@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { type NodeProps } from "@xyflow/react";
-import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.api";
 import { BaseNode, type BaseNodeProps } from "./base-node";
 import { type RingStatus, type RingType } from "./status-ring";
 import { useRingWaveData } from "./hooks/use-ring-wave-data";

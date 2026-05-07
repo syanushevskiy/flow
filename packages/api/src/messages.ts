@@ -1,13 +1,13 @@
-import type { FlowConfig } from "com.db.tws.xsight.flow.core";
-import type { FlowData } from "./flow-data.types";
+import type { FlowDocument } from "./flow-document.types";
 
-/** Payload for FLOW_DATA messages sent from host to iframe */
-export interface FlowMessagePayload {
-  data: FlowData;
-  config?: FlowConfig;
-}
+/**
+ * Payload of a `FLOW_DATA` postMessage. Identical to a {@link FlowDocument}
+ * — the message wraps the same wire shape with a discriminator so the
+ * iframe can demultiplex incoming events.
+ */
+export type FlowMessagePayload = FlowDocument;
 
-/** Message sent from the host application to the iframe editor */
+/** Message sent from the host application to the iframe editor. */
 export interface FlowMessage {
   type: "FLOW_DATA";
   payload: FlowMessagePayload;

@@ -1,0 +1,53 @@
+{
+  "name": "com.db.tws.xsight.flow.fetch",
+  "version": "0.0.1",
+  "type": "module",
+  "author": "Sergey Yanushevskiy",
+  "description": "Tiny HTTP client that fetches a FlowDocument (FlowData + optional FlowConfig) from a server URL, validates it, and surfaces typed errors.",
+  "keywords": [
+    "flow",
+    "react-flow",
+    "xyflow",
+    "fetch",
+    "http",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "pnpm build"
+  },
+  "dependencies": {
+    "com.db.tws.xsight.flow.api": "workspace:*",
+    "com.db.tws.xsight.flow.schema": "workspace:*",
+    "zod": "3.24.3"
+  },
+  "devDependencies": {
+    "tsup": "8.4.0",
+    "typescript": "5.8.3",
+    "vitest": "3.1.1"
+  }
+}

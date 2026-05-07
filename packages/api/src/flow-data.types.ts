@@ -4,7 +4,7 @@ import type {
   FixedLayoutNode,
   HierarchyNode,
   Viewport,
-} from "com.db.tws.xsight.flow.core";
+} from "./flow-node.types";
 
 /**
  * Payload sent from the host to the editor describing a flow.

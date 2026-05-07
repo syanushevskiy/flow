@@ -1,4 +1,4 @@
-import type { HierarchyNode, FlowEdge } from "../types/flow.types";
+import type { HierarchyNode, FlowEdge } from "com.db.tws.xsight.flow.api";
 
 export function deriveEdges(hierarchy: HierarchyNode[]): FlowEdge[] {
   const edges: FlowEdge[] = [];

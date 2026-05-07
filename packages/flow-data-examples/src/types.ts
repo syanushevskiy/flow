@@ -1,5 +1,5 @@
 import type { FlowData } from "com.db.tws.xsight.flow.api";
-import type { FlowConfig } from "com.db.tws.xsight.flow.core";
+import type { FlowConfig } from "com.db.tws.xsight.flow.api";
 
 export interface FlowDataExample {
   name: string;

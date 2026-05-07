@@ -4,8 +4,8 @@ import type {
   FixedLayoutNode,
   HierarchyNode,
   Viewport,
-} from "com.db.tws.xsight.flow.core";
-import type { FlowData } from "com.db.tws.xsight.flow.api";
+  FlowData,
+} from "com.db.tws.xsight.flow.api";
 import type { NodeChange, EdgeChange } from "@xyflow/react";
 import {
   flowState,

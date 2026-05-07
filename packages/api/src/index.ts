@@ -1,5 +1,28 @@
+// Wire-protocol type contracts. `api` is the canonical home of every
+// type that crosses the host↔editor boundary or appears in published
+// documents. `api` is types-only and has no runtime dependencies.
+
+// Node, edge, viewport types
+export type {
+  FlowMode,
+  FlowNodeAction,
+  FlowNodeBaseStatus,
+  FlowNodeBase,
+  HierarchyNode,
+  FixedLayoutNode,
+  FlowEdge,
+  Viewport,
+  DerivedFlowState,
+} from "./flow-node.types";
+
+// Editor configuration types
+export type { FlowConfig, ToolbarConfig, RingType } from "./flow-config.types";
+
 // Flow data type
 export type { FlowData, HierarchyFlowData, LayoutFlowData } from "./flow-data.types";
+
+// Flow document — `{ data, config? }` envelope shared between HTTP and postMessage
+export type { FlowDocument } from "./flow-document.types";
 
 // Message types (host -> iframe)
 export type { FlowMessage, FlowMessagePayload } from "./messages";
@@ -29,6 +52,3 @@ export type {
 
 // Shared types
 export type { HistoryEntry } from "./history.types";
-
-// Contract interfaces
-export type { IFlowClient, IFlowEditorProps } from "./interfaces";

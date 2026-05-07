@@ -42,6 +42,9 @@ export default defineConfig({
       "com.db.tws.xsight.flow.components": resolve(__dirname, "packages/components/src"),
       "com.db.tws.xsight.flow.client": resolve(__dirname, "packages/client/src"),
       "com.db.tws.xsight.flow.editor": resolve(__dirname, "packages/editor/src"),
+      "com.db.tws.xsight.flow.fetch": resolve(__dirname, "packages/flow-fetch/src"),
+      "com.db.tws.xsight.flow.schema": resolve(__dirname, "packages/flow-schema/src"),
+      "com.db.tws.xsight.flow.data-examples": resolve(__dirname, "packages/flow-data-examples/src"),
       "com.db.tws.xsight.flow.valtio-logger/plugin": resolve(
         __dirname,
         "packages/valtio-logger/src/plugin",

@@ -1,5 +1,5 @@
 import { useSnapshot } from "valtio";
-import type { FlowMode, RingType } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, RingType } from "com.db.tws.xsight.flow.api";
 import { toolState, setMode, setTool, type EditorTool } from "../stores/tool.store";
 import { selectionState, selectNode } from "../stores/selection.store";
 import { uiPrefsState, togglePanel } from "../stores/ui-prefs.store";

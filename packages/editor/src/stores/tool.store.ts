@@ -1,5 +1,5 @@
 import { proxy } from "valtio";
-import type { FlowMode, ToolbarConfig } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, ToolbarConfig } from "com.db.tws.xsight.flow.api";
 
 export type EditorTool = "select" | "pan" | "connect";
 

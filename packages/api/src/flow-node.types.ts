@@ -18,10 +18,9 @@ export interface FlowNodeAction {
   icon?: string;
 }
 
-/**
- * Node status
- */
+/** Free-form status string. Common values: `"success" | "running" | "failed"`. */
 export type FlowNodeBaseStatus = "success" | "running" | "failed" | string;
+
 /**
  * Base shape shared by hierarchy and layout nodes.
  *
@@ -40,10 +39,12 @@ export interface FlowNodeBase {
   actions?: FlowNodeAction[];
 }
 
+/** Hierarchy node — children are nested; layout is derived. */
 export interface HierarchyNode extends FlowNodeBase {
   children?: HierarchyNode[];
 }
 
+/** Layout node — explicit position; no children. */
 export interface FixedLayoutNode extends FlowNodeBase {
   position: { x: number; y: number };
 }

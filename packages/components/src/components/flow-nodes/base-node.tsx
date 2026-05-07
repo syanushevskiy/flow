@@ -1,6 +1,6 @@
 import { forwardRef, type ReactNode } from "react";
 import { type VariantProps } from "class-variance-authority";
-import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.api";
 import { StatusRing, type RingStatus, type RingType, type RingWaveData } from "./status-ring";
 import { NodePrimitive, baseNodeVariants } from "./node-primitive";
 import { NodeFold } from "./node-fold";

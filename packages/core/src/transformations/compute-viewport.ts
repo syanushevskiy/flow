@@ -1,4 +1,4 @@
-import type { FixedLayoutNode, Viewport } from "../types/flow.types";
+import type { FixedLayoutNode, Viewport } from "com.db.tws.xsight.flow.api";
 import { NODE_WIDTH, NODE_HEIGHT } from "../constants/layout";
 
 const PADDING = 50;

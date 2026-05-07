@@ -1,6 +1,6 @@
 import { forwardRef } from "react";
 import { Settings, Plus, Eye, Send, Activity, MoreHorizontal } from "lucide-react";
-import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.api";
 import { cn } from "../../lib/cn";
 import { actionIconMap } from "./action-icon-map";
 import { useActionsDropdown } from "./hooks/use-actions-dropdown";

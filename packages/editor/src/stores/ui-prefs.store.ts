@@ -1,5 +1,5 @@
 import { proxy } from "valtio";
-import type { RingType } from "com.db.tws.xsight.flow.core";
+import type { RingType } from "com.db.tws.xsight.flow.api";
 
 export interface UiPrefsState {
   darkMode: boolean;

@@ -39,7 +39,11 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build"
   },
+  "peerDependencies": {
+    "com.db.tws.xsight.flow.api": "workspace:*"
+  },
   "devDependencies": {
+    "com.db.tws.xsight.flow.api": "workspace:*",
     "tsup": "8.4.0",
     "typescript": "5.8.3"
   }

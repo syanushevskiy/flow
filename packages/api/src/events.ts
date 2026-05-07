@@ -1,4 +1,4 @@
-import type { FlowMode, HierarchyNode, Viewport } from "com.db.tws.xsight.flow.core";
+import type { FlowMode, HierarchyNode, Viewport } from "./flow-node.types";
 import type { HistoryEntry } from "./history.types";
 import type { FlowData } from "./flow-data.types";
 

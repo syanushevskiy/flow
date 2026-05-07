@@ -1,4 +1,4 @@
-import type { HierarchyNode, FixedLayoutNode } from "../types/flow.types";
+import type { HierarchyNode, FixedLayoutNode } from "com.db.tws.xsight.flow.api";
 import { NODE_WIDTH, NODE_HEIGHT, HORIZONTAL_GAP, VERTICAL_GAP } from "../constants/layout";
 import { enrichNodeData } from "./enrich-node-data";
 

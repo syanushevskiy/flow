@@ -9,7 +9,7 @@ import { NodeStatusTag } from "./node-status-tag";
 import { NodeActions } from "./node-actions";
 import { StatusRing, RING_GAP, type RingStatus } from "./status-ring";
 import { BaseNode, type BaseNodeProps } from "./base-node";
-import type { FlowMode } from "com.db.tws.xsight.flow.core";
+import type { FlowMode } from "com.db.tws.xsight.flow.api";
 import { nodeTypes } from "./index";
 
 /* -------------------------------------------------------------------------- */

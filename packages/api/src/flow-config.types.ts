@@ -1,0 +1,24 @@
+/**
+ * Editor configuration that the host can pass alongside a {@link FlowDocument}.
+ *
+ * Lives here in `api` so the contract is type-only. The matching runtime
+ * value list `RING_TYPES` (the `"outer" | "inset"` enum used by the zod
+ * schema) lives in `core` because constants are runtime, not types.
+ */
+
+export interface ToolbarConfig {
+  [key: string]: unknown;
+}
+
+/** Ring placement type: `"outer"` (default gap) or `"inset"` (hugs the node border). */
+export type RingType = "outer" | "inset";
+
+export interface FlowConfig {
+  theme?: string;
+  /** When `true`, the editor renders in dark mode. */
+  darkMode?: boolean;
+  /** Global ring placement type applied to all status ring nodes. */
+  ringType?: RingType;
+  readOnly?: boolean;
+  toolbar?: ToolbarConfig;
+}

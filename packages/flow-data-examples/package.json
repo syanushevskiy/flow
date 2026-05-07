@@ -37,6 +37,7 @@
     "build": "tsup",
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "prepublishOnly": "pnpm build"
   },
   "dependencies": {
@@ -44,7 +45,9 @@
     "com.db.tws.xsight.flow.core": "workspace:*"
   },
   "devDependencies": {
+    "com.db.tws.xsight.flow.schema": "workspace:*",
     "tsup": "8.4.0",
-    "typescript": "5.8.3"
+    "typescript": "5.8.3",
+    "vitest": "3.1.1"
   }
 }

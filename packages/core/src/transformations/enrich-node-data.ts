@@ -1,4 +1,4 @@
-import type { FlowNodeAction, FlowNodeBase } from "../types/flow.types";
+import type { FlowNodeAction, FlowNodeBase } from "com.db.tws.xsight.flow.api";
 
 /**
  * Mirrors a node's top-level fields (title, subTitle, description, status,

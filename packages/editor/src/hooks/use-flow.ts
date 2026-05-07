@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useSnapshot } from "valtio";
 import { flowState, getSelectedNodes, selectNodes, setViewport } from "../stores/flow.store";
-import type { FixedLayoutNode, FlowEdge, Viewport } from "com.db.tws.xsight.flow.core";
+import type { FixedLayoutNode, FlowEdge, Viewport } from "com.db.tws.xsight.flow.api";
 
 export interface UseInternalFlowReturn {
   nodes: FixedLayoutNode[];

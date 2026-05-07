@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "type": "module",
   "author": "Sergey Yanushevskiy",
-  "description": "Type contracts between the host application and the Flow editor iframe — the shared message protocol.",
+  "description": "Type contracts between the host application and the Flow editor iframe — the shared message protocol. Types-only; no runtime code, no dependencies.",
   "keywords": [
     "flow",
     "react-flow",
@@ -40,11 +40,7 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build"
   },
-  "dependencies": {
-    "com.db.tws.xsight.flow.core": "workspace:*"
-  },
   "devDependencies": {
-    "@types/react": "19.1.2",
     "tsup": "8.4.0",
     "typescript": "5.8.3"
   }

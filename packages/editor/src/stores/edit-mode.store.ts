@@ -1,5 +1,5 @@
 import { proxy } from "valtio";
-import type { FlowEdge, FixedLayoutNode, Viewport } from "com.db.tws.xsight.flow.core";
+import type { FlowEdge, FixedLayoutNode, Viewport } from "com.db.tws.xsight.flow.api";
 
 export interface EditSnapshot {
   nodes: FixedLayoutNode[];

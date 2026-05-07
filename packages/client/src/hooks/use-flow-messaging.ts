@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FlowMessage, FlowEvent, FlowData } from "com.db.tws.xsight.flow.api";
-import type { FlowConfig } from "com.db.tws.xsight.flow.core";
+import type { FlowConfig } from "com.db.tws.xsight.flow.api";
 import type { FlowContextValue } from "../FlowContext";
 
 export function useFlowMessaging(allowedOrigins?: string[]): FlowContextValue {

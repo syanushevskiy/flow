@@ -9,6 +9,7 @@ export default defineConfig({
   external: [
     "react",
     "react-dom",
+    "com.db.tws.xsight.flow.api",
     "com.db.tws.xsight.flow.core",
     "@xyflow/react",
     "@radix-ui/react-dropdown-menu",

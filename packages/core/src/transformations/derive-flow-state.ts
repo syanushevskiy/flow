@@ -1,4 +1,4 @@
-import type { HierarchyNode, DerivedFlowState } from "../types/flow.types";
+import type { HierarchyNode, DerivedFlowState } from "com.db.tws.xsight.flow.api";
 import { flattenHierarchy } from "./flatten-hierarchy";
 import { deriveEdges } from "./derive-edges";
 import { computeAutoFitViewport } from "./compute-viewport";
