@@ -149,14 +149,16 @@ The full editor runtime that runs inside the iframe. Depends on `api`, `core`, `
 
 Shared UI component library. Depends on `core` and `@xyflow/react`. Uses **shadcn/ui** and **Tailwind CSS**.
 
-- All shadcn/ui base components (Button, Input, Label, Separator, Tooltip, DropdownMenu).
+- All shadcn/ui base components (Button, Input, Label, Separator, Slider, Dialog, Command, Tooltip, DropdownMenu).
+- **React Flow controls** vendored from `ui.reactflow.dev`: `ZoomSlider` (zoom in/out/fit + slider), `NodeSearch` / `NodeSearchDialog` (Cmd/Ctrl+K palette), with the `useNodeSearchDialog` hook owning the keyboard shortcut. Provenance comments at the top of each vendored file name the registry URL and list local modifications.
 - **Custom React Flow node types**: `InitiationNode` (green, start), `RegularNode` (default), `EndingNode` (red, end) — all wrapped by a shared `BaseNode`.
 - **AnimatedEdge** — custom React Flow edge with animated dashed stroke.
 - `nodeTypes` and `edgeTypes` maps for React Flow registration.
 - `ThemeProvider` and `useTheme()` for theme management.
 - `cn()` utility (clsx + tailwind-merge).
 - CVA style variants (layout, typography, surfaces, interactive).
-- `globals.css` with CSS custom properties and Tailwind v4 `@theme`.
+- `globals.css` with CSS custom properties and Tailwind v4 `@theme`, plus `tw-animate-css` for `data-[state=*]:animate-in` utilities used by Dialog/Command.
+- `components.json` so `npx shadcn@latest add <url>` works out of the box; vendored files always use relative imports because tsup does not rewrite `@/` aliases.
 - **Storybook** (`pnpm storybook`) for interactive component development.
 
 ### `packages/flow-data-examples` — FlowData Examples
@@ -346,19 +348,19 @@ D --> A
 
 ## Build and Tooling
 
-| Concern           | Tool                           |
-| ----------------- | ------------------------------ |
-| Package manager   | pnpm (workspace protocol)      |
-| Build             | Vite (apps), tsup (packages)   |
-| Language          | TypeScript (strict mode)       |
-| UI framework      | React                          |
-| State management  | Valtio (editor internals)      |
-| Component library | shadcn/ui                      |
-| Styling           | Tailwind CSS v4                |
-| Validation        | Zod (editor internals)         |
-| Linting           | ESLint                         |
-| Formatting        | Prettier                       |
-| Flow rendering    | React Flow (@xyflow/react)     |
-| Component docs    | Storybook                      |
-| E2E testing       | Playwright + playwright-bdd    |
-| Testing           | Vitest + React Testing Library |
+| Concern           | Tool                                              |
+| ----------------- | ------------------------------------------------- |
+| Package manager   | pnpm (workspace protocol)                         |
+| Build             | Vite (apps), tsup (packages)                      |
+| Language          | TypeScript (strict mode)                          |
+| UI framework      | React                                             |
+| State management  | Valtio (editor internals)                         |
+| Component library | shadcn/ui + cmdk (command palette) + Radix Dialog |
+| Styling           | Tailwind CSS v4 + tw-animate-css                  |
+| Validation        | Zod (editor internals)                            |
+| Linting           | ESLint                                            |
+| Formatting        | Prettier                                          |
+| Flow rendering    | React Flow (@xyflow/react)                        |
+| Component docs    | Storybook                                         |
+| E2E testing       | Playwright + playwright-bdd                       |
+| Testing           | Vitest + React Testing Library                    |

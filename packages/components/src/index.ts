@@ -13,6 +13,38 @@ export { Button, buttonVariants, type ButtonProps } from "./components/button";
 export { Input, type InputProps } from "./components/input";
 export { Label } from "./components/label";
 export { Separator } from "./components/separator";
+export { Slider } from "./components/slider";
+export { ZoomSlider } from "./components/zoom-slider";
+export {
+  Dialog,
+  DialogPortal,
+  DialogOverlay,
+  DialogTrigger,
+  DialogClose,
+  DialogContent,
+  DialogHeader,
+  DialogFooter,
+  DialogTitle,
+  DialogDescription,
+} from "./components/dialog";
+export {
+  Command,
+  CommandDialog,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandShortcut,
+  CommandSeparator,
+} from "./components/command";
+export {
+  NodeSearch,
+  NodeSearchDialog,
+  useNodeSearchDialog,
+  type NodeSearchProps,
+  type NodeSearchDialogProps,
+} from "./components/node-search";
 export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from "./components/tooltip";
 export {
   DropdownMenu,
