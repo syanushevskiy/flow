@@ -87,6 +87,7 @@ export function createFlowNode(config: FlowNodeConfig) {
         variant={variant}
         mode={field<FlowMode>(data, "mode") ?? configMode}
         customActions={field<FlowNodeAction[]>(data, "actions")}
+        data={data}
       />
     );
   });

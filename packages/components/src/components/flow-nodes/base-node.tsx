@@ -8,6 +8,9 @@ import { NodeHeader } from "./node-header";
 import { NodeStatusTag } from "./node-status-tag";
 import { NodeActions } from "./node-actions";
 import { NodeAppendix, type AppendixPosition } from "./node-appendix";
+import { NodeAppendixList } from "./node-appendix-list";
+import { NodeAppendixToggle } from "./node-appendix-toggle";
+import { extractAppendixEntries } from "./node-appendix.utils";
 import { useAppendix, resolveAppendixPosition } from "./appendix-context";
 import { useHandleOrientation } from "./handle-orientation-context";
 import { composeRefs } from "../../lib/compose-refs";
@@ -51,10 +54,10 @@ export interface BaseNodeProps {
   /** Operating mode that determines which action buttons are displayed (default `"read"`). */
   mode?: FlowMode;
   /**
-   * Optional content for the {@link NodeAppendix} attached to this node.
-   * Rendered only when the surrounding {@link AppendixContext} is enabled.
-   * If omitted, the appendix falls back to the node `title` so the toggle
-   * always has something to display.
+   * Optional explicit content for the {@link NodeAppendix} attached to this node.
+   * When omitted, BaseNode auto-derives appendix rows from `data` (entries that
+   * match {@link AppendixEntry}) and falls back to the node `title` when there
+   * are no structured rows.
    */
   appendix?: ReactNode;
   /**
@@ -63,6 +66,13 @@ export interface BaseNodeProps {
    * vertical → `"right"`).
    */
   appendixPosition?: AppendixPosition;
+  /**
+   * Node data forwarded from React Flow. Used by BaseNode to auto-detect
+   * appendix entries via {@link extractAppendixEntries}. Other consumers may
+   * inspect arbitrary keys; the appendix detection ignores fields it doesn't
+   * recognise.
+   */
+  data?: unknown;
 }
 
 /**
@@ -94,6 +104,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       mode,
       appendix,
       appendixPosition,
+      data,
     },
     ref,
   ) => {
@@ -102,7 +113,16 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     const resolvedAppendixPosition: AppendixPosition =
       appendixPosition ??
       resolveAppendixPosition(orientation.axis === "x" ? "horizontal" : "vertical");
-    const appendixContent = appendix ?? (title ? title : null);
+    const appendixEntries = extractAppendixEntries(data);
+    const appendixContent: ReactNode =
+      appendix !== undefined ? (
+        appendix
+      ) : appendixEntries.length > 0 ? (
+        <NodeAppendixList entries={appendixEntries} />
+      ) : title ? (
+        title
+      ) : null;
+    const appendixEnabledForNode = appendixCtx.enabledFor(nodeId);
     const {
       innerRef,
       nodeHeight,
@@ -136,7 +156,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         showTargetHandle={showTargetHandle}
         handleOffset={handleOffset}
         style={
-          appendixCtx.enabled || (ringStatus && resolvedRingType !== "inset")
+          appendixEnabledForNode || (ringStatus && resolvedRingType !== "inset")
             ? { overflow: "visible" }
             : undefined
         }
@@ -152,6 +172,12 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         )}
 
         <NodeFold onClose={onClose} />
+
+        {/* Per-node appendix toggle in the top-left corner (opposite the NodeFold close).
+            Renders nothing when AppendixContext.onToggle is undefined (read-only contexts). */}
+        <div className="absolute left-1 top-1 z-10">
+          <NodeAppendixToggle nodeId={nodeId} />
+        </div>
 
         {title && (
           <NodeHeader
@@ -189,7 +215,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
           />
         )}
 
-        {appendixCtx.enabled && appendixContent !== null && (
+        {appendixEnabledForNode && appendixContent !== null && (
           <NodeAppendix position={resolvedAppendixPosition}>{appendixContent}</NodeAppendix>
         )}
       </NodePrimitive>

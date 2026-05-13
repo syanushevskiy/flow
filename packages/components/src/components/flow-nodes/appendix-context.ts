@@ -3,14 +3,25 @@ import type { HandleOrientation } from "./handle-orientation-context";
 import type { AppendixPosition } from "./node-appendix";
 
 /**
- * Editor-level toggle: whether every node should render its appendix slot.
- * Default `false` so nodes outside any provider stay clean.
+ * Editor-level wiring for the per-node appendix slot.
+ *
+ * - `enabledFor(nodeId)` resolves the effective visibility for a single
+ *   node. Editor implementations combine a global toggle with a per-node
+ *   override (`overrides.get(id) ?? global`).
+ * - `onToggle(nodeId)`, when provided, lets BaseNode render an inline
+ *   per-node toggle button on the header. The button stays hidden when
+ *   `onToggle` is `undefined` (e.g. in unit tests with read-only context).
  */
 export interface AppendixContextValue {
-  enabled: boolean;
+  enabledFor: (nodeId: string) => boolean;
+  onToggle?: (nodeId: string) => void;
 }
 
-export const AppendixContext = createContext<AppendixContextValue>({ enabled: false });
+const DEFAULT: AppendixContextValue = {
+  enabledFor: () => false,
+};
+
+export const AppendixContext = createContext<AppendixContextValue>(DEFAULT);
 
 export function useAppendix(): AppendixContextValue {
   return useContext(AppendixContext);

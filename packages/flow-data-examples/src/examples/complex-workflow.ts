@@ -3,7 +3,7 @@ import type { FlowDataExample } from "../types";
 export const complexWorkflow: FlowDataExample = {
   name: "Complex Workflow",
   description:
-    "20-node complex workflow demonstrating all node types (initiation, regular, running, ending, failed) and all edge types (animated, success, running, failed). Shows parallel branches and error paths.",
+    "20-node complex workflow demonstrating all node types (initiation, regular, running, ending, failed) and all edge types (animated, success, running, failed). Shows parallel branches and error paths. Three nodes (Validate Request, Authenticate, Process Payment) carry structured `{label, value, type}` appendix entries — toggle the Appendix toolbar button (or a node-level toggle) to see SQL and metadata rows render with preserved newlines.",
   data: {
     kind: "hierarchy",
     nodes: [
@@ -18,13 +18,31 @@ export const complexWorkflow: FlowDataExample = {
         id: "validate",
         type: "regular",
         title: "Validate Request",
-        data: { action: "validate" },
+        data: {
+          sql: {
+            label: "SQL Query",
+            value: 'Select * from\nUsers\nWHERE user = "Vlad"',
+            type: "pre",
+          },
+          id: {
+            label: "Action ID",
+            value: "validation",
+            type: "text",
+          },
+        },
       },
       {
         id: "auth",
         type: "regular",
         title: "Authenticate",
-        data: { action: "auth_check" },
+        data: {
+          id: { label: "Action ID", value: "auth_check", type: "text" },
+          headers: {
+            label: "Required headers",
+            value: "Authorization: Bearer <token>\nX-Tenant-Id: <uuid>",
+            type: "pre",
+          },
+        },
       },
       {
         id: "auth-fail",
@@ -55,7 +73,14 @@ export const complexWorkflow: FlowDataExample = {
         id: "payment",
         type: "regular",
         title: "Process Payment",
-        data: { action: "payment" },
+        data: {
+          id: { label: "Action ID", value: "payment", type: "text" },
+          sql: {
+            label: "Reservation",
+            value: "INSERT INTO payments\n  (order_id, amount)\nVALUES ($1, $2);",
+            type: "pre",
+          },
+        },
       },
       {
         id: "payment-fail",

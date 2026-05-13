@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { renderHook, render } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { renderHook, render, fireEvent, screen } from "@testing-library/react";
 import { ReactFlowProvider } from "@xyflow/react";
 import type { ReactNode } from "react";
 import { AppendixContext, useAppendix } from "../appendix-context";
@@ -10,52 +10,102 @@ const flowWrapper = ({ children }: { children: ReactNode }) => (
 );
 
 describe("AppendixContext", () => {
-  it("default value is { enabled: false }", () => {
+  it("default value: enabledFor returns false, onToggle undefined", () => {
     const { result } = renderHook(() => useAppendix());
-    expect(result.current).toEqual({ enabled: false });
+    expect(result.current.enabledFor("any-id")).toBe(false);
+    expect(result.current.onToggle).toBeUndefined();
   });
 
-  it("provider overrides default", () => {
+  it("provider's enabledFor controls visibility per node", () => {
     const { result } = renderHook(() => useAppendix(), {
       wrapper: ({ children }) => (
-        <AppendixContext.Provider value={{ enabled: true }}>{children}</AppendixContext.Provider>
+        <AppendixContext.Provider value={{ enabledFor: (id) => id === "n1" }}>
+          {children}
+        </AppendixContext.Provider>
       ),
     });
-    expect(result.current.enabled).toBe(true);
+    expect(result.current.enabledFor("n1")).toBe(true);
+    expect(result.current.enabledFor("n2")).toBe(false);
   });
 });
 
 describe("BaseNode appendix integration", () => {
-  it("does not render the appendix when context is disabled", () => {
+  it("does not render the appendix when enabledFor returns false", () => {
     const { container } = render(<BaseNode nodeId="n1" title="Alpha" />, { wrapper: flowWrapper });
     expect(container.querySelector(".node-appendix")).toBeNull();
   });
 
-  it("renders the appendix with title fallback when context is enabled", () => {
+  it("renders the appendix with title fallback when enabled and no structured data", () => {
     const { container, getAllByText } = render(
-      <AppendixContext.Provider value={{ enabled: true }}>
+      <AppendixContext.Provider value={{ enabledFor: () => true }}>
         <BaseNode nodeId="n1" title="Alpha" />
       </AppendixContext.Provider>,
       { wrapper: flowWrapper },
     );
     expect(container.querySelector(".node-appendix")).toBeInTheDocument();
-    // "Alpha" appears in both the header and the appendix.
     expect(getAllByText("Alpha").length).toBeGreaterThanOrEqual(2);
   });
 
-  it("renders the explicit appendix content when provided", () => {
-    const { getByText } = render(
-      <AppendixContext.Provider value={{ enabled: true }}>
-        <BaseNode nodeId="n1" title="Alpha" appendix={<em>metadata</em>} />
+  it("renders structured rows when data contains AppendixEntry-shaped fields", () => {
+    const data = {
+      sql: { label: "SQL", value: "SELECT 1\nFROM t", type: "pre" },
+      id: { label: "ID", value: "validation", type: "text" },
+      action: "ignored", // non-entry, must be skipped
+    };
+    const { container } = render(
+      <AppendixContext.Provider value={{ enabledFor: () => true }}>
+        <BaseNode nodeId="n1" title="Alpha" data={data} />
       </AppendixContext.Provider>,
       { wrapper: flowWrapper },
     );
-    expect(getByText("metadata")).toBeInTheDocument();
+    expect(screen.getByText("SQL")).toBeInTheDocument();
+    expect(screen.getByText("ID")).toBeInTheDocument();
+    expect(screen.getByText("validation")).toBeInTheDocument();
+    // RTL normalises whitespace in getByText; check the raw textContent to
+    // confirm newlines made it through the render pipeline.
+    const dds = container.querySelectorAll("dd");
+    const preDd = Array.from(dds).find((el) => el.className.includes("whitespace-pre-wrap"));
+    expect(preDd?.textContent).toBe("SELECT 1\nFROM t");
   });
 
-  it("uses the explicit appendixPosition override", () => {
+  it("explicit `appendix` prop wins over structured-data extraction", () => {
+    const data = { sql: { label: "SQL", value: "x", type: "pre" } };
+    const { getByText } = render(
+      <AppendixContext.Provider value={{ enabledFor: () => true }}>
+        <BaseNode nodeId="n1" title="Alpha" data={data} appendix={<em>override</em>} />
+      </AppendixContext.Provider>,
+      { wrapper: flowWrapper },
+    );
+    expect(getByText("override")).toBeInTheDocument();
+    expect(() => getByText("SQL")).toThrow();
+  });
+
+  it("renders per-node toggle button when context.onToggle is provided", () => {
+    const onToggle = vi.fn();
+    render(
+      <AppendixContext.Provider value={{ enabledFor: () => false, onToggle }}>
+        <BaseNode nodeId="my-id" title="Alpha" />
+      </AppendixContext.Provider>,
+      { wrapper: flowWrapper },
+    );
+    expect(screen.getByTestId("node-appendix-toggle-my-id")).toBeInTheDocument();
+  });
+
+  it("clicking per-node toggle dispatches onToggle(nodeId)", () => {
+    const onToggle = vi.fn();
+    render(
+      <AppendixContext.Provider value={{ enabledFor: () => false, onToggle }}>
+        <BaseNode nodeId="my-id" title="Alpha" />
+      </AppendixContext.Provider>,
+      { wrapper: flowWrapper },
+    );
+    fireEvent.click(screen.getByTestId("node-appendix-toggle-my-id"));
+    expect(onToggle).toHaveBeenCalledWith("my-id");
+  });
+
+  it("uses explicit appendixPosition override", () => {
     const { container } = render(
-      <AppendixContext.Provider value={{ enabled: true }}>
+      <AppendixContext.Provider value={{ enabledFor: () => true }}>
         <BaseNode nodeId="n1" title="Alpha" appendixPosition="left" />
       </AppendixContext.Provider>,
       { wrapper: flowWrapper },
@@ -63,9 +113,9 @@ describe("BaseNode appendix integration", () => {
     expect(container.querySelector(".node-appendix")?.className).toContain("-left-full");
   });
 
-  it("hides the appendix when there is nothing to show (no title, no slot, no data)", () => {
+  it("hides appendix when there is nothing to show", () => {
     const { container } = render(
-      <AppendixContext.Provider value={{ enabled: true }}>
+      <AppendixContext.Provider value={{ enabledFor: () => true }}>
         <BaseNode nodeId="n1" />
       </AppendixContext.Provider>,
       { wrapper: flowWrapper },

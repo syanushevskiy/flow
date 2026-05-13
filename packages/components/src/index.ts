@@ -95,6 +95,10 @@ export {
   resolveAppendixPosition,
   APPENDIX_POSITION_FOR_ORIENTATION,
   NodeAppendix,
+  NodeAppendixList,
+  NodeAppendixToggle,
+  isAppendixEntry,
+  extractAppendixEntries,
   createFlowNode,
   nodeTypes,
 } from "./components/flow-nodes";
@@ -109,6 +113,9 @@ export type {
   AppendixContextValue,
   AppendixPosition,
   NodeAppendixProps,
+  NodeAppendixListProps,
+  NodeAppendixToggleProps,
+  AppendixEntry,
 } from "./components/flow-nodes";
 
 // Edge types (React Flow)

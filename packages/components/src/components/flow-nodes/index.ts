@@ -66,6 +66,9 @@ export {
   type AppendixContextValue,
 } from "./appendix-context";
 export { NodeAppendix, type NodeAppendixProps, type AppendixPosition } from "./node-appendix";
+export { type AppendixEntry, isAppendixEntry, extractAppendixEntries } from "./node-appendix.utils";
+export { NodeAppendixList, type NodeAppendixListProps } from "./node-appendix-list";
+export { NodeAppendixToggle, type NodeAppendixToggleProps } from "./node-appendix-toggle";
 
 export const nodeTypes = {
   initiation: InitiationNode,

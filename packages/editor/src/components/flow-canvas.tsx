@@ -55,7 +55,9 @@ function FlowCanvasInner() {
   return (
     <div className="flex-1 relative min-h-0">
       <HandleOrientationContext.Provider value={layout.direction}>
-        <AppendixContext.Provider value={{ enabled: appendix.enabled }}>
+        <AppendixContext.Provider
+          value={{ enabledFor: appendix.enabledFor, onToggle: appendix.onToggleNode }}
+        >
           <NodeActionContext.Provider value={nodeActionCallbacks}>
             <ReactFlow
               nodes={nodes}
