@@ -16,6 +16,10 @@ describe("isAppendixEntry", () => {
     expect(isAppendixEntry({ label: "SQL", value: "SELECT 1", type: "pre" })).toBe(true);
   });
 
+  it("matches a full {label, value, type:'sql'} object", () => {
+    expect(isAppendixEntry({ label: "SQL", value: "SELECT 1", type: "sql" })).toBe(true);
+  });
+
   it("rejects null / undefined / non-objects", () => {
     expect(isAppendixEntry(null)).toBe(false);
     expect(isAppendixEntry(undefined)).toBe(false);
@@ -95,6 +99,13 @@ describe("estimateAppendixHeight", () => {
       { label: "SQL", value: "SELECT 1\nFROM t\nWHERE x", type: "pre" },
     ]);
     expect(threeLines).toBeGreaterThan(oneLine);
+  });
+
+  it("sql rows have the same height as pre rows with identical content", () => {
+    const value = "SELECT 1\nFROM t\nWHERE x";
+    const pre = estimateAppendixHeight([{ label: "SQL", value, type: "pre" }]);
+    const sql = estimateAppendixHeight([{ label: "SQL", value, type: "sql" }]);
+    expect(sql).toBe(pre);
   });
 
   it("totals additively across multiple entries", () => {

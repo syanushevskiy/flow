@@ -2,17 +2,19 @@
 export interface AppendixEntry {
   /** Displayed before the value as the row key. */
   label: string;
-  /** Free-form text. With `type: "pre"`, newlines (`\n`) are preserved. */
+  /** Free-form text. With `type: "pre"` or `"sql"`, newlines (`\n`) are preserved. */
   value: string;
   /**
    * Rendering hint:
    *  - `"text"` — inline, single line.
    *  - `"pre"` — monospace block; whitespace and newlines preserved.
+   *  - `"sql"` — monospace block with SQL syntax colouring (keywords,
+   *    strings, comments, numbers). Same height-budget as `"pre"`.
    */
-  type: "text" | "pre";
+  type: "text" | "pre" | "sql";
 }
 
-const APPENDIX_TYPES = new Set(["text", "pre"]);
+const APPENDIX_TYPES = new Set(["text", "pre", "sql"]);
 
 /**
  * Type-guard: does this value look like a structured appendix entry?
@@ -77,7 +79,9 @@ export function estimateAppendixHeight(entries: readonly AppendixEntry[]): numbe
   let total = APPENDIX_CONTAINER_PADDING_PX + APPENDIX_GAP_PX;
   for (const entry of entries) {
     total += APPENDIX_ROW_OVERHEAD_PX;
-    if (entry.type === "pre") {
+    // `sql` is rendered as a multiline monospace block exactly like `pre` —
+    // only the foreground colouring differs. Same line-count math.
+    if (entry.type === "pre" || entry.type === "sql") {
       total += countLines(entry.value) * APPENDIX_PRE_LINE_HEIGHT_PX;
     } else {
       total += APPENDIX_TEXT_ROW_HEIGHT_PX;

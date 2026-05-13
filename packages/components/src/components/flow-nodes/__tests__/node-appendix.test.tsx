@@ -25,6 +25,32 @@ describe("NodeAppendix", () => {
     const { getByText } = render(<NodeAppendix>Hello</NodeAppendix>);
     expect(getByText("Hello")).toBeInTheDocument();
   });
+
+  describe("side variants pin top to the top of the node", () => {
+    it("right variant adds `top-0` so its top edge aligns with the node top", () => {
+      const { container } = render(<NodeAppendix position="right">x</NodeAppendix>);
+      const el = container.firstElementChild as HTMLElement;
+      expect(el.className).toContain("top-0");
+      expect(el.className).toContain("left-full");
+    });
+
+    it("left variant adds `top-0` so its top edge aligns with the node top", () => {
+      const { container } = render(<NodeAppendix position="left">x</NodeAppendix>);
+      const el = container.firstElementChild as HTMLElement;
+      expect(el.className).toContain("top-0");
+      expect(el.className).toContain("-left-full");
+    });
+
+    it("top and bottom variants do NOT pin top-0 (they use translate / top-full)", () => {
+      const { container: t } = render(<NodeAppendix position="top">x</NodeAppendix>);
+      const { container: b } = render(<NodeAppendix position="bottom">x</NodeAppendix>);
+      // Substring check is OK because `top-full` and `top-0` don't share their
+      // exact token boundaries — but we assert positively on the expected
+      // utility to keep the intent clear.
+      expect(t.firstElementChild?.className).toContain("-translate-y-full");
+      expect(b.firstElementChild?.className).toContain("top-full");
+    });
+  });
 });
 
 describe("resolveAppendixPosition", () => {

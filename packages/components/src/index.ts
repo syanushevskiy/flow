@@ -97,6 +97,8 @@ export {
   NodeAppendix,
   NodeAppendixList,
   NodeAppendixToggle,
+  tokenizeSql,
+  SQL_TOKEN_CLASSES,
   isAppendixEntry,
   extractAppendixEntries,
   estimateAppendixHeight,
@@ -118,6 +120,8 @@ export type {
   NodeAppendixListProps,
   NodeAppendixToggleProps,
   AppendixEntry,
+  SqlToken,
+  SqlTokenKind,
 } from "./components/flow-nodes";
 
 // Edge types (React Flow)
