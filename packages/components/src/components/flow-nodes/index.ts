@@ -58,6 +58,14 @@ export {
   useHandleOrientation,
   type HandleOrientation,
 } from "./handle-orientation-context";
+export {
+  AppendixContext,
+  useAppendix,
+  resolveAppendixPosition,
+  APPENDIX_POSITION_FOR_ORIENTATION,
+  type AppendixContextValue,
+} from "./appendix-context";
+export { NodeAppendix, type NodeAppendixProps, type AppendixPosition } from "./node-appendix";
 
 export const nodeTypes = {
   initiation: InitiationNode,

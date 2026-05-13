@@ -5,13 +5,24 @@ export interface UiPrefsState {
   darkMode: boolean;
   ringType: RingType | null;
   expandedPanels: string[];
+  /** When true, every BaseNode renders its NodeAppendix slot. Default false. */
+  showAppendix: boolean;
 }
 
 export const uiPrefsState = proxy<UiPrefsState>({
   darkMode: false,
   ringType: null,
   expandedPanels: ["properties"],
+  showAppendix: false,
 });
+
+export function setShowAppendix(showAppendix: boolean) {
+  uiPrefsState.showAppendix = showAppendix;
+}
+
+export function toggleShowAppendix() {
+  uiPrefsState.showAppendix = !uiPrefsState.showAppendix;
+}
 
 export function setDarkMode(darkMode: boolean) {
   uiPrefsState.darkMode = darkMode;
@@ -34,4 +45,5 @@ export function resetUiPrefs() {
   uiPrefsState.darkMode = false;
   uiPrefsState.ringType = null;
   uiPrefsState.expandedPanels = ["properties"];
+  uiPrefsState.showAppendix = false;
 }

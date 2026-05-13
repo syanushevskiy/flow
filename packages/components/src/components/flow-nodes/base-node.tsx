@@ -7,6 +7,9 @@ import { NodeFold } from "./node-fold";
 import { NodeHeader } from "./node-header";
 import { NodeStatusTag } from "./node-status-tag";
 import { NodeActions } from "./node-actions";
+import { NodeAppendix, type AppendixPosition } from "./node-appendix";
+import { useAppendix, resolveAppendixPosition } from "./appendix-context";
+import { useHandleOrientation } from "./handle-orientation-context";
 import { composeRefs } from "../../lib/compose-refs";
 import { useBaseNode } from "./hooks/use-base-node";
 
@@ -47,6 +50,19 @@ export interface BaseNodeProps {
   variant?: VariantProps<typeof baseNodeVariants>["variant"];
   /** Operating mode that determines which action buttons are displayed (default `"read"`). */
   mode?: FlowMode;
+  /**
+   * Optional content for the {@link NodeAppendix} attached to this node.
+   * Rendered only when the surrounding {@link AppendixContext} is enabled.
+   * If omitted, the appendix falls back to the node `title` so the toggle
+   * always has something to display.
+   */
+  appendix?: ReactNode;
+  /**
+   * Override the auto-resolved appendix side. Default = perpendicular to
+   * the current layout direction (horizontal layout → `"bottom"`,
+   * vertical → `"right"`).
+   */
+  appendixPosition?: AppendixPosition;
 }
 
 /**
@@ -76,9 +92,17 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       icon,
       variant,
       mode,
+      appendix,
+      appendixPosition,
     },
     ref,
   ) => {
+    const appendixCtx = useAppendix();
+    const orientation = useHandleOrientation();
+    const resolvedAppendixPosition: AppendixPosition =
+      appendixPosition ??
+      resolveAppendixPosition(orientation.axis === "x" ? "horizontal" : "vertical");
+    const appendixContent = appendix ?? (title ? title : null);
     const {
       innerRef,
       nodeHeight,
@@ -111,7 +135,11 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
         handleOffset={handleOffset}
-        style={ringStatus && resolvedRingType !== "inset" ? { overflow: "visible" } : undefined}
+        style={
+          appendixCtx.enabled || (ringStatus && resolvedRingType !== "inset")
+            ? { overflow: "visible" }
+            : undefined
+        }
         data-status={ringStatus}
       >
         {ringStatus && (
@@ -159,6 +187,10 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
             customActions={customActions}
             onActionClick={onActionClick}
           />
+        )}
+
+        {appendixCtx.enabled && appendixContent !== null && (
+          <NodeAppendix position={resolvedAppendixPosition}>{appendixContent}</NodeAppendix>
         )}
       </NodePrimitive>
     );

@@ -90,6 +90,11 @@ export {
   useNodeActions,
   HandleOrientationContext,
   useHandleOrientation,
+  AppendixContext,
+  useAppendix,
+  resolveAppendixPosition,
+  APPENDIX_POSITION_FOR_ORIENTATION,
+  NodeAppendix,
   createFlowNode,
   nodeTypes,
 } from "./components/flow-nodes";
@@ -101,6 +106,9 @@ export type {
   NodeActionCallbacks,
   FlowNodeConfig,
   HandleOrientation,
+  AppendixContextValue,
+  AppendixPosition,
+  NodeAppendixProps,
 } from "./components/flow-nodes";
 
 // Edge types (React Flow)

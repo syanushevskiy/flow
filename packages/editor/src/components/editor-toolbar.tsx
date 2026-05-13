@@ -1,4 +1,12 @@
-import { RotateCcw, Pencil, Save, X, PlusCircle, type LucideIcon } from "lucide-react";
+import {
+  RotateCcw,
+  Pencil,
+  Save,
+  X,
+  PlusCircle,
+  MessageSquare,
+  type LucideIcon,
+} from "lucide-react";
 import {
   Button,
   Dialog,
@@ -16,6 +24,7 @@ import {
 } from "com.db.tws.xsight.flow.components";
 import { useEditorToolbar } from "../hooks/use-editor-toolbar";
 import { useDiscardChanges } from "../hooks/use-discard-changes";
+import { useAppendixToggle } from "../hooks/use-appendix-toggle";
 
 interface ToolbarButtonProps {
   label: string;
@@ -24,18 +33,28 @@ interface ToolbarButtonProps {
   disabled?: boolean;
   tooltip?: string;
   badge?: React.ReactNode;
+  active?: boolean;
 }
 
-function ToolbarButton({ label, Icon, onClick, disabled, tooltip, badge }: ToolbarButtonProps) {
+function ToolbarButton({
+  label,
+  Icon,
+  onClick,
+  disabled,
+  tooltip,
+  badge,
+  active,
+}: ToolbarButtonProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          variant="ghost"
+          variant={active ? "default" : "ghost"}
           size="sm"
           onClick={onClick}
           disabled={disabled}
           aria-label={label}
+          aria-pressed={active}
           className="relative gap-1.5"
         >
           <Icon className="h-4 w-4" />
@@ -52,6 +71,7 @@ export function EditorToolbar() {
   const { isEditMode, enterEditMode, cancelEditMode, saveAndSendEvent, addNode } =
     useEditorToolbar();
   const discard = useDiscardChanges();
+  const appendix = useAppendixToggle();
 
   return (
     <TooltipProvider>
@@ -77,6 +97,13 @@ export function EditorToolbar() {
               />
             ) : null
           }
+        />
+        <ToolbarButton
+          label="Appendix"
+          Icon={MessageSquare}
+          onClick={appendix.onToggle}
+          active={appendix.enabled}
+          tooltip={appendix.enabled ? "Hide node appendix" : "Show node appendix"}
         />
         {isEditMode ? (
           <>
