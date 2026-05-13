@@ -1,4 +1,13 @@
+import {
+  Button,
+  Input,
+  Label,
+  cn,
+  stackVariants,
+  headingVariants,
+} from "com.db.tws.xsight.flow.components";
 import { useServerControls, isAuthHeaderKey } from "../hooks/use-server-controls";
+import { sectionContainer, inspectorPre } from "../playground.styles";
 
 /**
  * Server fetch panel. Lets the playground user point at an HTTP endpoint,
@@ -30,161 +39,112 @@ export function ServerControls() {
 
   return (
     <section
-      style={{
-        flex: 1,
-        minWidth: 0,
-        padding: 16,
-        borderLeft: "1px solid #e5e7eb",
-        background: "#fafafa",
-        fontFamily: "system-ui, sans-serif",
-      }}
+      className={cn(
+        sectionContainer,
+        stackVariants({ direction: "col", gap: "sm" }),
+        "flex-1 min-w-0 border-l bg-muted/30",
+      )}
       aria-label="Server controls"
     >
-      <h3 style={{ margin: "0 0 4px", fontSize: 14 }}>Load From Server</h3>
-      <p style={{ margin: "0 0 8px", fontSize: 11, color: "#9ca3af" }}>
-        Playground only — do not paste production credentials.
-      </p>
+      <div className={stackVariants({ direction: "col", gap: "xs" })}>
+        <h3 className={headingVariants({ level: "h4" })}>Load From Server</h3>
+        <p className="text-xs text-muted-foreground">
+          Playground only — do not paste production credentials.
+        </p>
+      </div>
 
-      <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 8 }}>
-        <input
+      <div className={stackVariants({ direction: "row", gap: "sm", align: "center" })}>
+        <Label htmlFor="server-url" className="sr-only">
+          Server URL
+        </Label>
+        <Input
+          id="server-url"
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://example.com/api/flow"
           aria-label="Server URL"
-          style={{
-            flex: 1,
-            padding: "6px 10px",
-            borderRadius: 6,
-            border: "1px solid #d1d5db",
-            fontSize: 13,
-          }}
+          className="flex-1"
         />
-        <button
-          onClick={handleLoad}
-          disabled={isLoading}
-          aria-label="Load Flow"
-          style={{
-            padding: "6px 14px",
-            background: "#16a34a",
-            color: "white",
-            border: "none",
-            borderRadius: 6,
-            cursor: isLoading ? "wait" : "pointer",
-            fontSize: 13,
-            opacity: isLoading ? 0.6 : 1,
-          }}
-        >
+        <Button onClick={handleLoad} disabled={isLoading} aria-label="Load Flow" variant="default">
           {isLoading ? "Loading…" : "Load Flow"}
-        </button>
+        </Button>
       </div>
 
-      <fieldset
-        style={{
-          border: "1px solid #e5e7eb",
-          borderRadius: 6,
-          padding: 8,
-          marginBottom: 8,
-        }}
-      >
-        <legend style={{ fontSize: 12, color: "#6b7280", padding: "0 4px" }}>Headers</legend>
-        {headers.map((row, i) => (
-          <div
-            key={row.id}
-            style={{ display: "flex", gap: 6, marginBottom: 4, alignItems: "center" }}
-          >
-            <input
-              type="text"
-              value={row.key}
-              onChange={(e) => setHeaderAt(row.id, { key: e.target.value })}
-              placeholder="Header name"
-              aria-label={`Header ${i + 1} name`}
-              style={{
-                flex: 1,
-                padding: "4px 8px",
-                fontSize: 12,
-                border: "1px solid #d1d5db",
-                borderRadius: 4,
-              }}
-            />
-            <input
-              type={isAuthHeaderKey(row.key) ? "password" : "text"}
-              value={row.value}
-              onChange={(e) => setHeaderAt(row.id, { value: e.target.value })}
-              placeholder="value"
-              aria-label={`Header ${i + 1} value`}
-              autoComplete="off"
-              data-1p-ignore
-              data-lpignore="true"
-              style={{
-                flex: 2,
-                padding: "4px 8px",
-                fontSize: 12,
-                border: "1px solid #d1d5db",
-                borderRadius: 4,
-              }}
-            />
-            <button
-              onClick={() => removeHeader(row.id)}
-              disabled={headers.length === 1}
-              aria-label={`Remove header ${i + 1}`}
-              style={{
-                padding: "2px 8px",
-                fontSize: 12,
-                background: "transparent",
-                border: "1px solid #d1d5db",
-                borderRadius: 4,
-                cursor: headers.length === 1 ? "not-allowed" : "pointer",
-              }}
+      <fieldset className="rounded-md border bg-background p-2">
+        <legend className="px-1 text-xs text-muted-foreground">Headers</legend>
+        <div className={stackVariants({ direction: "col", gap: "xs" })}>
+          {headers.map((row, i) => (
+            <div
+              key={row.id}
+              className={stackVariants({ direction: "row", gap: "xs", align: "center" })}
             >
-              ×
-            </button>
-          </div>
-        ))}
-        <button
+              <Label htmlFor={`header-${row.id}-name`} className="sr-only">
+                Header {i + 1} name
+              </Label>
+              <Input
+                id={`header-${row.id}-name`}
+                type="text"
+                value={row.key}
+                onChange={(e) => setHeaderAt(row.id, { key: e.target.value })}
+                placeholder="Header name"
+                aria-label={`Header ${i + 1} name`}
+                className="h-8 flex-1 text-xs"
+              />
+              <Label htmlFor={`header-${row.id}-value`} className="sr-only">
+                Header {i + 1} value
+              </Label>
+              <Input
+                id={`header-${row.id}-value`}
+                type={isAuthHeaderKey(row.key) ? "password" : "text"}
+                value={row.value}
+                onChange={(e) => setHeaderAt(row.id, { value: e.target.value })}
+                placeholder="value"
+                aria-label={`Header ${i + 1} value`}
+                autoComplete="off"
+                data-1p-ignore
+                data-lpignore="true"
+                className="h-8 flex-[2] text-xs"
+              />
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => removeHeader(row.id)}
+                disabled={headers.length === 1}
+                aria-label={`Remove header ${i + 1}`}
+                className="h-8 w-8 p-0 text-base leading-none"
+              >
+                ×
+              </Button>
+            </div>
+          ))}
+        </div>
+        <Button
+          variant="outline"
+          size="sm"
           onClick={addHeader}
           aria-label="Add header"
-          style={{
-            marginTop: 4,
-            padding: "4px 10px",
-            fontSize: 12,
-            background: "transparent",
-            border: "1px dashed #d1d5db",
-            borderRadius: 4,
-            cursor: "pointer",
-          }}
+          className="mt-2 h-7 border-dashed text-xs"
         >
           + Add header
-        </button>
+        </Button>
       </fieldset>
 
       {status.kind === "error" ? (
-        <p role="alert" style={{ margin: "4px 0", fontSize: 12, color: "#b91c1c" }}>
+        <p role="alert" className="text-xs text-destructive">
           {status.message}
         </p>
       ) : null}
       {status.kind === "success" ? (
-        <p style={{ margin: "4px 0", fontSize: 12, color: "#15803d" }}>{status.message}</p>
+        <p className="text-xs text-node-success">{status.message}</p>
       ) : null}
 
       {lastLoaded ? (
-        <details style={{ marginTop: 8 }}>
-          <summary style={{ fontSize: 12, cursor: "pointer", color: "#6b7280" }}>
+        <details>
+          <summary className="cursor-pointer text-xs text-muted-foreground">
             Last loaded data
           </summary>
-          <pre
-            style={{
-              marginTop: 4,
-              fontSize: 11,
-              background: "#f3f4f6",
-              padding: 8,
-              borderRadius: 4,
-              overflow: "auto",
-              maxHeight: 120,
-            }}
-          >
-            {JSON.stringify(lastLoaded, null, 2)}
-          </pre>
+          <pre className={inspectorPre}>{JSON.stringify(lastLoaded, null, 2)}</pre>
         </details>
       ) : null}
     </section>

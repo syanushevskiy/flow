@@ -1,4 +1,3 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-}
+@import "com.db.tws.xsight.flow.components/globals.css";
+
+@source "../src";
