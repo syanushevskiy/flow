@@ -42,10 +42,16 @@ export function useLayoutControls() {
     async (next: LayoutDirection) => {
       setDirection(next);
       await runLayout(next, nodeSpacing);
-      // After ELK has settled into the new direction, fit the viewport so
-      // the user immediately sees the re-laid graph rather than the old
-      // viewport clipped against the new geometry.
-      fitView({ duration: FIT_VIEW_DURATION_MS, padding: 0.2 });
+      // `setNodePositions` mutates valtio synchronously, but React Flow's
+      // internal store doesn't see the new positions until the controlled
+      // `nodes` prop flows in on the next render. Calling `fitView` inline
+      // would read stale bounds; defer one paint so React Flow has applied
+      // and measured the new geometry first.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          fitView({ duration: FIT_VIEW_DURATION_MS, padding: 0.2 });
+        });
+      });
     },
     [runLayout, nodeSpacing, fitView],
   );

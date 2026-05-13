@@ -115,7 +115,9 @@ describe("useLayoutControls", () => {
     await act(async () => {
       await result.current.onDirectionChange("vertical");
     });
-    expect(fitViewMock).toHaveBeenCalledTimes(1);
+    // fitView is deferred via two rAFs so React Flow has measured the new
+    // geometry before we read its bounds. Wait for it to fire.
+    await waitFor(() => expect(fitViewMock).toHaveBeenCalledTimes(1));
     expect(fitViewMock.mock.calls[0][0]).toMatchObject({ padding: 0.2 });
   });
 
@@ -124,6 +126,8 @@ describe("useLayoutControls", () => {
     flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
     renderHook(() => useLayoutControls(), { wrapper });
     await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+    // Wait two animation frames to confirm fitView still isn't scheduled.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
     expect(fitViewMock).not.toHaveBeenCalled();
   });
 });
