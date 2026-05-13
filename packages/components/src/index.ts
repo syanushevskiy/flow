@@ -99,6 +99,8 @@ export {
   NodeAppendixToggle,
   isAppendixEntry,
   extractAppendixEntries,
+  estimateAppendixHeight,
+  computeAppendixHeights,
   createFlowNode,
   nodeTypes,
 } from "./components/flow-nodes";

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useLayoutControls } from "../use-layout-controls";
 import { flowState, resetFlow } from "../../stores/flow.store";
 import { resetLayoutStore } from "../../stores/layout.store";
+import { resetUiPrefs, setShowAppendix, toggleNodeAppendix } from "../../stores/ui-prefs.store";
 
 const applyElkLayoutMock = vi.fn();
 const fitViewMock = vi.fn();
@@ -37,6 +38,7 @@ const wrapper = ({ children }: { children: ReactNode }) => (
 beforeEach(() => {
   resetFlow();
   resetLayoutStore();
+  resetUiPrefs();
   applyElkLayoutMock.mockReset();
   fitViewMock.mockReset();
   updateNodeInternalsMock.mockReset();
@@ -67,7 +69,7 @@ describe("useLayoutControls", () => {
     });
     await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(2));
     expect(result.current.nodeSpacing).toBe(160);
-    expect(applyElkLayoutMock.mock.calls[1][3]).toEqual({ nodeSpacing: 160 });
+    expect(applyElkLayoutMock.mock.calls[1][3]).toMatchObject({ nodeSpacing: 160 });
   });
 
   it("runs ELK once when nodes first appear", async () => {
@@ -156,5 +158,85 @@ describe("useLayoutControls", () => {
     // Wait two animation frames to confirm fitView still isn't scheduled.
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
     expect(fitViewMock).not.toHaveBeenCalled();
+  });
+
+  describe("appendix-aware layout (pre-reserved policy)", () => {
+    it("reserves space for nodes with appendix entries on initial load", async () => {
+      applyElkLayoutMock.mockResolvedValue([]);
+      flowState.nodes = [
+        {
+          id: "a",
+          type: "regular",
+          position: { x: 0, y: 0 },
+          data: { sql: { label: "SQL", value: "SELECT 1", type: "pre" } },
+        },
+        { id: "b", type: "regular", position: { x: 0, y: 0 }, data: {} },
+      ];
+      renderHook(() => useLayoutControls(), { wrapper });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+      const overrides = applyElkLayoutMock.mock.calls[0][3]?.nodeHeightOverrides as Map<
+        string,
+        number
+      >;
+      // Node "a" (has entry) is in the map; node "b" (no entries) is not.
+      expect(overrides.get("a")).toBeGreaterThan(0);
+      expect(overrides.has("b")).toBe(false);
+    });
+
+    it("does NOT re-run ELK on global appendix toggle (visibility is presentational)", async () => {
+      applyElkLayoutMock.mockResolvedValue([]);
+      flowState.nodes = [
+        {
+          id: "a",
+          type: "regular",
+          position: { x: 0, y: 0 },
+          data: { sql: { label: "SQL", value: "SELECT 1", type: "pre" } },
+        },
+      ];
+      renderHook(() => useLayoutControls(), { wrapper });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+      act(() => setShowAppendix(true));
+      // Wait a few animation frames to confirm no re-run sneaks in.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
+      expect(applyElkLayoutMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("does NOT re-run ELK on per-node appendix toggle", async () => {
+      applyElkLayoutMock.mockResolvedValue([]);
+      flowState.nodes = [
+        {
+          id: "a",
+          type: "regular",
+          position: { x: 0, y: 0 },
+          data: { id: { label: "ID", value: "x", type: "text" } },
+        },
+      ];
+      renderHook(() => useLayoutControls(), { wrapper });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+      act(() => toggleNodeAppendix("a"));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
+      expect(applyElkLayoutMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("does NOT call fitView on appendix toggle", async () => {
+      applyElkLayoutMock.mockResolvedValue([]);
+      flowState.nodes = [
+        {
+          id: "a",
+          type: "regular",
+          position: { x: 0, y: 0 },
+          data: { id: { label: "ID", value: "x", type: "text" } },
+        },
+      ];
+      renderHook(() => useLayoutControls(), { wrapper });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+      fitViewMock.mockReset();
+      updateNodeInternalsMock.mockReset();
+      act(() => setShowAppendix(true));
+      act(() => toggleNodeAppendix("a"));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
+      expect(fitViewMock).not.toHaveBeenCalled();
+      expect(updateNodeInternalsMock).not.toHaveBeenCalled();
+    });
   });
 });

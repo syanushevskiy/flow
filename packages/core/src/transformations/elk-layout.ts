@@ -27,6 +27,15 @@ export interface ElkLayoutOptions {
    * `nodeSpacing * 2`.
    */
   nodeSpacing?: number;
+  /**
+   * Per-node height bumps in pixels. Each entry inflates ELK's bounding
+   * box for that node so the resulting layout reserves room for content
+   * rendered *outside* the node body (e.g. a `NodeAppendix` panel below
+   * the node). Nodes not present in the map use the default
+   * {@link NODE_HEIGHT}. The added pixels are applied to the ELK input
+   * only; the returned `FixedLayoutNode[]` keep their original shape.
+   */
+  nodeHeightOverrides?: ReadonlyMap<string, number>;
 }
 
 /**
@@ -61,7 +70,7 @@ export async function applyElkLayout(
     children: nodes.map((n) => ({
       id: n.id,
       width: NODE_WIDTH,
-      height: NODE_HEIGHT,
+      height: NODE_HEIGHT + (options.nodeHeightOverrides?.get(n.id) ?? 0),
     })),
     edges: edges.map((e) => ({
       id: e.id,

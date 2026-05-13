@@ -39,3 +39,72 @@ export function extractAppendixEntries(data: unknown): AppendixEntry[] {
   if (!data || typeof data !== "object") return [];
   return Object.values(data as Record<string, unknown>).filter(isAppendixEntry);
 }
+
+/**
+ * Visual measurement constants for {@link estimateAppendixHeight}. Kept
+ * in one place so layout overrides line up with what the renderer
+ * actually paints — keep these in sync with `NodeAppendixList`'s
+ * Tailwind classes if they ever change.
+ */
+const APPENDIX_TEXT_ROW_HEIGHT_PX = 18;
+const APPENDIX_PRE_LINE_HEIGHT_PX = 16;
+/** dt label + per-row gap. Added once per entry. */
+const APPENDIX_ROW_OVERHEAD_PX = 16;
+/** dl padding (px-1 py-0.5) + container border / shadow approximation. */
+const APPENDIX_CONTAINER_PADDING_PX = 12;
+/** Spacing between the appendix and the node body (`my-1` / `mx-1`). */
+const APPENDIX_GAP_PX = 8;
+
+function countLines(value: string): number {
+  // `\n` separator: empty string → 1 line, "a\nb" → 2 lines.
+  let lines = 1;
+  for (let i = 0; i < value.length; i++) {
+    if (value.charCodeAt(i) === 10) lines++;
+  }
+  return lines;
+}
+
+/**
+ * Pixel-height estimate for an appendix rendered with these entries. Pure
+ * function — independent of DOM or React. Used by the layout pipeline to
+ * inflate node bounds before running ELK so the layout reserves space for
+ * the appendix and adjacent nodes don't visually collide with it.
+ *
+ * Returns `0` when there are no entries (no appendix renders).
+ */
+export function estimateAppendixHeight(entries: readonly AppendixEntry[]): number {
+  if (entries.length === 0) return 0;
+  let total = APPENDIX_CONTAINER_PADDING_PX + APPENDIX_GAP_PX;
+  for (const entry of entries) {
+    total += APPENDIX_ROW_OVERHEAD_PX;
+    if (entry.type === "pre") {
+      total += countLines(entry.value) * APPENDIX_PRE_LINE_HEIGHT_PX;
+    } else {
+      total += APPENDIX_TEXT_ROW_HEIGHT_PX;
+    }
+  }
+  return total;
+}
+
+/**
+ * Builds the appendix-aware height map for a set of nodes. Used by the
+ * layout pipeline so the canvas is pre-spaced for *any* node that *might*
+ * show an appendix — toggling appendix visibility never restructures the
+ * layout, only swaps visibility. This is the "Option D" (pre-reserved)
+ * policy: visibility is purely presentational; layout is determined by
+ * the data shape.
+ *
+ * Nodes without appendix entries are absent from the returned map, so
+ * ELK keeps them at the default {@link NODE_HEIGHT}. The function is
+ * pure: same nodes in, same heights out, independent of toggle state.
+ */
+export function computeAppendixHeights(
+  nodes: ReadonlyArray<{ id: string; data?: unknown }>,
+): Map<string, number> {
+  const heights = new Map<string, number>();
+  for (const node of nodes) {
+    const h = estimateAppendixHeight(extractAppendixEntries(node.data));
+    if (h > 0) heights.set(node.id, h);
+  }
+  return heights;
+}

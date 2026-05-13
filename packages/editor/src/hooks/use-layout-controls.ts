@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSnapshot } from "valtio";
 import { useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
 import { applyElkLayout } from "com.db.tws.xsight.flow.core";
+import { computeAppendixHeights } from "com.db.tws.xsight.flow.components";
 import { flowState, setNodePositions, capturePristine } from "../stores/flow.store";
 import {
   layoutState,
@@ -18,12 +19,19 @@ function deferTwoFrames(fn: () => void) {
 
 /**
  * Reads layout direction + node spacing from {@link layoutState}, runs
- * ELK whenever either changes (or nodes are first loaded), writes the
+ * ELK whenever direction, spacing, or the node set changes, writes the
  * resulting positions back to the flow store, asks React Flow to
- * re-measure each node's handle positions (so edges re-route to the new
- * top/bottom handles in vertical mode and left/right in horizontal),
- * and fits the viewport so the user always sees the freshly laid graph
- * after a direction toggle.
+ * re-measure each node's handle positions on direction change, and
+ * fits the viewport after a direction toggle.
+ *
+ * **Appendix-aware layout (pre-reserved policy)**: the layout always
+ * reserves room for the appendix of every node whose `data` contains
+ * appendix entries — regardless of whether the appendix is currently
+ * visible. Toggling appendix visibility is purely presentational and
+ * never restructures the layout, so the canvas stays stable across
+ * user toggles. The trade-off (nodes with entries always have a
+ * reserved gap below them) is a deliberate UX choice; see
+ * doc/architecture.md.
  */
 export function useLayoutControls() {
   const flowSnap = useSnapshot(flowState);
@@ -43,6 +51,10 @@ export function useLayoutControls() {
     };
   }, []);
 
+  // Pre-reserved appendix heights — pure function of the node set. Same
+  // input → same map regardless of toggle state.
+  const appendixHeights = useMemo(() => computeAppendixHeights(flowSnap.nodes), [flowSnap.nodes]);
+
   const runLayout = useCallback(
     async (nextDirection: typeof layoutSnap.direction, nextSpacing: number) => {
       if (flowState.nodes.length === 0) return;
@@ -50,13 +62,14 @@ export function useLayoutControls() {
       try {
         const positioned = await applyElkLayout(flowState.nodes, flowState.edges, nextDirection, {
           nodeSpacing: nextSpacing,
+          nodeHeightOverrides: appendixHeights,
         });
         setNodePositions(positioned);
       } finally {
         setPending(false);
       }
     },
-    [],
+    [appendixHeights],
   );
 
   const onDirectionChange = useCallback((next: typeof layoutSnap.direction) => {
@@ -78,10 +91,11 @@ export function useLayoutControls() {
       capturePristine();
       captureInitialLayout();
     });
+    // run-once on first node load — initialAppliedRef guards re-entry;
+    // direction / spacing changes are handled by the effect below.
   }, [flowSnap.nodes.length, runLayout]);
 
-  // Re-layout whenever direction or spacing changes (from any source —
-  // user toggle, slider, or `resetLayout` via Discard).
+  // Re-layout whenever direction or spacing changes.
   useEffect(() => {
     if (!initialAppliedRef.current) return;
     if (

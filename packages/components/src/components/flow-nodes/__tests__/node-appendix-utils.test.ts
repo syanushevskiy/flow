@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   extractAppendixEntries,
   isAppendixEntry,
+  estimateAppendixHeight,
+  computeAppendixHeights,
   type AppendixEntry,
 } from "../node-appendix.utils";
 
@@ -66,5 +68,91 @@ describe("extractAppendixEntries", () => {
 
   it("returns empty when no fields match", () => {
     expect(extractAppendixEntries({ a: 1, b: "x", c: { foo: 2 } })).toEqual([]);
+  });
+});
+
+describe("estimateAppendixHeight", () => {
+  it("returns 0 for empty entries", () => {
+    expect(estimateAppendixHeight([])).toBe(0);
+  });
+
+  it("returns a positive height for a single text row", () => {
+    const h = estimateAppendixHeight([{ label: "ID", value: "x", type: "text" }]);
+    expect(h).toBeGreaterThan(0);
+  });
+
+  it("text rows have a fixed height per row, independent of value length", () => {
+    const a = estimateAppendixHeight([{ label: "A", value: "short", type: "text" }]);
+    const b = estimateAppendixHeight([
+      { label: "A", value: "a much longer value that wraps somewhere", type: "text" },
+    ]);
+    expect(a).toBe(b);
+  });
+
+  it("pre rows scale with the number of newlines", () => {
+    const oneLine = estimateAppendixHeight([{ label: "SQL", value: "SELECT 1", type: "pre" }]);
+    const threeLines = estimateAppendixHeight([
+      { label: "SQL", value: "SELECT 1\nFROM t\nWHERE x", type: "pre" },
+    ]);
+    expect(threeLines).toBeGreaterThan(oneLine);
+  });
+
+  it("totals additively across multiple entries", () => {
+    const one = estimateAppendixHeight([{ label: "A", value: "x", type: "text" }]);
+    const two = estimateAppendixHeight([
+      { label: "A", value: "x", type: "text" },
+      { label: "B", value: "y", type: "text" },
+    ]);
+    expect(two).toBeGreaterThan(one);
+  });
+
+  it("strictly positive for any non-empty input (so ELK reserves space)", () => {
+    expect(estimateAppendixHeight([{ label: "L", value: "v", type: "text" }])).toBeGreaterThan(0);
+    expect(estimateAppendixHeight([{ label: "L", value: "", type: "pre" }])).toBeGreaterThan(0);
+  });
+});
+
+describe("computeAppendixHeights (pre-reserved layout policy)", () => {
+  it("returns empty map for empty input", () => {
+    expect(computeAppendixHeights([]).size).toBe(0);
+  });
+
+  it("omits nodes that have no appendix entries", () => {
+    const heights = computeAppendixHeights([
+      { id: "a", data: {} },
+      { id: "b", data: { action: "x" } },
+    ]);
+    expect(heights.size).toBe(0);
+  });
+
+  it("includes only nodes whose data has at least one entry", () => {
+    const heights = computeAppendixHeights([
+      { id: "a", data: { foo: "bar" } }, // no entries
+      {
+        id: "b",
+        data: { id: { label: "ID", value: "x", type: "text" } as AppendixEntry },
+      },
+      {
+        id: "c",
+        data: { sql: { label: "SQL", value: "SELECT 1\nFROM t", type: "pre" } as AppendixEntry },
+      },
+    ]);
+    expect(heights.has("a")).toBe(false);
+    expect(heights.get("b")).toBeGreaterThan(0);
+    expect(heights.get("c")).toBeGreaterThan(0);
+    // Pre row with newlines must reserve more than a single text row.
+    expect(heights.get("c")).toBeGreaterThan(heights.get("b") ?? 0);
+  });
+
+  it("is purely a function of the node set (no toggle / visibility input)", () => {
+    const nodes = [
+      {
+        id: "a",
+        data: { id: { label: "ID", value: "x", type: "text" } as AppendixEntry },
+      },
+    ];
+    const a = computeAppendixHeights(nodes);
+    const b = computeAppendixHeights(nodes);
+    expect(a).toEqual(b);
   });
 });
