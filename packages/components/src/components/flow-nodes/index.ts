@@ -66,9 +66,20 @@ export {
   type AppendixContextValue,
 } from "./appendix-context";
 export { NodeAppendix, type NodeAppendixProps, type AppendixPosition } from "./node-appendix";
-export { type AppendixEntry, isAppendixEntry, extractAppendixEntries } from "./node-appendix.utils";
+export {
+  type AppendixEntry,
+  type AppendixBoundsArgs,
+  type AppendixBounds,
+  isAppendixEntry,
+  extractAppendixEntries,
+  estimateAppendixHeight,
+  computeAppendixHeights,
+  computeAppendixBounds,
+  RING_CLEARANCE_PX,
+} from "./node-appendix.utils";
 export { NodeAppendixList, type NodeAppendixListProps } from "./node-appendix-list";
 export { NodeAppendixToggle, type NodeAppendixToggleProps } from "./node-appendix-toggle";
+export { tokenizeSql, SQL_TOKEN_CLASSES, type SqlToken, type SqlTokenKind } from "./tokenize-sql";
 
 export const nodeTypes = {
   initiation: InitiationNode,

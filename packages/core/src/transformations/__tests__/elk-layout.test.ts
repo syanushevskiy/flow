@@ -1,11 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
 const lastLayoutOptions: { current: Record<string, string> } = { current: {} };
+const lastChildren: { current: { id: string; width: number; height: number }[] } = { current: [] };
 
 vi.mock("elkjs/lib/elk.bundled.js", () => ({
   default: class ElkStub {
-    async layout(graph: { layoutOptions: Record<string, string>; children: { id: string }[] }) {
+    async layout(graph: {
+      layoutOptions: Record<string, string>;
+      children: { id: string; width: number; height: number }[];
+    }) {
       lastLayoutOptions.current = graph.layoutOptions;
+      lastChildren.current = graph.children;
       const direction = graph.layoutOptions["elk.direction"];
       const yBase = direction === "DOWN" ? 50 : 0;
       return {
@@ -81,5 +86,63 @@ describe("applyElkLayout", () => {
 
   it("MIN_NODE_SPACING is at least 80 (twice the historical default of 40)", () => {
     expect(MIN_NODE_SPACING).toBeGreaterThanOrEqual(80);
+  });
+
+  describe("nodeHeightOverrides", () => {
+    it("inflates ELK child height by the override (without overrides → base NODE_HEIGHT)", async () => {
+      await applyElkLayout(sampleNodes, sampleEdges);
+      const childA = lastChildren.current.find((c) => c.id === "a");
+      const baseHeight = childA?.height;
+      expect(baseHeight).toBeGreaterThan(0);
+
+      await applyElkLayout(sampleNodes, sampleEdges, "horizontal", {
+        nodeHeightOverrides: new Map([["a", 120]]),
+      });
+      const inflatedA = lastChildren.current.find((c) => c.id === "a");
+      expect(inflatedA?.height).toBe((baseHeight ?? 0) + 120);
+    });
+
+    it("only inflates listed nodes; others keep base height", async () => {
+      await applyElkLayout(sampleNodes, sampleEdges, "horizontal", {
+        nodeHeightOverrides: new Map([["a", 80]]),
+      });
+      const a = lastChildren.current.find((c) => c.id === "a");
+      const b = lastChildren.current.find((c) => c.id === "b");
+      expect(a?.height).toBeGreaterThan(b?.height ?? 0);
+      expect(b?.height).toBeGreaterThan(0);
+    });
+
+    it("empty override map matches default behavior", async () => {
+      await applyElkLayout(sampleNodes, sampleEdges, "horizontal", {
+        nodeHeightOverrides: new Map(),
+      });
+      const a = lastChildren.current.find((c) => c.id === "a");
+      const b = lastChildren.current.find((c) => c.id === "b");
+      expect(a?.height).toBe(b?.height);
+    });
+  });
+
+  describe("nodeWidthOverrides (axis-aware appendix for vertical layout)", () => {
+    it("inflates ELK child width by the override (base + override)", async () => {
+      await applyElkLayout(sampleNodes, sampleEdges);
+      const baseWidth = lastChildren.current.find((c) => c.id === "a")?.width ?? 0;
+      await applyElkLayout(sampleNodes, sampleEdges, "vertical", {
+        nodeWidthOverrides: new Map([["a", 120]]),
+      });
+      const inflated = lastChildren.current.find((c) => c.id === "a");
+      expect(inflated?.width).toBe(baseWidth + 120);
+    });
+
+    it("width and height overrides compose independently", async () => {
+      await applyElkLayout(sampleNodes, sampleEdges, "vertical", {
+        nodeWidthOverrides: new Map([["a", 100]]),
+        nodeHeightOverrides: new Map([["a", 50]]),
+      });
+      const baseW = lastChildren.current.find((c) => c.id === "b")?.width ?? 0;
+      const baseH = lastChildren.current.find((c) => c.id === "b")?.height ?? 0;
+      const a = lastChildren.current.find((c) => c.id === "a");
+      expect(a?.width).toBe(baseW + 100);
+      expect(a?.height).toBe(baseH + 50);
+    });
   });
 });
