@@ -53,6 +53,11 @@ export { FailedInsetNode } from "./failed-inset-node";
 
 // Context
 export { NodeActionContext, useNodeActions, type NodeActionCallbacks } from "./node-action-context";
+export {
+  HandleOrientationContext,
+  useHandleOrientation,
+  type HandleOrientation,
+} from "./handle-orientation-context";
 
 export const nodeTypes = {
   initiation: InitiationNode,

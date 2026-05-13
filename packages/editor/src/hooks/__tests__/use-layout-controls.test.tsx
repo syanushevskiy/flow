@@ -1,0 +1,92 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { useLayoutControls } from "../use-layout-controls";
+import { flowState, resetFlow } from "../../stores/flow.store";
+
+const applyElkLayoutMock = vi.fn();
+
+vi.mock("com.db.tws.xsight.flow.core", async () => {
+  const actual = await vi.importActual<typeof import("com.db.tws.xsight.flow.core")>(
+    "com.db.tws.xsight.flow.core",
+  );
+  return {
+    ...actual,
+    applyElkLayout: (...args: unknown[]) => applyElkLayoutMock(...args),
+  };
+});
+
+beforeEach(() => {
+  resetFlow();
+  applyElkLayoutMock.mockReset();
+});
+
+afterEach(() => {
+  vi.clearAllMocks();
+});
+
+describe("useLayoutControls", () => {
+  it("defaults direction to horizontal", () => {
+    const { result } = renderHook(() => useLayoutControls());
+    expect(result.current.direction).toBe("horizontal");
+  });
+
+  it("defaults nodeSpacing to MIN_NODE_SPACING (80)", () => {
+    const { result } = renderHook(() => useLayoutControls());
+    expect(result.current.nodeSpacing).toBe(80);
+  });
+
+  it("re-runs ELK with new spacing when changed", async () => {
+    applyElkLayoutMock.mockResolvedValue([]);
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    const { result } = renderHook(() => useLayoutControls());
+    await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      result.current.onNodeSpacingChange(160);
+    });
+    await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(2));
+    expect(result.current.nodeSpacing).toBe(160);
+    expect(applyElkLayoutMock.mock.calls[1][3]).toEqual({ nodeSpacing: 160 });
+  });
+
+  it("runs ELK once when nodes first appear", async () => {
+    applyElkLayoutMock.mockResolvedValue([
+      { id: "a", type: "regular", position: { x: 10, y: 20 }, data: {} },
+    ]);
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    renderHook(() => useLayoutControls());
+    await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+    const call = applyElkLayoutMock.mock.calls[0];
+    expect(call[0]).toHaveLength(1);
+    expect(call[0][0]).toMatchObject({ id: "a" });
+    expect(call[2]).toBe("horizontal");
+  });
+
+  it("does not run ELK when there are no nodes", () => {
+    renderHook(() => useLayoutControls());
+    expect(applyElkLayoutMock).not.toHaveBeenCalled();
+  });
+
+  it("re-runs ELK and updates direction when toggled", async () => {
+    applyElkLayoutMock.mockResolvedValue([]);
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    const { result } = renderHook(() => useLayoutControls());
+    await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      result.current.onDirectionChange("vertical");
+    });
+    await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(2));
+    expect(result.current.direction).toBe("vertical");
+    expect(applyElkLayoutMock.mock.calls[1][2]).toBe("vertical");
+  });
+
+  it("writes returned positions back to the store", async () => {
+    applyElkLayoutMock.mockResolvedValue([
+      { id: "a", type: "regular", position: { x: 42, y: 7 }, data: {} },
+    ]);
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    renderHook(() => useLayoutControls());
+    await waitFor(() =>
+      expect(flowState.nodes.find((n) => n.id === "a")?.position).toEqual({ x: 42, y: 7 }),
+    );
+  });
+});

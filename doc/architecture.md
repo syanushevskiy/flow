@@ -97,6 +97,7 @@ Framework-agnostic shared logic. Has **zero** React or UI dependencies.
   - `computeAutoFitViewport(nodes)` — calculates viewport to fit all nodes.
   - `deriveFlowState(hierarchy)` — orchestrates all transformations, returning `{ nodes, edges, viewport }`.
 - Edges, viewport, and positions are **derived automatically** from the hierarchy. Hosts may optionally provide explicit edges and viewport via `FlowData` to override the derived values.
+- **`applyElkLayout(nodes, edges, direction, options?)`** — async graph layout via `elkjs` (layered algorithm, `"horizontal"` or `"vertical"`). `options.nodeSpacing` controls inter-node spacing (between-layer spacing is `nodeSpacing * 2`); clamped to `MIN_NODE_SPACING` (80 px). `elkjs` is lazy-imported so consumers that never call this function pay no bundle cost. Used by the editor to lay out DAGs cleanly when the host's positions would otherwise overlap.
 - Shared error types.
 
 ### `packages/client` — Host-Side Library
@@ -143,7 +144,8 @@ The full editor runtime that runs inside the iframe. Depends on `api`, `core`, `
   - `AuditService` — enterprise audit logging.
 - **`EditorProvider`** — React provider that creates `MessageReceiverService`, wires incoming messages to stores, sends `FLOW_LOADED` on mount.
 - **UI Components:** `EditorToolbar`, `EditorSidebar`, `FlowCanvas`.
-- **Hooks:** `useInternalFlow`, `useEditor`, `useHistory`, `useEditorToolbar`, `useEditorSidebar`.
+- **Hooks:** `useInternalFlow`, `useEditor`, `useHistory`, `useEditorToolbar`, `useEditorSidebar`, `useLayoutControls` (drives `applyElkLayout`; horizontal by default, applied once on first data load), `usePreventNodeCollision` (uses React Flow's built-in `getIntersectingNodes` AABB to revert a drop that lands on another node), `useDiscardChanges` (powers the "Discard changes" toolbar button; restores the pristine snapshot captured at data-load time).
+- **Discard policy**: "Discard changes" restores graph data only (nodes, edges, viewport, selection). Layout direction and node spacing are treated as session-local viewport preferences — they persist across a Discard. The pristine snapshot is captured by `setFlowData` / `setHierarchy` and again once by `useLayoutControls` after the initial auto-layout, so the post-ELK positions become the official starting state.
 
 ### `packages/components` — UI Component Library
 
@@ -151,6 +153,8 @@ Shared UI component library. Depends on `core` and `@xyflow/react`. Uses **shadc
 
 - All shadcn/ui base components (Button, Input, Label, Separator, Slider, Dialog, Command, Tooltip, DropdownMenu).
 - **React Flow controls** vendored from `ui.reactflow.dev`: `ZoomSlider` (zoom in/out/fit + slider), `NodeSearch` / `NodeSearchDialog` (Cmd/Ctrl+K palette), with the `useNodeSearchDialog` hook owning the keyboard shortcut. Provenance comments at the top of each vendored file name the registry URL and list local modifications.
+- **`LayoutControls`** — horizontal/vertical toggle panel + a node-spacing slider for the ELK layout (`applyElkLayout` lives in `core`). Active direction is reflected via `aria-pressed`; the slider is bounded by `MIN_NODE_SPACING` (80) and `MAX_NODE_SPACING` (240) in steps of `NODE_SPACING_STEP` (20).
+- **`HandleOrientationContext` / `useHandleOrientation`** — context-driven `target` / `source` `Position` pair so React Flow handles re-anchor to top/bottom in vertical layouts and left/right in horizontal layouts. The editor wraps the canvas in `<HandleOrientationContext.Provider value={direction}>` so the direction flows alongside `LayoutControls` toggles without each node having to subscribe to a store.
 - **Custom React Flow node types**: `InitiationNode` (green, start), `RegularNode` (default), `EndingNode` (red, end) — all wrapped by a shared `BaseNode`.
 - **AnimatedEdge** — custom React Flow edge with animated dashed stroke.
 - `nodeTypes` and `edgeTypes` maps for React Flow registration.
@@ -348,19 +352,20 @@ D --> A
 
 ## Build and Tooling
 
-| Concern           | Tool                                              |
-| ----------------- | ------------------------------------------------- |
-| Package manager   | pnpm (workspace protocol)                         |
-| Build             | Vite (apps), tsup (packages)                      |
-| Language          | TypeScript (strict mode)                          |
-| UI framework      | React                                             |
-| State management  | Valtio (editor internals)                         |
-| Component library | shadcn/ui + cmdk (command palette) + Radix Dialog |
-| Styling           | Tailwind CSS v4 + tw-animate-css                  |
-| Validation        | Zod (editor internals)                            |
-| Linting           | ESLint                                            |
-| Formatting        | Prettier                                          |
-| Flow rendering    | React Flow (@xyflow/react)                        |
-| Component docs    | Storybook                                         |
-| E2E testing       | Playwright + playwright-bdd                       |
-| Testing           | Vitest + React Testing Library                    |
+| Concern           | Tool                                                 |
+| ----------------- | ---------------------------------------------------- |
+| Package manager   | pnpm (workspace protocol)                            |
+| Build             | Vite (apps), tsup (packages)                         |
+| Language          | TypeScript (strict mode)                             |
+| UI framework      | React                                                |
+| State management  | Valtio (editor internals)                            |
+| Component library | shadcn/ui + cmdk (command palette) + Radix Dialog    |
+| Styling           | Tailwind CSS v4 + tw-animate-css                     |
+| Validation        | Zod (editor internals)                               |
+| Linting           | ESLint                                               |
+| Formatting        | Prettier                                             |
+| Flow rendering    | React Flow (@xyflow/react)                           |
+| Graph layout      | elkjs (lazy-imported in `core` for `applyElkLayout`) |
+| Component docs    | Storybook                                            |
+| E2E testing       | Playwright + playwright-bdd                          |
+| Testing           | Vitest + React Testing Library                       |

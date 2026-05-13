@@ -42,6 +42,9 @@
   "peerDependencies": {
     "com.db.tws.xsight.flow.api": "workspace:*"
   },
+  "dependencies": {
+    "elkjs": "0.9.3"
+  },
   "devDependencies": {
     "com.db.tws.xsight.flow.api": "workspace:*",
     "tsup": "8.4.0",

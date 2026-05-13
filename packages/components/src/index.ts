@@ -15,6 +15,7 @@ export { Label } from "./components/label";
 export { Separator } from "./components/separator";
 export { Slider } from "./components/slider";
 export { ZoomSlider } from "./components/zoom-slider";
+export { LayoutControls, type LayoutControlsProps } from "./components/layout-controls";
 export {
   Dialog,
   DialogPortal,
@@ -87,6 +88,8 @@ export {
   SuccessNode,
   NodeActionContext,
   useNodeActions,
+  HandleOrientationContext,
+  useHandleOrientation,
   createFlowNode,
   nodeTypes,
 } from "./components/flow-nodes";
@@ -97,6 +100,7 @@ export type {
   RingWaveData,
   NodeActionCallbacks,
   FlowNodeConfig,
+  HandleOrientation,
 } from "./components/flow-nodes";
 
 // Edge types (React Flow)

@@ -3,6 +3,7 @@ import {
   Hand,
   Undo2,
   Redo2,
+  RotateCcw,
   ZoomIn,
   ZoomOut,
   Maximize,
@@ -13,6 +14,12 @@ import {
 } from "lucide-react";
 import {
   Button,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
   Separator,
   Tooltip,
   TooltipTrigger,
@@ -22,6 +29,7 @@ import {
   surfaceVariants,
 } from "com.db.tws.xsight.flow.components";
 import { useEditorToolbar } from "../hooks/use-editor-toolbar";
+import { useDiscardChanges } from "../hooks/use-discard-changes";
 
 function ToolbarButton({
   tooltip,
@@ -69,6 +77,7 @@ export function EditorToolbar() {
     saveAndSendEvent,
     addNode,
   } = useEditorToolbar();
+  const discard = useDiscardChanges();
 
   return (
     <TooltipProvider>
@@ -93,6 +102,28 @@ export function EditorToolbar() {
         <ToolbarButton tooltip="Redo" onClick={redo} disabled={!canRedo}>
           <Redo2 className="h-4 w-4" />
         </ToolbarButton>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => discard.onOpenChange(true)}
+              disabled={!discard.isDirty}
+              aria-label="Discard changes"
+              className="relative"
+            >
+              <RotateCcw className="h-4 w-4" />
+              {discard.isDirty && (
+                <span
+                  aria-hidden="true"
+                  data-testid="discard-dirty-dot"
+                  className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-destructive"
+                />
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Discard changes</TooltipContent>
+        </Tooltip>
         <Separator orientation="vertical" className="mx-1 h-6" />
         <ToolbarButton tooltip="Zoom in" onClick={zoomIn}>
           <ZoomIn className="h-4 w-4" />
@@ -126,6 +157,35 @@ export function EditorToolbar() {
           </ToolbarButton>
         )}
       </div>
+      <Dialog open={discard.open} onOpenChange={discard.onOpenChange}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Discard all changes?</DialogTitle>
+            <DialogDescription>
+              The flow will be restored to its originally loaded state. Any changes since the flow
+              was loaded — node edits, moves, additions, deletions — will be permanently lost. This
+              action cannot be undone.
+            </DialogDescription>
+            {discard.isEditMode && discard.isDirty && (
+              <DialogDescription
+                data-testid="discard-edit-mode-warning"
+                className="text-destructive"
+              >
+                You are in edit mode with unsaved work. Use Save first if you want to keep these
+                changes.
+              </DialogDescription>
+            )}
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => discard.onOpenChange(false)}>
+              Keep editing
+            </Button>
+            <Button variant="destructive" onClick={discard.onConfirm}>
+              Discard changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </TooltipProvider>
   );
 }

@@ -14,11 +14,19 @@ import {
   type EdgeChange,
 } from "@xyflow/react";
 
+interface PristineSnapshot {
+  nodes: FixedLayoutNode[];
+  edges: FlowEdge[];
+  viewport: Viewport;
+}
+
 export interface FlowState {
   nodes: FixedLayoutNode[];
   edges: FlowEdge[];
   viewport: Viewport;
   selectedNodeIds: string[];
+  /** Snapshot of the originally loaded data (server payload or hierarchy). Null until first load. */
+  pristine: PristineSnapshot | null;
 }
 
 export const flowState = proxy<FlowState>({
@@ -26,7 +34,84 @@ export const flowState = proxy<FlowState>({
   edges: [],
   viewport: { x: 0, y: 0, zoom: 1 },
   selectedNodeIds: [],
+  pristine: null,
 });
+
+// React Flow mutates these on every interaction (selection, measurement,
+// drag-in-progress). They're presentational, not semantic — exclude them
+// from the dirty check so simply clicking a node doesn't count as a change.
+const VOLATILE_NODE_FIELDS = new Set([
+  "selected",
+  "dragging",
+  "width",
+  "height",
+  "measured",
+  "resizing",
+  "positionAbsolute",
+]);
+
+function stripVolatile<T extends object>(node: T): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const k of Object.keys(node)) {
+    if (!VOLATILE_NODE_FIELDS.has(k)) out[k] = (node as Record<string, unknown>)[k];
+  }
+  return out;
+}
+
+/**
+ * Structural digest used for the dirty check. JSON.stringify is fine here:
+ * flows are small (typically < 200 nodes), the comparison runs on user
+ * toolbar render — not in a hot loop — and the implementation is the most
+ * boring possible thing. If we ever need to compare on every node change,
+ * swap to a streaming hash; do not optimise this until a profile says so.
+ */
+const fingerprint = <T extends object>(xs: readonly T[]): string =>
+  JSON.stringify(xs.map(stripVolatile));
+
+/** Compares current nodes+edges with the pristine snapshot. Viewport, selection, and other volatile per-render fields are excluded — only semantic changes count. */
+export function getIsDirty(state: FlowState): boolean {
+  if (!state.pristine) return state.nodes.length > 0 || state.edges.length > 0;
+  return (
+    fingerprint(state.nodes) !== fingerprint(state.pristine.nodes) ||
+    fingerprint(state.edges) !== fingerprint(state.pristine.edges)
+  );
+}
+
+/** Structural deep clone via JSON. Caller is responsible for ensuring the input is JSON-serialisable. */
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+/**
+ * Snapshots the current nodes/edges/viewport as the new "pristine" baseline
+ * — the state Discard Changes restores to.
+ *
+ * Contract: there are exactly two callers — {@link setFlowData} /
+ * {@link setHierarchy} (initial data load) and `useLayoutControls` (once,
+ * after the initial auto-layout completes, so post-ELK positions become the
+ * official starting state). Do not add new callers without thinking through
+ * what users would expect "discard" to restore to after that mutation.
+ */
+export function capturePristine() {
+  flowState.pristine = {
+    nodes: clone(flowState.nodes as FixedLayoutNode[]),
+    edges: clone(flowState.edges as FlowEdge[]),
+    viewport: { ...flowState.viewport },
+  };
+}
+
+/**
+ * Restores the originally loaded flow data ({@link setFlowData} / {@link setHierarchy}).
+ * When no pristine snapshot exists (never loaded), falls back to {@link resetFlow}.
+ */
+export function restorePristine() {
+  if (!flowState.pristine) {
+    resetFlow();
+    return;
+  }
+  flowState.nodes = clone(flowState.pristine.nodes as FixedLayoutNode[]);
+  flowState.edges = clone(flowState.pristine.edges as FlowEdge[]);
+  flowState.viewport = { ...flowState.pristine.viewport };
+  flowState.selectedNodeIds = [];
+}
 
 export function getSelectedNodes(state: FlowState): FixedLayoutNode[] {
   const selected = new Set(state.selectedNodeIds);
@@ -38,6 +123,7 @@ export function setHierarchy(hierarchy: HierarchyNode[]) {
   flowState.nodes = derived.nodes;
   flowState.edges = derived.edges;
   flowState.viewport = derived.viewport;
+  capturePristine();
 }
 
 /**
@@ -54,6 +140,7 @@ export function setFlowData(flowData: FlowData) {
     }));
     flowState.edges = flowData.edges ?? [];
     flowState.viewport = flowData.viewport ?? { x: 0, y: 0, zoom: 1 };
+    capturePristine();
     return;
   }
 
@@ -61,6 +148,7 @@ export function setFlowData(flowData: FlowData) {
   flowState.nodes = derived.nodes;
   flowState.edges = flowData.edges ?? derived.edges;
   flowState.viewport = flowData.viewport ?? derived.viewport;
+  capturePristine();
 }
 
 export function addNode(node: FixedLayoutNode) {
@@ -76,6 +164,14 @@ export function removeNode(nodeId: string) {
 export function updateNodePosition(nodeId: string, position: { x: number; y: number }) {
   const node = flowState.nodes.find((n) => n.id === nodeId);
   if (node) node.position = position;
+}
+
+export function setNodePositions(positionedNodes: FixedLayoutNode[]) {
+  const byId = new Map(positionedNodes.map((n) => [n.id, n.position]));
+  flowState.nodes = flowState.nodes.map((n) => {
+    const next = byId.get(n.id);
+    return next ? { ...n, position: next } : n;
+  });
 }
 
 export function updateNodeData(nodeId: string, data: Partial<Record<string, unknown>>) {
@@ -146,4 +242,5 @@ export function resetFlow() {
   flowState.edges = [];
   flowState.viewport = { x: 0, y: 0, zoom: 1 };
   flowState.selectedNodeIds = [];
+  flowState.pristine = null;
 }

@@ -1,7 +1,8 @@
-import { forwardRef } from "react";
+import { forwardRef, type CSSProperties } from "react";
 import { Handle, Position } from "@xyflow/react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useHandleOrientation } from "./handle-orientation-context";
 
 /** Variants for the root node container. */
 export const baseNodeVariants = cva(
@@ -31,14 +32,28 @@ export interface NodePrimitiveProps extends React.HTMLAttributes<HTMLDivElement>
   nodeId: string;
   /** Whether the node is currently selected in the flow. */
   selected?: boolean;
-  /** Show the right-side source handle. */
+  /** Show the source handle (right in horizontal, bottom in vertical). */
   showSourceHandle?: boolean;
-  /** Show the left-side target handle. */
+  /** Show the target handle (left in horizontal, top in vertical). */
   showTargetHandle?: boolean;
   /** Pixel offset applied to handles (e.g. to clear a status ring). */
   handleOffset?: number;
   /** Visual variant controlling the node's border accent. */
   variant?: VariantProps<typeof baseNodeVariants>["variant"];
+}
+
+function offsetStyle(position: Position, offset: number): CSSProperties | undefined {
+  if (!offset) return undefined;
+  switch (position) {
+    case Position.Left:
+      return { left: -offset };
+    case Position.Right:
+      return { right: -offset };
+    case Position.Top:
+      return { top: -offset };
+    case Position.Bottom:
+      return { bottom: -offset };
+  }
 }
 
 export const NodePrimitive = forwardRef<HTMLDivElement, NodePrimitiveProps>(
@@ -57,6 +72,8 @@ export const NodePrimitive = forwardRef<HTMLDivElement, NodePrimitiveProps>(
     },
     ref,
   ) => {
+    const { target, source } = useHandleOrientation();
+
     return (
       <div
         ref={ref}
@@ -68,21 +85,13 @@ export const NodePrimitive = forwardRef<HTMLDivElement, NodePrimitiveProps>(
         {...rest}
       >
         {showTargetHandle && (
-          <Handle
-            type="target"
-            position={Position.Left}
-            style={handleOffset ? { left: -handleOffset } : undefined}
-          />
+          <Handle type="target" position={target} style={offsetStyle(target, handleOffset)} />
         )}
 
         {children}
 
         {showSourceHandle && (
-          <Handle
-            type="source"
-            position={Position.Right}
-            style={handleOffset ? { right: -handleOffset } : undefined}
-          />
+          <Handle type="source" position={source} style={offsetStyle(source, handleOffset)} />
         )}
       </div>
     );
