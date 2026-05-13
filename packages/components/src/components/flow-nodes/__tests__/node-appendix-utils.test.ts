@@ -4,6 +4,7 @@ import {
   isAppendixEntry,
   estimateAppendixHeight,
   computeAppendixHeights,
+  computeAppendixBounds,
   type AppendixEntry,
 } from "../node-appendix.utils";
 
@@ -165,5 +166,93 @@ describe("computeAppendixHeights (pre-reserved layout policy)", () => {
     const a = computeAppendixHeights(nodes);
     const b = computeAppendixHeights(nodes);
     expect(a).toEqual(b);
+  });
+});
+
+describe("computeAppendixBounds (axis-aware)", () => {
+  const nodeWidth = 200;
+  const nodeHeight = 80;
+  const sql10: AppendixEntry = {
+    label: "SQL",
+    value: "L1\nL2\nL3\nL4\nL5\nL6\nL7\nL8\nL9\nL10",
+    type: "pre",
+  };
+  const shortText: AppendixEntry = { label: "ID", value: "x", type: "text" };
+  const nodesWithMixed = [
+    { id: "a", data: { sql: sql10 } }, // tall appendix
+    { id: "b", data: { id: shortText } }, // short appendix
+    { id: "c", data: {} }, // no appendix
+  ];
+
+  it("horizontal: inflates HEIGHT only (appendix below node)", () => {
+    const { widthOverrides, heightOverrides } = computeAppendixBounds({
+      nodes: nodesWithMixed,
+      direction: "horizontal",
+      nodeWidth,
+      nodeHeight,
+    });
+    expect(widthOverrides.size).toBe(0);
+    expect(heightOverrides.get("a")).toBeGreaterThan(0);
+    expect(heightOverrides.get("b")).toBeGreaterThan(0);
+    expect(heightOverrides.has("c")).toBe(false);
+  });
+
+  it("vertical: inflates WIDTH for every entry-bearing node (appendix on the right)", () => {
+    const { widthOverrides } = computeAppendixBounds({
+      nodes: nodesWithMixed,
+      direction: "vertical",
+      nodeWidth,
+      nodeHeight,
+    });
+    // Both entry-bearing nodes get a width inflation regardless of appendix size.
+    expect(widthOverrides.get("a")).toBeGreaterThanOrEqual(nodeWidth);
+    expect(widthOverrides.get("b")).toBeGreaterThanOrEqual(nodeWidth);
+    expect(widthOverrides.has("c")).toBe(false);
+  });
+
+  it("vertical: inflates HEIGHT only when appendix overhangs the node", () => {
+    const { heightOverrides } = computeAppendixBounds({
+      nodes: nodesWithMixed,
+      direction: "vertical",
+      nodeWidth,
+      nodeHeight,
+    });
+    // Tall (10-line pre) appendix exceeds nodeHeight=80 → overhang set.
+    expect(heightOverrides.get("a")).toBeGreaterThan(0);
+    // Short single-line text appendix is shorter than the node → no overhang.
+    expect(heightOverrides.has("b")).toBe(false);
+    expect(heightOverrides.has("c")).toBe(false);
+  });
+
+  it("vertical width inflation = nodeWidth + default sideGap (8)", () => {
+    const { widthOverrides } = computeAppendixBounds({
+      nodes: [{ id: "a", data: { id: shortText } }],
+      direction: "vertical",
+      nodeWidth: 200,
+      nodeHeight: 80,
+    });
+    expect(widthOverrides.get("a")).toBe(208);
+  });
+
+  it("sideGapPx parameter is honoured", () => {
+    const { widthOverrides } = computeAppendixBounds({
+      nodes: [{ id: "a", data: { id: shortText } }],
+      direction: "vertical",
+      nodeWidth: 200,
+      nodeHeight: 80,
+      sideGapPx: 24,
+    });
+    expect(widthOverrides.get("a")).toBe(224);
+  });
+
+  it("empty input returns empty maps", () => {
+    const b = computeAppendixBounds({
+      nodes: [],
+      direction: "vertical",
+      nodeWidth,
+      nodeHeight,
+    });
+    expect(b.widthOverrides.size).toBe(0);
+    expect(b.heightOverrides.size).toBe(0);
   });
 });

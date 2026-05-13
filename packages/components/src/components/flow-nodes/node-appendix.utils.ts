@@ -112,3 +112,59 @@ export function computeAppendixHeights(
   }
   return heights;
 }
+
+/**
+ * Inputs for {@link computeAppendixBounds}. The caller supplies node-box
+ * dimensions so this helper can stay in `components` without depending on
+ * `core` for the `NODE_WIDTH` / `NODE_HEIGHT` constants.
+ */
+export interface AppendixBoundsArgs {
+  nodes: ReadonlyArray<{ id: string; data?: unknown }>;
+  direction: "horizontal" | "vertical";
+  nodeWidth: number;
+  nodeHeight: number;
+  /** Pixel gap between the node and its side-attached appendix (matches the renderer's `mx-1`). */
+  sideGapPx?: number;
+}
+
+export interface AppendixBounds {
+  widthOverrides: Map<string, number>;
+  heightOverrides: Map<string, number>;
+}
+
+/**
+ * Pre-reserved bounding-box overhead for the layout pipeline. The
+ * appendix renders perpendicular to the edge axis:
+ *
+ *  - `"horizontal"` → appendix sits **below** the node. Inflate height
+ *    by the appendix height; width unchanged.
+ *  - `"vertical"`   → appendix sits to the **right** of the node.
+ *    Inflate width by `nodeWidth + sideGap` (the appendix block uses
+ *    `w-full` so it matches the node width). Also inflate height by
+ *    any vertical overhang when the appendix is taller than the node
+ *    body — otherwise it overflows the next layer down.
+ *
+ * Both maps are sparse: nodes without appendix entries are absent so ELK
+ * keeps them at the default box size.
+ */
+export function computeAppendixBounds(args: AppendixBoundsArgs): AppendixBounds {
+  const { nodes, direction, nodeWidth, nodeHeight, sideGapPx = 8 } = args;
+  const widthOverrides = new Map<string, number>();
+  const heightOverrides = new Map<string, number>();
+
+  for (const node of nodes) {
+    const entries = extractAppendixEntries(node.data);
+    if (entries.length === 0) continue;
+    const appendixHeight = estimateAppendixHeight(entries);
+
+    if (direction === "horizontal") {
+      heightOverrides.set(node.id, appendixHeight);
+    } else {
+      widthOverrides.set(node.id, nodeWidth + sideGapPx);
+      const overhang = appendixHeight - nodeHeight;
+      if (overhang > 0) heightOverrides.set(node.id, overhang);
+    }
+  }
+
+  return { widthOverrides, heightOverrides };
+}

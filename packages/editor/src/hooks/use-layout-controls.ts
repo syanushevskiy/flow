@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSnapshot } from "valtio";
 import { useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
-import { applyElkLayout } from "com.db.tws.xsight.flow.core";
-import { computeAppendixHeights } from "com.db.tws.xsight.flow.components";
+import { applyElkLayout, NODE_WIDTH, NODE_HEIGHT } from "com.db.tws.xsight.flow.core";
+import { computeAppendixBounds } from "com.db.tws.xsight.flow.components";
 import { flowState, setNodePositions, capturePristine } from "../stores/flow.store";
 import {
   layoutState,
@@ -27,11 +27,12 @@ function deferTwoFrames(fn: () => void) {
  * **Appendix-aware layout (pre-reserved policy)**: the layout always
  * reserves room for the appendix of every node whose `data` contains
  * appendix entries — regardless of whether the appendix is currently
- * visible. Toggling appendix visibility is purely presentational and
- * never restructures the layout, so the canvas stays stable across
- * user toggles. The trade-off (nodes with entries always have a
- * reserved gap below them) is a deliberate UX choice; see
- * doc/architecture.md.
+ * visible. The reservation is *axis-aware* — for horizontal layouts the
+ * appendix is below the node (height inflation); for vertical the
+ * appendix sits to the right (width inflation, plus a small height
+ * overhang when the appendix exceeds the node height). Toggling
+ * appendix visibility is purely presentational and never restructures
+ * the layout; the canvas stays stable across user toggles.
  */
 export function useLayoutControls() {
   const flowSnap = useSnapshot(flowState);
@@ -51,9 +52,19 @@ export function useLayoutControls() {
     };
   }, []);
 
-  // Pre-reserved appendix heights — pure function of the node set. Same
-  // input → same map regardless of toggle state.
-  const appendixHeights = useMemo(() => computeAppendixHeights(flowSnap.nodes), [flowSnap.nodes]);
+  // Pre-reserved appendix bounds — pure function of (nodes, direction).
+  // Same input → same maps regardless of toggle state. Recomputed when
+  // direction flips so width/height overrides swap to the right axis.
+  const appendixBounds = useMemo(
+    () =>
+      computeAppendixBounds({
+        nodes: flowSnap.nodes,
+        direction: layoutSnap.direction,
+        nodeWidth: NODE_WIDTH,
+        nodeHeight: NODE_HEIGHT,
+      }),
+    [flowSnap.nodes, layoutSnap.direction],
+  );
 
   const runLayout = useCallback(
     async (nextDirection: typeof layoutSnap.direction, nextSpacing: number) => {
@@ -62,14 +73,15 @@ export function useLayoutControls() {
       try {
         const positioned = await applyElkLayout(flowState.nodes, flowState.edges, nextDirection, {
           nodeSpacing: nextSpacing,
-          nodeHeightOverrides: appendixHeights,
+          nodeHeightOverrides: appendixBounds.heightOverrides,
+          nodeWidthOverrides: appendixBounds.widthOverrides,
         });
         setNodePositions(positioned);
       } finally {
         setPending(false);
       }
     },
-    [appendixHeights],
+    [appendixBounds],
   );
 
   const onDirectionChange = useCallback((next: typeof layoutSnap.direction) => {

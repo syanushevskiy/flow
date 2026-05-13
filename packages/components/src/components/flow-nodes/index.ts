@@ -68,10 +68,13 @@ export {
 export { NodeAppendix, type NodeAppendixProps, type AppendixPosition } from "./node-appendix";
 export {
   type AppendixEntry,
+  type AppendixBoundsArgs,
+  type AppendixBounds,
   isAppendixEntry,
   extractAppendixEntries,
   estimateAppendixHeight,
   computeAppendixHeights,
+  computeAppendixBounds,
 } from "./node-appendix.utils";
 export { NodeAppendixList, type NodeAppendixListProps } from "./node-appendix-list";
 export { NodeAppendixToggle, type NodeAppendixToggleProps } from "./node-appendix-toggle";

@@ -121,4 +121,28 @@ describe("applyElkLayout", () => {
       expect(a?.height).toBe(b?.height);
     });
   });
+
+  describe("nodeWidthOverrides (axis-aware appendix for vertical layout)", () => {
+    it("inflates ELK child width by the override (base + override)", async () => {
+      await applyElkLayout(sampleNodes, sampleEdges);
+      const baseWidth = lastChildren.current.find((c) => c.id === "a")?.width ?? 0;
+      await applyElkLayout(sampleNodes, sampleEdges, "vertical", {
+        nodeWidthOverrides: new Map([["a", 120]]),
+      });
+      const inflated = lastChildren.current.find((c) => c.id === "a");
+      expect(inflated?.width).toBe(baseWidth + 120);
+    });
+
+    it("width and height overrides compose independently", async () => {
+      await applyElkLayout(sampleNodes, sampleEdges, "vertical", {
+        nodeWidthOverrides: new Map([["a", 100]]),
+        nodeHeightOverrides: new Map([["a", 50]]),
+      });
+      const baseW = lastChildren.current.find((c) => c.id === "b")?.width ?? 0;
+      const baseH = lastChildren.current.find((c) => c.id === "b")?.height ?? 0;
+      const a = lastChildren.current.find((c) => c.id === "a");
+      expect(a?.width).toBe(baseW + 100);
+      expect(a?.height).toBe(baseH + 50);
+    });
+  });
 });

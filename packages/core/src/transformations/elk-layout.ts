@@ -36,6 +36,13 @@ export interface ElkLayoutOptions {
    * only; the returned `FixedLayoutNode[]` keep their original shape.
    */
   nodeHeightOverrides?: ReadonlyMap<string, number>;
+  /**
+   * Per-node width bumps — mirror of {@link nodeHeightOverrides} along
+   * the horizontal axis. Used to reserve space for a side-attached
+   * appendix (e.g. when the layout direction is vertical, the appendix
+   * sits to the right of the node and adds to its effective width).
+   */
+  nodeWidthOverrides?: ReadonlyMap<string, number>;
 }
 
 /**
@@ -69,7 +76,7 @@ export async function applyElkLayout(
     },
     children: nodes.map((n) => ({
       id: n.id,
-      width: NODE_WIDTH,
+      width: NODE_WIDTH + (options.nodeWidthOverrides?.get(n.id) ?? 0),
       height: NODE_HEIGHT + (options.nodeHeightOverrides?.get(n.id) ?? 0),
     })),
     edges: edges.map((e) => ({

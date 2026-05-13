@@ -103,6 +103,7 @@ export {
   extractAppendixEntries,
   estimateAppendixHeight,
   computeAppendixHeights,
+  computeAppendixBounds,
   createFlowNode,
   nodeTypes,
 } from "./components/flow-nodes";
@@ -120,6 +121,8 @@ export type {
   NodeAppendixListProps,
   NodeAppendixToggleProps,
   AppendixEntry,
+  AppendixBoundsArgs,
+  AppendixBounds,
   SqlToken,
   SqlTokenKind,
 } from "./components/flow-nodes";
