@@ -74,12 +74,13 @@ describe("NodeAppendix", () => {
     });
   });
 
-  describe("MessageSquare connector badge", () => {
-    it("renders by default and is marked aria-hidden", () => {
+  describe("thought-bubble connector trail", () => {
+    it("renders by default as an SVG with three circles, aria-hidden", () => {
       const { getByTestId } = render(<NodeAppendix position="right">x</NodeAppendix>);
-      const badge = getByTestId("node-appendix-connector");
-      expect(badge).toBeInTheDocument();
-      expect(badge).toHaveAttribute("aria-hidden", "true");
+      const connector = getByTestId("node-appendix-connector");
+      expect(connector.tagName.toLowerCase()).toBe("svg");
+      expect(connector).toHaveAttribute("aria-hidden", "true");
+      expect(connector.querySelectorAll("circle")).toHaveLength(3);
     });
 
     it("can be opted out via showConnector={false}", () => {
@@ -92,13 +93,38 @@ describe("NodeAppendix", () => {
     });
 
     it.each([
-      ["right", "-left-3.5"],
-      ["left", "-right-3.5"],
-      ["bottom", "-top-3.5"],
-      ["top", "-bottom-3.5"],
+      ["right", "-left-6"],
+      ["left", "-right-6"],
+      ["bottom", "-top-6"],
+      ["top", "-bottom-6"],
     ] as const)("connector for %s is anchored to the node edge (%s)", (pos, anchorCls) => {
       const { getByTestId } = render(<NodeAppendix position={pos}>x</NodeAppendix>);
-      expect(getByTestId("node-appendix-connector").className).toContain(anchorCls);
+      const connector = getByTestId("node-appendix-connector");
+      expect(connector.className.baseVal ?? connector.getAttribute("class")).toContain(anchorCls);
+    });
+
+    it("largest dot sits closest to the appendix (thought-trail convention)", () => {
+      // For position="right", appendix is to the right of the node, so the
+      // trail runs right→left. The largest circle (r=2.5) should have the
+      // greatest cx (closest to appendix).
+      const { getByTestId } = render(<NodeAppendix position="right">x</NodeAppendix>);
+      const circles = Array.from(getByTestId("node-appendix-connector").querySelectorAll("circle"));
+      const byRadius = [...circles].sort(
+        (a, b) => Number(b.getAttribute("r")) - Number(a.getAttribute("r")),
+      );
+      const largest = byRadius[0];
+      const smallest = byRadius[byRadius.length - 1];
+      expect(Number(largest.getAttribute("cx"))).toBeGreaterThan(
+        Number(smallest.getAttribute("cx")),
+      );
+    });
+
+    it("data-connector-position reflects the resolved position", () => {
+      const { getByTestId } = render(<NodeAppendix position="bottom">x</NodeAppendix>);
+      expect(getByTestId("node-appendix-connector")).toHaveAttribute(
+        "data-connector-position",
+        "bottom",
+      );
     });
   });
 });
