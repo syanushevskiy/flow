@@ -39,3 +39,16 @@ then("the editor should warn about unsaved edit-mode work", async ({ page }) => 
   const iframe = getEditorFrame(page);
   await expect(iframe.getByTestId("discard-edit-mode-warning")).toBeVisible({ timeout: 5000 });
 });
+
+// Layout-direction controls live on the React Flow canvas (top-right Panel),
+// not inside the editor toolbar — match against the iframe at large.
+when("I click the {string} button in the editor canvas", async ({ page }, name: string) => {
+  const iframe = getEditorFrame(page);
+  await iframe.getByRole("button", { name, exact: true }).click();
+});
+
+then("the {string} layout button should be active", async ({ page }, label: string) => {
+  const iframe = getEditorFrame(page);
+  const button = iframe.getByRole("button", { name: `${label} layout`, exact: true });
+  await expect(button).toHaveAttribute("aria-pressed", "true", { timeout: 5000 });
+});

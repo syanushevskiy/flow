@@ -1,77 +1,118 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSnapshot } from "valtio";
-import { useReactFlow } from "@xyflow/react";
-import {
-  applyElkLayout,
-  MIN_NODE_SPACING,
-  type LayoutDirection,
-} from "com.db.tws.xsight.flow.core";
+import { useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
+import { applyElkLayout } from "com.db.tws.xsight.flow.core";
 import { flowState, setNodePositions, capturePristine } from "../stores/flow.store";
+import {
+  layoutState,
+  captureInitialLayout,
+  setDirection as setLayoutDirection,
+  setNodeSpacing as setLayoutNodeSpacing,
+} from "../stores/layout.store";
 
 const FIT_VIEW_DURATION_MS = 400;
 
+function deferTwoFrames(fn: () => void) {
+  requestAnimationFrame(() => requestAnimationFrame(fn));
+}
+
 /**
- * Holds the current layout direction (default `"horizontal"`) and node
- * spacing (default = minimum), runs ELK whenever either changes or the
- * node set is first loaded, writes the resulting positions back to the
- * flow store, and fits the viewport so the user always sees the whole
- * graph after a direction toggle.
+ * Reads layout direction + node spacing from {@link layoutState}, runs
+ * ELK whenever either changes (or nodes are first loaded), writes the
+ * resulting positions back to the flow store, asks React Flow to
+ * re-measure each node's handle positions (so edges re-route to the new
+ * top/bottom handles in vertical mode and left/right in horizontal),
+ * and fits the viewport so the user always sees the freshly laid graph
+ * after a direction toggle.
  */
 export function useLayoutControls() {
-  const snap = useSnapshot(flowState);
+  const flowSnap = useSnapshot(flowState);
+  const layoutSnap = useSnapshot(layoutState);
   const { fitView } = useReactFlow();
-  const [direction, setDirection] = useState<LayoutDirection>("horizontal");
-  const [nodeSpacing, setNodeSpacing] = useState<number>(MIN_NODE_SPACING);
+  const updateNodeInternals = useUpdateNodeInternals();
   const [pending, setPending] = useState(false);
   const initialAppliedRef = useRef(false);
-
-  const runLayout = useCallback(async (nextDirection: LayoutDirection, nextSpacing: number) => {
-    if (flowState.nodes.length === 0) return;
-    setPending(true);
-    try {
-      const positioned = await applyElkLayout(flowState.nodes, flowState.edges, nextDirection, {
-        nodeSpacing: nextSpacing,
-      });
-      setNodePositions(positioned);
-    } finally {
-      setPending(false);
-    }
-  }, []);
-
-  const onDirectionChange = useCallback(
-    async (next: LayoutDirection) => {
-      setDirection(next);
-      await runLayout(next, nodeSpacing);
-      // `setNodePositions` mutates valtio synchronously, but React Flow's
-      // internal store doesn't see the new positions until the controlled
-      // `nodes` prop flows in on the next render. Calling `fitView` inline
-      // would read stale bounds; defer one paint so React Flow has applied
-      // and measured the new geometry first.
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          fitView({ duration: FIT_VIEW_DURATION_MS, padding: 0.2 });
-        });
-      });
-    },
-    [runLayout, nodeSpacing, fitView],
-  );
-
-  const onNodeSpacingChange = useCallback(
-    (next: number) => {
-      setNodeSpacing(next);
-      void runLayout(direction, next);
-    },
-    [runLayout, direction],
-  );
+  const lastAppliedDirectionRef = useRef(layoutSnap.direction);
+  const lastAppliedSpacingRef = useRef(layoutSnap.nodeSpacing);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
-    if (initialAppliedRef.current || snap.nodes.length === 0) return;
-    initialAppliedRef.current = true;
-    // After the first auto-layout completes, refresh the pristine snapshot
-    // so the post-layout positions are the official starting state — otherwise
-    // Discard Changes would consider the canvas dirty from the moment it loads.
-    void runLayout(direction, nodeSpacing).then(() => capturePristine());
-  }, [snap.nodes.length, direction, nodeSpacing, runLayout]);
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
-  return { direction, onDirectionChange, nodeSpacing, onNodeSpacingChange, pending };
+  const runLayout = useCallback(
+    async (nextDirection: typeof layoutSnap.direction, nextSpacing: number) => {
+      if (flowState.nodes.length === 0) return;
+      setPending(true);
+      try {
+        const positioned = await applyElkLayout(flowState.nodes, flowState.edges, nextDirection, {
+          nodeSpacing: nextSpacing,
+        });
+        setNodePositions(positioned);
+      } finally {
+        setPending(false);
+      }
+    },
+    [],
+  );
+
+  const onDirectionChange = useCallback((next: typeof layoutSnap.direction) => {
+    setLayoutDirection(next);
+  }, []);
+
+  const onNodeSpacingChange = useCallback((next: number) => {
+    setLayoutNodeSpacing(next);
+  }, []);
+
+  // First auto-layout on data load — captures pristine + initial layout snapshot.
+  useEffect(() => {
+    if (initialAppliedRef.current || flowSnap.nodes.length === 0) return;
+    initialAppliedRef.current = true;
+    lastAppliedDirectionRef.current = layoutState.direction;
+    lastAppliedSpacingRef.current = layoutState.nodeSpacing;
+    void runLayout(layoutState.direction, layoutState.nodeSpacing).then(() => {
+      if (!mountedRef.current) return;
+      capturePristine();
+      captureInitialLayout();
+    });
+  }, [flowSnap.nodes.length, runLayout]);
+
+  // Re-layout whenever direction or spacing changes (from any source —
+  // user toggle, slider, or `resetLayout` via Discard).
+  useEffect(() => {
+    if (!initialAppliedRef.current) return;
+    if (
+      lastAppliedDirectionRef.current === layoutSnap.direction &&
+      lastAppliedSpacingRef.current === layoutSnap.nodeSpacing
+    ) {
+      return;
+    }
+    const directionChanged = lastAppliedDirectionRef.current !== layoutSnap.direction;
+    lastAppliedDirectionRef.current = layoutSnap.direction;
+    lastAppliedSpacingRef.current = layoutSnap.nodeSpacing;
+    void runLayout(layoutSnap.direction, layoutSnap.nodeSpacing).then(() => {
+      if (!mountedRef.current) return;
+      if (directionChanged) {
+        // Handles re-render on the next paint with the new Position; ask
+        // React Flow to re-measure them so edges attach to the new sides
+        // instead of the cached old positions.
+        updateNodeInternals(flowState.nodes.map((n) => n.id));
+        deferTwoFrames(() => {
+          if (!mountedRef.current) return;
+          fitView({ duration: FIT_VIEW_DURATION_MS, padding: 0.2 });
+        });
+      }
+    });
+  }, [layoutSnap.direction, layoutSnap.nodeSpacing, runLayout, fitView, updateNodeInternals]);
+
+  return {
+    direction: layoutSnap.direction,
+    onDirectionChange,
+    nodeSpacing: layoutSnap.nodeSpacing,
+    onNodeSpacingChange,
+    pending,
+  };
 }

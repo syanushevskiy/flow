@@ -65,6 +65,20 @@ Feature: Discard changes and return to the originally loaded flow
     And I click the "Discard changes" button in the editor toolbar
     Then the editor should warn about unsaved edit-mode work
 
+  Scenario: Discard restores the initial layout direction after a toggle
+    When I select the "Workflow with Edges" example from the dropdown
+    And I click the "Send" button
+    Then the "Horizontal" layout button should be active
+    When I click the "Vertical layout" button in the editor canvas
+    Then the "Vertical" layout button should be active
+    When I click the "Edit mode" button in the editor toolbar
+    And I click the close button on the first node
+    Then the editor should display 2 nodes
+    When I click the "Discard changes" button in the editor toolbar
+    And I confirm the discard with "Discard changes"
+    Then the editor should display 3 nodes
+    And the "Horizontal" layout button should be active
+
   Scenario: Discard restores the originally loaded flow in edit mode
     When I select the "Workflow with Edges" example from the dropdown
     And I click the "Send" button

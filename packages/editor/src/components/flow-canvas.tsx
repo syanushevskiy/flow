@@ -85,7 +85,7 @@ function FlowCanvasInner() {
             />
             <MiniMap />
             <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
-            <Panel position="top-right" className="!top-14">
+            <Panel position="top-left">
               <button
                 type="button"
                 onClick={() => search.onOpenChange(true)}
