@@ -54,6 +54,51 @@ async function readCanvasRects(page: Page): Promise<CanvasRect[]> {
   });
 }
 
+const RING_CLEARANCE_PX = 22; // RING_GAP (20) + RING_STROKE (2) — keep in sync with status-ring.tsx
+
+then(
+  "the appendix on node {string} should not overlap its outer ring",
+  async ({ page }: { page: Page }, nodeId: string) => {
+    const iframe = getEditorFrame(page);
+    await iframe
+      .locator(`.react-flow__node[data-id="${nodeId}"] .node-appendix`)
+      .first()
+      .waitFor({ state: "visible", timeout: 5000 });
+
+    const rects = await readCanvasRects(page);
+    const node = rects.find((r) => r.id === nodeId);
+    if (!node) throw new Error(`Node "${nodeId}" not found`);
+
+    const appendixHeight = await iframe
+      .locator(`.react-flow__node[data-id="${nodeId}"] .node-appendix`)
+      .first()
+      .evaluate((el) => (el as HTMLElement).offsetHeight);
+
+    // Appendix rectangle in canvas coordinates.
+    const appendixRect: CanvasRect = {
+      id: `${nodeId}.appendix`,
+      x: node.x + node.width + 24, // mx-6 gap
+      y: node.y,
+      width: node.width,
+      height: appendixHeight,
+    };
+
+    // Outer-ring rectangle: node grown by RING_CLEARANCE on every side.
+    const ringRect: CanvasRect = {
+      id: `${nodeId}.ring`,
+      x: node.x - RING_CLEARANCE_PX,
+      y: node.y - RING_CLEARANCE_PX,
+      width: node.width + RING_CLEARANCE_PX * 2,
+      height: node.height + RING_CLEARANCE_PX * 2,
+    };
+
+    expect(
+      rectsOverlap(appendixRect, ringRect),
+      `Appendix of "${nodeId}" overlaps its own outer status ring`,
+    ).toBe(false);
+  },
+);
+
 then(
   "the appendix on node {string} should not overlap any other node",
   async ({ page }: { page: Page }, nodeId: string) => {

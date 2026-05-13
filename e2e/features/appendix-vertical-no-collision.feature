@@ -15,3 +15,8 @@ Feature: Vertical layout reserves horizontal space for the right-side appendix
     When I click the "Vertical layout" button in the editor canvas
     And I click the "Appendix" button in the editor toolbar
     Then the appendix on node "validate" should not overlap any other node
+
+  Scenario: Appendix on the ring-bearing "inventory" node clears its outer ring
+    When I click the "Vertical layout" button in the editor canvas
+    And I click the "Appendix" button in the editor toolbar
+    Then the appendix on node "inventory" should not overlap its outer ring

@@ -114,6 +114,16 @@ export function computeAppendixHeights(
 }
 
 /**
+ * Pixel offset that the outer status ring + its stroke extend beyond the
+ * node border. Keep in sync with `RING_GAP + RING_STROKE` from
+ * `status-ring.tsx` (currently 20 + 2 = 22). The renderer leaves a 24 px
+ * `m{x,y}-6` gap to clear the ring; the layout pipeline reserves the
+ * same so ELK keeps adjacent nodes far enough away that their rings and
+ * the appendix don't collide.
+ */
+export const RING_CLEARANCE_PX = 24;
+
+/**
  * Inputs for {@link computeAppendixBounds}. The caller supplies node-box
  * dimensions so this helper can stay in `components` without depending on
  * `core` for the `NODE_WIDTH` / `NODE_HEIGHT` constants.
@@ -123,7 +133,11 @@ export interface AppendixBoundsArgs {
   direction: "horizontal" | "vertical";
   nodeWidth: number;
   nodeHeight: number;
-  /** Pixel gap between the node and its side-attached appendix (matches the renderer's `mx-1`). */
+  /**
+   * Pixel gap between the node and its side-attached appendix. Defaults
+   * to {@link RING_CLEARANCE_PX} — the renderer's `m{x,y}-6` (24 px),
+   * chosen to clear the outer status ring (`RING_GAP + RING_STROKE = 22`).
+   */
   sideGapPx?: number;
 }
 
@@ -148,7 +162,7 @@ export interface AppendixBounds {
  * keeps them at the default box size.
  */
 export function computeAppendixBounds(args: AppendixBoundsArgs): AppendixBounds {
-  const { nodes, direction, nodeWidth, nodeHeight, sideGapPx = 8 } = args;
+  const { nodes, direction, nodeWidth, nodeHeight, sideGapPx = RING_CLEARANCE_PX } = args;
   const widthOverrides = new Map<string, number>();
   const heightOverrides = new Map<string, number>();
 
@@ -158,9 +172,15 @@ export function computeAppendixBounds(args: AppendixBoundsArgs): AppendixBounds 
     const appendixHeight = estimateAppendixHeight(entries);
 
     if (direction === "horizontal") {
-      heightOverrides.set(node.id, appendixHeight);
+      // Appendix below the node: reserve full appendix height + the gap
+      // (the gap replaces the upstream `my-1` 4 px with `my-6` 24 px to
+      // clear the outer ring on ring-bearing nodes).
+      heightOverrides.set(node.id, appendixHeight + sideGapPx);
     } else {
+      // Appendix to the right: reserve another node-width worth of space
+      // plus the gap.
       widthOverrides.set(node.id, nodeWidth + sideGapPx);
+      // Overhang when the appendix is taller than the node body.
       const overhang = appendixHeight - nodeHeight;
       if (overhang > 0) heightOverrides.set(node.id, overhang);
     }

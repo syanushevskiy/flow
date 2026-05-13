@@ -224,14 +224,25 @@ describe("computeAppendixBounds (axis-aware)", () => {
     expect(heightOverrides.has("c")).toBe(false);
   });
 
-  it("vertical width inflation = nodeWidth + default sideGap (8)", () => {
+  it("vertical width inflation = nodeWidth + default sideGap (RING_CLEARANCE_PX = 24)", () => {
     const { widthOverrides } = computeAppendixBounds({
       nodes: [{ id: "a", data: { id: shortText } }],
       direction: "vertical",
       nodeWidth: 200,
       nodeHeight: 80,
     });
-    expect(widthOverrides.get("a")).toBe(208);
+    expect(widthOverrides.get("a")).toBe(224);
+  });
+
+  it("horizontal height inflation = appendixHeight + sideGap (clears the outer ring)", () => {
+    const { heightOverrides } = computeAppendixBounds({
+      nodes: [{ id: "a", data: { id: shortText } }],
+      direction: "horizontal",
+      nodeWidth: 200,
+      nodeHeight: 80,
+    });
+    const raw = estimateAppendixHeight([shortText]);
+    expect(heightOverrides.get("a")).toBe(raw + 24);
   });
 
   it("sideGapPx parameter is honoured", () => {

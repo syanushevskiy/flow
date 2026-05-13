@@ -51,6 +51,56 @@ describe("NodeAppendix", () => {
       expect(b.firstElementChild?.className).toContain("top-full");
     });
   });
+
+  describe("ring-clearance gap (24 px)", () => {
+    it("right variant uses mx-6 to clear the outer ring", () => {
+      const { container } = render(<NodeAppendix position="right">x</NodeAppendix>);
+      expect((container.firstElementChild as HTMLElement).className).toContain("mx-6");
+    });
+
+    it("left variant uses -mx-6 (mirror) to clear the outer ring", () => {
+      const { container } = render(<NodeAppendix position="left">x</NodeAppendix>);
+      expect((container.firstElementChild as HTMLElement).className).toContain("-mx-6");
+    });
+
+    it("bottom variant uses my-6", () => {
+      const { container } = render(<NodeAppendix position="bottom">x</NodeAppendix>);
+      expect((container.firstElementChild as HTMLElement).className).toContain("my-6");
+    });
+
+    it("top variant uses -my-6 (mirror)", () => {
+      const { container } = render(<NodeAppendix position="top">x</NodeAppendix>);
+      expect((container.firstElementChild as HTMLElement).className).toContain("-my-6");
+    });
+  });
+
+  describe("MessageSquare connector badge", () => {
+    it("renders by default and is marked aria-hidden", () => {
+      const { getByTestId } = render(<NodeAppendix position="right">x</NodeAppendix>);
+      const badge = getByTestId("node-appendix-connector");
+      expect(badge).toBeInTheDocument();
+      expect(badge).toHaveAttribute("aria-hidden", "true");
+    });
+
+    it("can be opted out via showConnector={false}", () => {
+      const { queryByTestId } = render(
+        <NodeAppendix position="right" showConnector={false}>
+          x
+        </NodeAppendix>,
+      );
+      expect(queryByTestId("node-appendix-connector")).toBeNull();
+    });
+
+    it.each([
+      ["right", "-left-3.5"],
+      ["left", "-right-3.5"],
+      ["bottom", "-top-3.5"],
+      ["top", "-bottom-3.5"],
+    ] as const)("connector for %s is anchored to the node edge (%s)", (pos, anchorCls) => {
+      const { getByTestId } = render(<NodeAppendix position={pos}>x</NodeAppendix>);
+      expect(getByTestId("node-appendix-connector").className).toContain(anchorCls);
+    });
+  });
 });
 
 describe("resolveAppendixPosition", () => {

@@ -75,6 +75,7 @@ export {
   estimateAppendixHeight,
   computeAppendixHeights,
   computeAppendixBounds,
+  RING_CLEARANCE_PX,
 } from "./node-appendix.utils";
 export { NodeAppendixList, type NodeAppendixListProps } from "./node-appendix-list";
 export { NodeAppendixToggle, type NodeAppendixToggleProps } from "./node-appendix-toggle";
