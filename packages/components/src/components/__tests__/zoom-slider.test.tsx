@@ -54,9 +54,13 @@ describe("ZoomSlider", () => {
 
   it("fit button responds to clicks", () => {
     wrap(<ZoomSlider />);
-    const buttons = screen.getAllByRole("button");
-    fireEvent.click(buttons[buttons.length - 1]); // fit view
-    expect(buttons[buttons.length - 1]).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Fit view"));
+    expect(screen.getByLabelText("Fit view")).toBeInTheDocument();
+  });
+
+  it("fit button shows visible 'Fit view' label", () => {
+    wrap(<ZoomSlider />);
+    expect(screen.getByText("Fit view")).toBeInTheDocument();
   });
 
   it("renders vertical orientation", () => {

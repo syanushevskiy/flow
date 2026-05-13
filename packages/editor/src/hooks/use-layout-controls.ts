@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSnapshot } from "valtio";
+import { useReactFlow } from "@xyflow/react";
 import {
   applyElkLayout,
   MIN_NODE_SPACING,
@@ -7,14 +8,18 @@ import {
 } from "com.db.tws.xsight.flow.core";
 import { flowState, setNodePositions, capturePristine } from "../stores/flow.store";
 
+const FIT_VIEW_DURATION_MS = 400;
+
 /**
  * Holds the current layout direction (default `"horizontal"`) and node
  * spacing (default = minimum), runs ELK whenever either changes or the
- * node set is first loaded, and writes the resulting positions back to
- * the flow store.
+ * node set is first loaded, writes the resulting positions back to the
+ * flow store, and fits the viewport so the user always sees the whole
+ * graph after a direction toggle.
  */
 export function useLayoutControls() {
   const snap = useSnapshot(flowState);
+  const { fitView } = useReactFlow();
   const [direction, setDirection] = useState<LayoutDirection>("horizontal");
   const [nodeSpacing, setNodeSpacing] = useState<number>(MIN_NODE_SPACING);
   const [pending, setPending] = useState(false);
@@ -34,11 +39,15 @@ export function useLayoutControls() {
   }, []);
 
   const onDirectionChange = useCallback(
-    (next: LayoutDirection) => {
+    async (next: LayoutDirection) => {
       setDirection(next);
-      void runLayout(next, nodeSpacing);
+      await runLayout(next, nodeSpacing);
+      // After ELK has settled into the new direction, fit the viewport so
+      // the user immediately sees the re-laid graph rather than the old
+      // viewport clipped against the new geometry.
+      fitView({ duration: FIT_VIEW_DURATION_MS, padding: 0.2 });
     },
-    [runLayout, nodeSpacing],
+    [runLayout, nodeSpacing, fitView],
   );
 
   const onNodeSpacingChange = useCallback(

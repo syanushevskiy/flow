@@ -1,5 +1,8 @@
 // Vendored from https://ui.reactflow.dev/registry/zoom-slider.json
-// Modifications: relative imports (./button, ./slider, ../lib/cn) instead of @/ aliases
+// Modifications:
+//  - relative imports (./button, ./slider, ../lib/cn) instead of @/ aliases
+//  - fit-view button gained visible "Fit view" label next to its icon (a11y +
+//    discoverability after the editor toolbar's zoom/fit buttons were removed)
 import { Maximize, Minus, Plus } from "lucide-react";
 import { Panel, useViewport, useStore, useReactFlow, type PanelProps } from "@xyflow/react";
 import { Button } from "./button";
@@ -56,8 +59,15 @@ export function ZoomSlider({
       >
         {(100 * zoom).toFixed(0)}%
       </Button>
-      <Button variant="ghost" size="icon" onClick={() => fitView({ duration: 300 })}>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={() => fitView({ duration: 300 })}
+        aria-label="Fit view"
+        className="gap-1.5"
+      >
         <Maximize className="h-4 w-4" />
+        <span>Fit view</span>
       </Button>
     </Panel>
   );

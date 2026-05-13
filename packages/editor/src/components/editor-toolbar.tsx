@@ -1,18 +1,4 @@
-import {
-  MousePointer2,
-  Hand,
-  Undo2,
-  Redo2,
-  RotateCcw,
-  ZoomIn,
-  ZoomOut,
-  Maximize,
-  Pencil,
-  Save,
-  X,
-  PlusCircle,
-  type LucideIcon,
-} from "lucide-react";
+import { RotateCcw, Pencil, Save, X, PlusCircle, type LucideIcon } from "lucide-react";
 import {
   Button,
   Dialog,
@@ -21,7 +7,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Separator,
   Tooltip,
   TooltipTrigger,
   TooltipContent,
@@ -37,23 +22,11 @@ interface ToolbarButtonProps {
   Icon: LucideIcon;
   onClick: () => void;
   disabled?: boolean;
-  /** Adds primary-coloured icon when true (used for active tools). */
-  active?: boolean;
-  /** Optional override for the tooltip (defaults to `label`). */
   tooltip?: string;
-  /** Optional badge rendered absolute over the top-right of the button (e.g. dirty dot). */
   badge?: React.ReactNode;
 }
 
-function ToolbarButton({
-  label,
-  Icon,
-  onClick,
-  disabled,
-  active,
-  tooltip,
-  badge,
-}: ToolbarButtonProps) {
+function ToolbarButton({ label, Icon, onClick, disabled, tooltip, badge }: ToolbarButtonProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -65,7 +38,7 @@ function ToolbarButton({
           aria-label={label}
           className="relative gap-1.5"
         >
-          <Icon className={cn("h-4 w-4", active && "text-primary")} />
+          <Icon className="h-4 w-4" />
           <span>{label}</span>
           {badge}
         </Button>
@@ -76,22 +49,8 @@ function ToolbarButton({
 }
 
 export function EditorToolbar() {
-  const {
-    tool,
-    setTool,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
-    zoomIn,
-    zoomOut,
-    fitView,
-    isEditMode,
-    enterEditMode,
-    cancelEditMode,
-    saveAndSendEvent,
-    addNode,
-  } = useEditorToolbar();
+  const { isEditMode, enterEditMode, cancelEditMode, saveAndSendEvent, addNode } =
+    useEditorToolbar();
   const discard = useDiscardChanges();
 
   return (
@@ -104,21 +63,6 @@ export function EditorToolbar() {
           "flex items-center gap-1 border-b",
         )}
       >
-        <ToolbarButton
-          label="Select"
-          Icon={MousePointer2}
-          onClick={() => setTool("select")}
-          active={tool === "select"}
-        />
-        <ToolbarButton
-          label="Pan"
-          Icon={Hand}
-          onClick={() => setTool("pan")}
-          active={tool === "pan"}
-        />
-        <Separator orientation="vertical" className="mx-1 h-6" />
-        <ToolbarButton label="Undo" Icon={Undo2} onClick={undo} disabled={!canUndo} />
-        <ToolbarButton label="Redo" Icon={Redo2} onClick={redo} disabled={!canRedo} />
         <ToolbarButton
           label="Discard changes"
           Icon={RotateCcw}
@@ -134,11 +78,6 @@ export function EditorToolbar() {
             ) : null
           }
         />
-        <Separator orientation="vertical" className="mx-1 h-6" />
-        <ToolbarButton label="Zoom in" Icon={ZoomIn} onClick={zoomIn} />
-        <ToolbarButton label="Zoom out" Icon={ZoomOut} onClick={zoomOut} />
-        <ToolbarButton label="Fit view" Icon={Maximize} onClick={fitView} />
-        <Separator orientation="vertical" className="mx-1 h-6" />
         {isEditMode ? (
           <>
             <ToolbarButton label="Add node" Icon={PlusCircle} onClick={addNode} />
