@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FlowMessage, FlowEvent, FlowData } from "com.db.tws.xsight.flow.api";
-import type { FlowConfig } from "com.db.tws.xsight.flow.api";
+import type { FlowConfig, FlowParent } from "com.db.tws.xsight.flow.api";
 import type { FlowContextValue } from "../FlowContext";
 
 export function useFlowMessaging(allowedOrigins?: string[]): FlowContextValue {
@@ -14,13 +14,13 @@ export function useFlowMessaging(allowedOrigins?: string[]): FlowContextValue {
   );
 
   const sendFlowData = useCallback(
-    (data: FlowData, config?: FlowConfig) => {
+    (data: FlowData, config?: FlowConfig, parent?: FlowParent) => {
       const iframe = iframeRef.current;
       if (!iframe?.contentWindow) return;
 
       const message: FlowMessage = {
         type: "FLOW_DATA",
-        payload: { data, config },
+        payload: { data, config, parent },
       };
 
       // Post to all allowed origins — the browser only delivers

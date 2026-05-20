@@ -22,6 +22,12 @@ export interface NodeActionCallbacks {
   onMonitorClick?: (nodeId: string) => void;
   /** Called when the user clicks a custom action button on a node. */
   onActionClick?: (nodeId: string, actionId: string) => void;
+  /**
+   * Called when the user clicks a `subflow`-type node to drill into the
+   * subflow it represents. `subflowId` mirrors `node.data.subflowId` —
+   * the host-recognised identifier of the target flow.
+   */
+  onOpenClick?: (nodeId: string, subflowId: string) => void;
   /** Called when the user clicks the close (×) button on a node. */
   onClose?: (nodeId: string) => void;
   /** ID of the node whose title or subtitle is currently being edited. */

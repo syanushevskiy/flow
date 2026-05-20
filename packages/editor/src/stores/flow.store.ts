@@ -2,6 +2,7 @@ import { proxy } from "valtio";
 import type {
   FixedLayoutNode,
   FlowEdge,
+  FlowParent,
   Viewport,
   HierarchyNode,
   FlowData,
@@ -25,6 +26,13 @@ export interface FlowState {
   edges: FlowEdge[];
   viewport: Viewport;
   selectedNodeIds: string[];
+  /**
+   * Document-level parent reference — set when the loaded `FlowDocument`
+   * has a `parent` (i.e. the host re-sent the flow in response to a
+   * `NODE_OPEN_CLICK`). Drives the back-to-parent pill in the canvas.
+   * Cleared on root-flow loads.
+   */
+  parent: FlowParent | null;
   /** Snapshot of the originally loaded data (server payload or hierarchy). Null until first load. */
   pristine: PristineSnapshot | null;
 }
@@ -34,6 +42,7 @@ export const flowState = proxy<FlowState>({
   edges: [],
   viewport: { x: 0, y: 0, zoom: 1 },
   selectedNodeIds: [],
+  parent: null,
   pristine: null,
 });
 
@@ -164,6 +173,11 @@ export function removeNode(nodeId: string) {
 export function updateNodePosition(nodeId: string, position: { x: number; y: number }) {
   const node = flowState.nodes.find((n) => n.id === nodeId);
   if (node) node.position = position;
+}
+
+/** Sets (or clears) the document-level parent reference. */
+export function setFlowParent(parent: FlowParent | null) {
+  flowState.parent = parent;
 }
 
 export function setNodePositions(positionedNodes: FixedLayoutNode[]) {
@@ -301,5 +315,6 @@ export function resetFlow() {
   flowState.edges = [];
   flowState.viewport = { x: 0, y: 0, zoom: 1 };
   flowState.selectedNodeIds = [];
+  flowState.parent = null;
   flowState.pristine = null;
 }

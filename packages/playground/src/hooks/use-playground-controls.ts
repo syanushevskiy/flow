@@ -1,18 +1,92 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useFlow } from "com.db.tws.xsight.flow.client";
-import { allExamples } from "com.db.tws.xsight.flow.data-examples";
+import {
+  allExamples,
+  examplesById,
+  exampleSlug,
+  type FlowDataExample,
+} from "com.db.tws.xsight.flow.data-examples";
 import type { FlowData } from "com.db.tws.xsight.flow.api";
 
 export function usePlaygroundControls() {
   const { sendFlowData, lastEvent, isReady } = useFlow();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lastSent, setLastSent] = useState<FlowData | null>(null);
+  /**
+   * The example currently displayed by the editor — the source of the
+   * `parent` reference attached when a subflow is opened. Initialised
+   * to `null`; set when the user clicks Send (root load) and again on
+   * each `NODE_OPEN_CLICK` / `FLOW_BACK` round trip.
+   */
+  const [currentExample, setCurrentExample] = useState<FlowDataExample | null>(null);
+  /**
+   * `true` between the moment we postMessage a FLOW_DATA to the iframe
+   * and the moment the iframe acknowledges with `FLOW_DATA_LOADED`.
+   * Hosts use this to show a "loading flow…" indicator covering the
+   * network round trip + the iframe's apply-and-relayout work.
+   */
+  const [isLoadingFlow, setIsLoadingFlow] = useState(false);
+  /**
+   * Mirror of `currentExample` read by the lastEvent effect — kept in a
+   * ref so changing the current example after a Send (or a subflow open)
+   * does NOT re-fire the effect with the stale event but a new
+   * `currentExample` (which would otherwise produce the wrong parent).
+   */
+  const currentExampleRef = useRef<FlowDataExample | null>(null);
+  useEffect(() => {
+    currentExampleRef.current = currentExample;
+  }, [currentExample]);
 
-  const handleSend = () => {
-    const example = allExamples[selectedIndex];
-    sendFlowData(example.data, example.config);
-    setLastSent(example.data);
-  };
+  /**
+   * Records the last `FlowEvent` we already responded to, so the effect
+   * is idempotent across effect re-runs caused by unrelated dep churn.
+   */
+  const lastProcessedRef = useRef<unknown>(null);
+
+  const sendExample = useCallback(
+    (example: FlowDataExample, parentExample: FlowDataExample | null) => {
+      setIsLoadingFlow(true);
+      sendFlowData(
+        example.data,
+        example.config,
+        parentExample
+          ? { name: parentExample.name, flowId: exampleSlug(parentExample.name) }
+          : undefined,
+      );
+      setLastSent(example.data);
+      setCurrentExample(example);
+    },
+    [sendFlowData],
+  );
+
+  const handleSend = useCallback(() => {
+    // Picking from the dropdown is always a root-flow load — no parent.
+    sendExample(allExamples[selectedIndex], null);
+  }, [selectedIndex, sendExample]);
+
+  // Subflow round trip:
+  //  - NODE_OPEN_CLICK → look up the example whose slug matches
+  //    `subflowId`; re-send it with `parent` pointing at the current one.
+  //  - FLOW_BACK → look up the example whose slug matches `flowId`;
+  //    re-send it without a parent (we're back at the root or a
+  //    further-up ancestor — the host doesn't track deeper history yet).
+  useEffect(() => {
+    if (!lastEvent || lastEvent === lastProcessedRef.current) return;
+    lastProcessedRef.current = lastEvent;
+    if (lastEvent.type === "NODE_OPEN_CLICK") {
+      const { subflowId } = lastEvent.payload as { subflowId: string };
+      const target = examplesById[subflowId];
+      if (target) sendExample(target, currentExampleRef.current);
+    } else if (lastEvent.type === "FLOW_BACK") {
+      const { flowId } = lastEvent.payload as { flowId: string };
+      const target = examplesById[flowId];
+      if (target) sendExample(target, null);
+    } else if (lastEvent.type === "FLOW_DATA_LOADED") {
+      // Iframe acknowledged that the document has been applied — hide
+      // the loading indicator.
+      setIsLoadingFlow(false);
+    }
+  }, [lastEvent, sendExample]);
 
   return {
     isReady,
@@ -20,6 +94,7 @@ export function usePlaygroundControls() {
     selectedIndex,
     setSelectedIndex,
     lastSent,
+    isLoadingFlow,
     handleSend,
     allExamples,
     selectedDescription: allExamples[selectedIndex].description,

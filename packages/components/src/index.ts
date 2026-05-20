@@ -21,6 +21,7 @@ export {
   NODE_SPACING_STEP,
   type LayoutControlsProps,
 } from "./components/layout-controls";
+export { ParentFlowPill, type ParentFlowPillProps } from "./components/parent-flow-pill";
 export {
   DirectionToggle,
   type DirectionToggleProps,

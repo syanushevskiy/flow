@@ -7,6 +7,7 @@ import { SuccessNode } from "./success-node";
 import { SuccessInsetNode } from "./success-inset-node";
 import { RunningInsetNode } from "./running-inset-node";
 import { FailedInsetNode } from "./failed-inset-node";
+import { SubflowNode } from "./subflow-node";
 
 // Primitive shell
 export { NodePrimitive, baseNodeVariants, type NodePrimitiveProps } from "./node-primitive";
@@ -50,6 +51,12 @@ export { SuccessNode } from "./success-node";
 export { SuccessInsetNode } from "./success-inset-node";
 export { RunningInsetNode } from "./running-inset-node";
 export { FailedInsetNode } from "./failed-inset-node";
+export { SubflowNode } from "./subflow-node";
+export {
+  useSubflowNode,
+  type UseSubflowNodeOptions,
+  type UseSubflowNodeReturn,
+} from "./hooks/use-subflow-node";
 
 // Context
 export { NodeActionContext, useNodeActions, type NodeActionCallbacks } from "./node-action-context";
@@ -100,4 +107,5 @@ export const nodeTypes = {
   "success-inset": SuccessInsetNode,
   "running-inset": RunningInsetNode,
   "failed-inset": FailedInsetNode,
+  subflow: SubflowNode,
 } as const;

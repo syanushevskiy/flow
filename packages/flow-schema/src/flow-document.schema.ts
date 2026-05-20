@@ -94,10 +94,19 @@ const flowConfigSchema = z
   })
   .optional();
 
+const flowParentRefSchema = z.object({
+  name: z.string(),
+  flowId: z.string(),
+});
+
 /**
- * Schema for {@link FlowDocument} — `{ data: FlowData; config?: FlowConfig }`.
+ * Schema for {@link FlowDocument} — `{ data, config?, parent? }`.
+ * `parent` is document-level navigation metadata (subflow → parent
+ * reference), not a UI preference, so it lives at the top level
+ * alongside `data` and `config`.
  */
 export const flowDocumentSchema: z.ZodType<FlowDocument> = z.object({
   data: flowDataSchema,
   config: flowConfigSchema,
+  parent: flowParentRefSchema.optional(),
 });

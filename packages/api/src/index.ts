@@ -24,6 +24,9 @@ export type {
   FlowEdgeRouting,
 } from "./flow-config.types";
 
+// Document-level navigation metadata
+export type { FlowParent } from "./flow-document.types";
+
 // Flow data type
 export type { FlowData, HierarchyFlowData, LayoutFlowData } from "./flow-data.types";
 
@@ -39,12 +42,15 @@ export type {
   FlowEventType,
   FlowEventPayloadMap,
   FlowLoadedPayload,
+  FlowDataLoadedPayload,
   FlowUpdatedPayload,
   NodeSelectedPayload,
   NodeDeletedPayload,
   NodeAddedPayload,
   NodeMovedPayload,
   NodeUpdatedPayload,
+  NodeOpenClickPayload,
+  FlowBackPayload,
   ViewportChangedPayload,
   ModeChangedPayload,
   UndoPayload,

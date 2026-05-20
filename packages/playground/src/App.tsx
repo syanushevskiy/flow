@@ -19,6 +19,7 @@ function PlaygroundControls() {
     selectedIndex,
     setSelectedIndex,
     lastSent,
+    isLoadingFlow,
     handleSend,
     allExamples,
     selectedDescription,
@@ -55,9 +56,18 @@ function PlaygroundControls() {
             </option>
           ))}
         </select>
-        <Button onClick={handleSend} disabled={!isReady}>
+        <Button onClick={handleSend} disabled={!isReady || isLoadingFlow}>
           Send
         </Button>
+        {isLoadingFlow && (
+          <span
+            role="status"
+            aria-live="polite"
+            className="text-xs text-muted-foreground animate-pulse"
+          >
+            Loading flow…
+          </span>
+        )}
       </div>
 
       <p className="text-xs text-muted-foreground">{selectedDescription}</p>
@@ -104,12 +114,13 @@ function HostControlsToolbar() {
           {isOpen ? "▲ Hide" : "▼ Show"}
         </Button>
       </div>
-      {isOpen ? (
-        <div className="flex flex-row items-stretch bg-background">
-          <PlaygroundControls />
-          <ServerControls />
-        </div>
-      ) : null}
+      <div
+        className={cn("flex flex-row items-stretch bg-background", isOpen ? "" : "hidden")}
+        aria-hidden={!isOpen}
+      >
+        <PlaygroundControls />
+        <ServerControls />
+      </div>
     </div>
   );
 }

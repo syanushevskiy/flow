@@ -31,6 +31,9 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
       onActionClick: (nodeId: string, actionId: string) => {
         emit("NODE_ACTION_CLICK", { nodeId, actionId });
       },
+      onOpenClick: (nodeId: string, subflowId: string) => {
+        emit("NODE_OPEN_CLICK", { nodeId, subflowId });
+      },
       onClose: (nodeId: string) => {
         if (mode === "edit") {
           deleteNodeWithHistory(nodeId);

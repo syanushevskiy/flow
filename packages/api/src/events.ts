@@ -4,6 +4,7 @@ import type { FlowData } from "./flow-data.types";
 
 export type FlowEventType =
   | "FLOW_LOADED"
+  | "FLOW_DATA_LOADED"
   | "FLOW_UPDATED"
   | "NODE_SELECTED"
   | "NODE_DELETED"
@@ -16,7 +17,9 @@ export type FlowEventType =
   | "NODE_SUBMIT_CLICK"
   | "NODE_MONITOR_CLICK"
   | "NODE_ACTION_CLICK"
+  | "NODE_OPEN_CLICK"
   | "NODE_CLOSE"
+  | "FLOW_BACK"
   | "VIEWPORT_CHANGED"
   | "MODE_CHANGED"
   | "UNDO"
@@ -29,6 +32,15 @@ export type FlowEventType =
 export interface FlowLoadedPayload {
   version: string;
 }
+
+/**
+ * Emitted by the iframe each time it has finished applying a
+ * `FLOW_DATA` payload. Distinct from `FLOW_LOADED` (which fires once on
+ * iframe mount). Hosts use this to hide a "loading flow…" spinner that
+ * they showed when calling `sendFlowData`, including subflow opens and
+ * back-to-parent navigation.
+ */
+export type FlowDataLoadedPayload = Record<string, never>;
 
 export interface FlowUpdatedPayload {
   nodes: HierarchyNode[];
@@ -88,6 +100,28 @@ export interface NodeActionClickPayload {
   actionId: string;
 }
 
+/**
+ * Emitted when a user clicks a `subflow`-type node to navigate into the
+ * subflow it represents. `subflowId` is the host-recognised identifier of
+ * the target flow (mirrors `node.data.subflowId`); the host is responsible
+ * for resolving it and sending the new `FlowDocument` back via the normal
+ * `FLOW_DATA` message.
+ */
+export interface NodeOpenClickPayload {
+  nodeId: string;
+  subflowId: string;
+}
+
+/**
+ * Emitted when the user clicks the "back to parent" pill in the editor
+ * (rendered only when the loaded flow's `FlowConfig.parent` is set).
+ * `flowId` is the host-recognised identifier of the parent flow to
+ * restore — mirrors `FlowConfig.parent.flowId`.
+ */
+export interface FlowBackPayload {
+  flowId: string;
+}
+
 export interface FlowErrorPayload {
   code: string;
   message: string;
@@ -105,6 +139,7 @@ export interface EditModeExitedPayload {
 
 export interface FlowEventPayloadMap {
   FLOW_LOADED: FlowLoadedPayload;
+  FLOW_DATA_LOADED: FlowDataLoadedPayload;
   FLOW_UPDATED: FlowUpdatedPayload;
   NODE_SELECTED: NodeSelectedPayload;
   NODE_DELETED: NodeDeletedPayload;
@@ -117,7 +152,9 @@ export interface FlowEventPayloadMap {
   NODE_SUBMIT_CLICK: NodeClickPayload;
   NODE_MONITOR_CLICK: NodeClickPayload;
   NODE_ACTION_CLICK: NodeActionClickPayload;
+  NODE_OPEN_CLICK: NodeOpenClickPayload;
   NODE_CLOSE: NodeClickPayload;
+  FLOW_BACK: FlowBackPayload;
   VIEWPORT_CHANGED: ViewportChangedPayload;
   MODE_CHANGED: ModeChangedPayload;
   UNDO: UndoPayload;

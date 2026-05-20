@@ -236,7 +236,7 @@ export const complexWorkflow: FlowDataExample = {
       },
       {
         id: "assign",
-        type: "running",
+        type: "success",
         title: "Assign Agent",
         data: {
           id: { label: "Action ID", value: "assign_agent", type: "text" },
@@ -258,13 +258,25 @@ export const complexWorkflow: FlowDataExample = {
           ...ringWave(11),
         },
       },
+      // "Resolve Issue" is itself a multi-step flow — model it as a
+      // subflow node so the user can drill into the resolution path.
+      // `status: "running"` makes the ring blue and animates the wave
+      // while the inner subflow is executing.
       {
         id: "resolve",
-        type: "regular",
+        type: "subflow",
         title: "Resolve Issue",
+        status: "running",
         data: {
+          subflowId: "complex-subflow",
+          subTitle: "subflow",
+          status: "running",
           id: { label: "Action ID", value: "resolve", type: "text" },
-          notes: { label: "Resolution notes", value: "Customer confirmed fix.", type: "text" },
+          notes: {
+            label: "Resolution notes",
+            value: "Multi-step diagnosis — click to drill in.",
+            type: "text",
+          },
         },
       },
       {
@@ -379,7 +391,7 @@ export const complexWorkflow: FlowDataExample = {
         },
         { id: "e13", source: "classify", target: "assign", type: "success", data: wave(10) },
         { id: "e13.1", source: "classify", target: "ticket-done", type: "animated" },
-        { id: "e14", source: "assign", target: "resolve", type: "animated" },
+        { id: "e14", source: "assign", target: "resolve", type: "running" },
         { id: "e15", source: "assign", target: "escalate", type: "failed" },
         { id: "e16", source: "resolve", target: "ticket-done", type: "animated" },
         // Merge

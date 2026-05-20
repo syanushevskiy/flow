@@ -110,6 +110,7 @@ describe("concrete node components", () => {
         "success-inset",
         "running-inset",
         "failed-inset",
+        "subflow",
       ].sort(),
     );
   });

@@ -16,12 +16,14 @@ import {
   NodeSearchDialog,
   ZoomSlider,
   LayoutControls,
+  ParentFlowPill,
   useNodeSearchDialog,
 } from "com.db.tws.xsight.flow.components";
 import { useFlowCanvas } from "../hooks/use-flow-canvas";
 import { useLayoutControls } from "../hooks/use-layout-controls";
 import { usePreventNodeCollision } from "../hooks/use-prevent-node-collision";
 import { useAppendixToggle } from "../hooks/use-appendix-toggle";
+import { useParentFlow } from "../hooks/use-parent-flow";
 
 const shortcutKey = (): string =>
   typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "⌘ K" : "Ctrl K";
@@ -51,6 +53,7 @@ function FlowCanvasInner() {
   const layout = useLayoutControls();
   const collision = usePreventNodeCollision();
   const appendix = useAppendixToggle();
+  const parentFlow = useParentFlow();
 
   return (
     <div className="flex-1 relative min-h-0">
@@ -98,7 +101,14 @@ function FlowCanvasInner() {
               />
               <MiniMap />
               <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
-              <Panel position="top-left">
+              {parentFlow.parent && (
+                <ParentFlowPill
+                  position="top-left"
+                  name={parentFlow.parent.name}
+                  onBack={parentFlow.onBack}
+                />
+              )}
+              <Panel position="top-left" style={parentFlow.parent ? { marginTop: 48 } : undefined}>
                 <button
                   type="button"
                   onClick={() => search.onOpenChange(true)}

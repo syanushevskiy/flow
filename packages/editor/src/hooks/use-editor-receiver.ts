@@ -38,6 +38,11 @@ export function useEditorReceiver(
     receiver.onMessage((message) => {
       setLastMessage(message);
       syncFromIframe(message);
+      // Acknowledge that the flow document has been fully applied so
+      // the host can hide its "loading flow…" indicator. Distinct from
+      // the once-on-mount `FLOW_LOADED` — this fires after every
+      // `FLOW_DATA` round-trip (Send, NODE_OPEN_CLICK, FLOW_BACK).
+      receiver.sendEvent({ type: "FLOW_DATA_LOADED", payload: {} });
     });
 
     // Notify host that the editor is loaded
