@@ -11,7 +11,7 @@ import { PropertiesForm } from "./properties-form";
 
 export function EditorSidebar() {
   const { selectedNode, isPropertiesOpen, mode, togglePanel } = useEditorSidebar();
-  const isEditing = mode === "edit" && selectedNode !== null;
+  const formMode = mode === "edit" ? "edit" : "display";
 
   return (
     <aside className="w-72 border-l bg-background overflow-y-auto">
@@ -30,15 +30,10 @@ export function EditorSidebar() {
         </div>
         {isPropertiesOpen && (
           <div className={cn(stackVariants({ direction: "col", gap: "md" }), "mt-4")}>
-            {isEditing ? (
-              <PropertiesForm node={selectedNode} />
-            ) : selectedNode ? (
-              <div className="text-sm">
-                <p className="font-medium">{selectedNode.title || selectedNode.id}</p>
-                <p className="text-muted-foreground">Type: {selectedNode.type}</p>
-              </div>
+            {selectedNode ? (
+              <PropertiesForm node={selectedNode} mode={formMode} />
             ) : (
-              <p className="text-sm text-muted-foreground">Select a node to edit</p>
+              <p className="text-sm text-muted-foreground">Select a node to view its properties</p>
             )}
           </div>
         )}

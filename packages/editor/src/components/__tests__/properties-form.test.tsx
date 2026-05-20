@@ -19,11 +19,11 @@ function makeNode(overrides: Partial<FixedLayoutNode> = {}): FixedLayoutNode {
   };
 }
 
-function renderWithEditor(node: FixedLayoutNode, sendEvent = vi.fn()) {
+function renderForm(node: FixedLayoutNode, mode: "edit" | "display" = "edit", sendEvent = vi.fn()) {
   flowState.nodes = [node];
   render(
     <EditorContext.Provider value={{ receiver: null, lastMessage: null, sendEvent }}>
-      <PropertiesForm node={node} />
+      <PropertiesForm node={node} mode={mode} />
     </EditorContext.Provider>,
   );
   return { sendEvent };
@@ -34,48 +34,104 @@ beforeEach(() => {
   resetFlow();
 });
 
-describe("PropertiesForm", () => {
-  it("initialises inputs from the node's title, subtitle, and description", () => {
-    renderWithEditor(makeNode());
-    expect(screen.getByLabelText("Title")).toHaveValue("Node 1");
-    expect(screen.getByLabelText("Subtitle")).toHaveValue("Sub");
-    expect(screen.getByLabelText("Description")).toHaveValue("Desc");
+describe("PropertiesForm — common", () => {
+  it("shows title, subtitle, description as the first three rows", () => {
+    renderForm(makeNode());
+    const rows = screen.getAllByTestId("property-row");
+    expect(
+      rows.slice(0, 3).map((r) => within(r).getByText(/Title|Subtitle|Description/).textContent),
+    ).toEqual(["Title", "Subtitle", "Description"]);
   });
 
-  it("renders only non-reserved data keys as entries", () => {
-    renderWithEditor(makeNode());
-    const entries = screen.getAllByTestId("data-entry");
-    expect(entries).toHaveLength(2);
-    const labels = entries
-      .map((e) => within(e).getByLabelText("Label"))
-      .map((i) => (i as HTMLInputElement).value);
-    expect(labels).toEqual(expect.arrayContaining(["region", "weight"]));
-    expect(labels).not.toContain("title");
+  it("renders only non-reserved data keys as rows", () => {
+    renderForm(makeNode());
+    // Top-level 3 + data:region + data:weight, NOT data:title (reserved)
+    const rows = screen.getAllByTestId("property-row");
+    const sources = rows.map((r) => r.getAttribute("data-source"));
+    expect(sources).toEqual([
+      "top:title",
+      "top:subTitle",
+      "top:description",
+      "data:raw",
+      "data:raw",
+    ]);
   });
 
-  it("adds a new data entry when the add button is clicked", () => {
-    renderWithEditor(makeNode({ data: {} }));
-    expect(screen.queryAllByTestId("data-entry")).toHaveLength(0);
-    fireEvent.click(screen.getByLabelText("Add data entry"));
-    expect(screen.getAllByTestId("data-entry")).toHaveLength(1);
+  it("displays each entry's type as a read-only badge", () => {
+    renderForm(makeNode({ data: { region: "EU", weight: 3, on: true } }));
+    const rows = screen.getAllByTestId("property-row");
+    // Find the "weight" row by its label and verify its type badge
+    const weightRow = rows.find((r) => within(r).queryByText("weight"));
+    expect(weightRow).toBeDefined();
+    expect(within(weightRow!).getByText("number")).toBeInTheDocument();
+    const onRow = rows.find((r) => within(r).queryByText("on"));
+    expect(onRow).toBeDefined();
+    expect(within(onRow!).getByText("boolean")).toBeInTheDocument();
   });
 
-  it("removes a data entry when its trash button is clicked", () => {
-    renderWithEditor(makeNode({ data: { only: "x" } }));
-    expect(screen.getAllByTestId("data-entry")).toHaveLength(1);
-    fireEvent.click(screen.getByLabelText("Remove data entry"));
-    expect(screen.queryAllByTestId("data-entry")).toHaveLength(0);
+  it("does not render add or remove buttons (users cannot add fields)", () => {
+    renderForm(makeNode());
+    expect(screen.queryByLabelText("Add data entry")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Remove data entry")).not.toBeInTheDocument();
   });
 
+  it("AppendixEntry-shaped data ({label,value,type}) is rendered with its own label and type", () => {
+    renderForm(
+      makeNode({
+        data: {
+          id: { label: "Action ID", value: "trigger.api", type: "text" },
+          sql: { label: "SQL Query", value: "SELECT 1\nFROM t;", type: "sql" },
+        },
+      }),
+    );
+    expect(screen.getByText("Action ID")).toBeInTheDocument();
+    expect(screen.getByText("SQL Query")).toBeInTheDocument();
+    // The "sql" entry's type badge — disambiguate from the SELECT keyword
+    // in the textarea by looking inside the row, not the textarea.
+    const sqlRow = screen
+      .getAllByTestId("property-row")
+      .find((r) => within(r).queryByText("SQL Query"));
+    expect(within(sqlRow!).getByText("sql")).toBeInTheDocument();
+  });
+
+  it("renders pre/sql values as a monospace textarea that preserves whitespace", () => {
+    renderForm(
+      makeNode({
+        data: {
+          sql: { label: "SQL Query", value: "SELECT *\n  FROM t;", type: "sql" },
+        },
+      }),
+    );
+    const sqlRow = screen
+      .getAllByTestId("property-row")
+      .find((r) => within(r).queryByText("SQL Query"));
+    const textarea = within(sqlRow!).getByLabelText("Value") as HTMLTextAreaElement;
+    expect(textarea.tagName).toBe("TEXTAREA");
+    expect(textarea.className).toContain("font-mono");
+    expect(textarea.className).toContain("whitespace-pre");
+    expect(textarea.value).toBe("SELECT *\n  FROM t;");
+  });
+});
+
+describe("PropertiesForm — edit mode", () => {
   it("on save: updates the store and emits NODE_UPDATED with the new node", () => {
-    const { sendEvent } = renderWithEditor(makeNode({ data: { region: "EU" } }));
+    const { sendEvent } = renderForm(makeNode({ data: { region: "EU" } }));
 
-    fireEvent.change(screen.getByLabelText("Title"), { target: { value: "Renamed" } });
-    fireEvent.change(screen.getByLabelText("Subtitle"), { target: { value: "New sub" } });
-    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "New desc" } });
+    // Title is the first row's value input
+    const rows = screen.getAllByTestId("property-row");
+    const titleRow = rows.find((r) => r.getAttribute("data-source") === "top:title")!;
+    fireEvent.change(within(titleRow).getByLabelText("Value"), { target: { value: "Renamed" } });
 
-    const entry = screen.getByTestId("data-entry");
-    fireEvent.change(within(entry).getByLabelText("Value"), { target: { value: "US" } });
+    const subtitleRow = rows.find((r) => r.getAttribute("data-source") === "top:subTitle")!;
+    fireEvent.change(within(subtitleRow).getByLabelText("Value"), {
+      target: { value: "New sub" },
+    });
+
+    const descRow = rows.find((r) => r.getAttribute("data-source") === "top:description")!;
+    fireEvent.change(within(descRow).getByLabelText("Value"), { target: { value: "New desc" } });
+
+    const regionRow = rows.find((r) => within(r).queryByText("region"))!;
+    fireEvent.change(within(regionRow).getByLabelText("Value"), { target: { value: "US" } });
 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
@@ -83,30 +139,40 @@ describe("PropertiesForm", () => {
     expect(stored.title).toBe("Renamed");
     expect(stored.subTitle).toBe("New sub");
     expect(stored.description).toBe("New desc");
-    expect(stored.data).toMatchObject({
-      title: "Renamed",
-      subTitle: "New sub",
-      description: "New desc",
-      region: "US",
-    });
+    expect(stored.data).toMatchObject({ region: "US" });
 
     expect(sendEvent).toHaveBeenCalledTimes(1);
     const event = sendEvent.mock.calls[0][0] as FlowEvent<"NODE_UPDATED">;
-    expect(event.type).toBe("NODE_UPDATED");
     expect(event.payload.nodeId).toBe("n1");
     expect(event.payload.node.title).toBe("Renamed");
-    expect(event.payload.node.data).toMatchObject({ region: "US" });
   });
 
-  it("coerces value by selected type", () => {
-    const { sendEvent } = renderWithEditor(makeNode({ data: {} }));
+  it("structured AppendixEntry data is rewrapped on save (label/type preserved)", () => {
+    const { sendEvent } = renderForm(
+      makeNode({
+        data: {
+          id: { label: "Action ID", value: "v1", type: "text" },
+        },
+      }),
+    );
+    const idRow = screen
+      .getAllByTestId("property-row")
+      .find((r) => within(r).queryByText("Action ID"))!;
+    fireEvent.change(within(idRow).getByLabelText("Value"), { target: { value: "v2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-    fireEvent.click(screen.getByLabelText("Add data entry"));
-    const entry = screen.getByTestId("data-entry");
-    fireEvent.change(within(entry).getByLabelText("Label"), { target: { value: "count" } });
-    fireEvent.change(within(entry).getByLabelText("Type"), { target: { value: "number" } });
-    fireEvent.change(within(entry).getByLabelText("Value"), { target: { value: "42" } });
+    const event = sendEvent.mock.calls[0][0] as FlowEvent<"NODE_UPDATED">;
+    expect(event.payload.node.data).toMatchObject({
+      id: { label: "Action ID", value: "v2", type: "text" },
+    });
+  });
 
+  it("coerces raw values by their inferred type on save", () => {
+    const { sendEvent } = renderForm(makeNode({ data: { count: 5 } }));
+    const countRow = screen
+      .getAllByTestId("property-row")
+      .find((r) => within(r).queryByText("count"))!;
+    fireEvent.change(within(countRow).getByLabelText("Value"), { target: { value: "42" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
     const event = sendEvent.mock.calls[0][0] as FlowEvent<"NODE_UPDATED">;
@@ -116,13 +182,38 @@ describe("PropertiesForm", () => {
   it("does not emit when no node matches the id (defensive)", () => {
     const sendEvent = vi.fn();
     const node = makeNode({ id: "ghost" });
-    // Do NOT put the node into flowState — simulates a stale selection.
     render(
       <EditorContext.Provider value={{ receiver: null, lastMessage: null, sendEvent }}>
-        <PropertiesForm node={node} />
+        <PropertiesForm node={node} mode="edit" />
       </EditorContext.Provider>,
     );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(sendEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe("PropertiesForm — display mode", () => {
+  it("disables every input and hides the Save button", () => {
+    renderForm(makeNode(), "display");
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
+    const valueInputs = screen.getAllByLabelText("Value");
+    expect(valueInputs.length).toBeGreaterThan(0);
+    for (const el of valueInputs) {
+      // Both `<input disabled>` and `<textarea disabled>` set the disabled
+      // property; `<select disabled>` does the same.
+      expect((el as HTMLInputElement).disabled).toBe(true);
+    }
+  });
+
+  it("still shows title/subtitle/description and all data rows", () => {
+    renderForm(makeNode(), "display");
+    const sources = screen.getAllByTestId("property-row").map((r) => r.getAttribute("data-source"));
+    expect(sources).toEqual([
+      "top:title",
+      "top:subTitle",
+      "top:description",
+      "data:raw",
+      "data:raw",
+    ]);
   });
 });

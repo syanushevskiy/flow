@@ -12,53 +12,41 @@ beforeEach(() => {
 });
 
 describe("EditorSidebar", () => {
-  it("renders with the default 'Select a node to edit' message", () => {
+  it("prompts to select a node when nothing is selected", () => {
     render(<EditorSidebar />);
-    expect(screen.getByText("Select a node to edit")).toBeInTheDocument();
+    expect(screen.getByText("Select a node to view its properties")).toBeInTheDocument();
   });
 
-  it("shows the selected node title and type", () => {
+  it("renders the Properties form (display mode, no Save) when a node is selected in read mode", () => {
     flowState.nodes = [
-      {
-        id: "a",
-        type: "regular",
-        title: "Node A",
-        position: { x: 0, y: 0 },
-        data: {},
-      },
+      { id: "a", type: "regular", title: "Node A", position: { x: 0, y: 0 }, data: {} },
     ];
     selectNode("a");
     render(<EditorSidebar />);
-    expect(screen.getByText("Node A")).toBeInTheDocument();
-    expect(screen.getByText(/Type:/)).toBeInTheDocument();
+    // Title/Subtitle/Description labels are visible; "Node A" is the value
+    // in the Title input.
+    expect(screen.getByText("Title")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("Node A")).toBeInTheDocument();
+    // No Save button in display mode.
+    expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
   });
 
-  it("collapses the properties panel when the toggle is clicked", async () => {
-    render(<EditorSidebar />);
-    const toggle = screen.getByRole("button");
-    fireEvent.click(toggle);
-    await waitFor(() => {
-      expect(screen.queryByText("Select a node to edit")).not.toBeInTheDocument();
-    });
-  });
-
-  it("renders the editable Properties form when mode is 'edit' and a node is selected", () => {
+  it("renders the Properties form (edit mode, with Save) when a node is selected in edit mode", () => {
     flowState.nodes = [
       { id: "a", type: "regular", title: "Node A", position: { x: 0, y: 0 }, data: {} },
     ];
     selectNode("a");
     setMode("edit");
     render(<EditorSidebar />);
-    expect(screen.getByLabelText("Title")).toHaveValue("Node A");
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
 
-  it("falls back to the node id when title is missing", () => {
-    flowState.nodes = [
-      { id: "only-id", type: "regular", title: "", position: { x: 0, y: 0 }, data: {} },
-    ];
-    selectNode("only-id");
+  it("collapses the properties panel when the chevron is clicked", async () => {
     render(<EditorSidebar />);
-    expect(screen.getByText("only-id")).toBeInTheDocument();
+    const toggle = screen.getByRole("button");
+    fireEvent.click(toggle);
+    await waitFor(() => {
+      expect(screen.queryByText("Select a node to view its properties")).not.toBeInTheDocument();
+    });
   });
 });

@@ -23,6 +23,14 @@ export {
 // Hooks
 export { useEditorToolbar } from "./hooks/use-editor-toolbar";
 export { useEditorSidebar } from "./hooks/use-editor-sidebar";
+export {
+  usePropertiesForm,
+  type UsePropertiesFormOptions,
+  type UsePropertiesFormReturn,
+  type PropertyEntry,
+  type EntryType,
+  type EntrySource,
+} from "./hooks/use-properties-form";
 export { useInternalFlow, type UseInternalFlowReturn } from "./hooks/use-flow";
 export { useEditor, type UseEditorReturn } from "./hooks/use-editor";
 export { useHistory, type UseHistoryReturn } from "./hooks/use-history";
