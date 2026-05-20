@@ -1,245 +1,128 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useSnapshot } from "valtio";
-import { useReactFlow, useUpdateNodeInternals } from "@xyflow/react";
-import {
-  applyElkLayout,
-  NODE_WIDTH,
-  NODE_HEIGHT,
-  type EdgeRouting,
-} from "com.db.tws.xsight.flow.core";
-import { computeAppendixBounds, computeRingBounds } from "com.db.tws.xsight.flow.components";
-import {
-  flowState,
-  setNodePositions,
-  setEdgeRoutings,
-  capturePristine,
-} from "../stores/flow.store";
-import {
-  layoutState,
-  captureInitialLayout,
-  setDirection as setLayoutDirection,
-  setNodeSpacing as setLayoutNodeSpacing,
-  setEdgeRouting as setLayoutEdgeRouting,
-} from "../stores/layout.store";
-import {
-  uiPrefsState,
-  setRingType as setUiRingType,
-  setDarkMode as setUiDarkMode,
-} from "../stores/ui-prefs.store";
+import type { EdgeRouting, LayoutDirection } from "com.db.tws.xsight.flow.core";
 import type { RingType } from "com.db.tws.xsight.flow.api";
-
-const FIT_VIEW_DURATION_MS = 400;
-
-function deferTwoFrames(fn: () => void) {
-  requestAnimationFrame(() => requestAnimationFrame(fn));
-}
-
-/** Sums two per-node override maps. Missing keys default to zero on each side. */
-const mergeOverrides = (
-  a: ReadonlyMap<string, number>,
-  b: ReadonlyMap<string, number>,
-): Map<string, number> =>
-  new Map(
-    [...new Set([...a.keys(), ...b.keys()])].map(
-      (k) => [k, (a.get(k) ?? 0) + (b.get(k) ?? 0)] as const,
-    ),
-  );
+import { flowState } from "../stores/flow.store";
+import { layoutState, setDirection, setEdgeRouting, setNodeSpacing } from "../stores/layout.store";
+import { setDarkMode, setRingType, uiPrefsState } from "../stores/ui-prefs.store";
+import { flowEvents } from "../stores/flow-events";
+import { useLayoutEngine } from "./use-layout-engine";
 
 /**
- * Reads layout direction, node spacing, and edge-routing mode from
- * {@link layoutState}, runs ELK whenever any of those change (or the node set
- * changes), writes the resulting positions and edge sections back to the flow
- * store, asks React Flow to re-measure each node's handle positions on
- * direction change, and fits the viewport after a direction toggle.
+ * Snapshot of the values that, when changed, warrant a re-layout. The
+ * orchestration ref holds the *most recently applied* signature so the
+ * three trigger effects (initial / document-loaded / prefs-change) can
+ * cheaply decide whether to re-run ELK or not — and the
+ * document-loaded path can pre-record the new signature *before* the
+ * prefs effect fires, suppressing a duplicate run.
+ */
+interface Orchestration {
+  initialApplied: boolean;
+  direction: LayoutDirection | null;
+  nodeSpacing: number | null;
+  edgeRouting: EdgeRouting | null;
+  ringType: RingType | null;
+}
+
+const initialOrch = (): Orchestration => ({
+  initialApplied: false,
+  direction: null,
+  nodeSpacing: null,
+  edgeRouting: null,
+  ringType: null,
+});
+
+const currentSignature = (): Omit<Orchestration, "initialApplied"> => ({
+  direction: layoutState.direction,
+  nodeSpacing: layoutState.nodeSpacing,
+  edgeRouting: layoutState.edgeRouting,
+  ringType: uiPrefsState.ringType,
+});
+
+/**
+ * Read+write surface for the layout panel + the orchestration that
+ * decides when to re-run ELK. Three triggers — initial load, fresh
+ * document, pref change — coordinate via a single
+ * {@link Orchestration} ref (whole-object replace, atomic update — no
+ * "did I forget to update one of five refs?" class of bug).
  *
- * **Combined bbox inflation** — two layers stack into the ELK bbox:
+ * Actual layout work lives in {@link useLayoutEngine}; this hook only
+ * orchestrates *when* the engine runs. Setters are returned directly
+ * (no `useCallback` passthroughs) so the consumer can wire them to
+ * controls without per-render allocation churn.
  *
- *  1. **Ring inflation** (`computeRingBounds`): outer-ring nodes get
- *     `2 * RING_GAP` added to both width and height so ELK's per-edge
- *     port aligns with React Flow's handle position (handles are
- *     pushed `RING_GAP` outside the node body for outer rings).
- *  2. **Appendix inflation** (`computeAppendixBounds`): nodes whose
- *     `data` contains appendix entries reserve room for the panel on
- *     the axis perpendicular to the layout direction so siblings don't
- *     visually collide with the appendix.
+ * Inputs that warrant a re-layout:
+ *  - new document loaded (`flowEvents` "document-loaded") → engine
+ *    reason `"document-loaded"` — fit + re-measure + capture pristine
+ *  - direction toggled → reason `"direction-change"` — fit + re-measure
+ *  - spacing / edge routing / ring type toggled → reason
+ *    `"prefs-change"` — re-layout only, no chrome
  *
- * Both maps are summed; absent nodes stay at the base bbox.
- *
- * Visibility of the appendix is purely presentational and never
- * restructures the layout — toggling appendix on/off does not re-run
- * ELK. Appendices render above the edges SVG layer, so any edge that
- * happens to cross an appendix area is covered by the panel without
- * extra z-index work.
+ * Dark-mode toggle does NOT trigger re-layout (purely visual).
  */
 export function useLayoutControls() {
-  const flowSnap = useSnapshot(flowState);
   const layoutSnap = useSnapshot(layoutState);
   const uiPrefsSnap = useSnapshot(uiPrefsState);
-  const { fitView } = useReactFlow();
-  const updateNodeInternals = useUpdateNodeInternals();
-  const [pending, setPending] = useState(false);
-  const initialAppliedRef = useRef(false);
-  const lastAppliedDirectionRef = useRef(layoutSnap.direction);
-  const lastAppliedSpacingRef = useRef(layoutSnap.nodeSpacing);
-  const lastAppliedRoutingRef = useRef(layoutSnap.edgeRouting);
-  const lastAppliedRingTypeRef = useRef(uiPrefsSnap.ringType);
-  const mountedRef = useRef(true);
+  const flowSnap = useSnapshot(flowState);
+  const { pending, runLayout } = useLayoutEngine();
+  const orchRef = useRef<Orchestration>(initialOrch());
 
+  // 1. Initial layout — runs once when nodes first appear. React Flow's
+  // `fitView` prop handles the first camera fit; we just lay out and
+  // capture the pristine baseline.
   useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
-
-  // Per-node ELK bbox inflation + body offsets. Two contributions stack:
-  // (1) ring inflation so outer-ring nodes' bbox includes the ring on
-  //     every side and ELK ports land at the actual handle position,
-  // (2) appendix inflation so siblings clear the appendix panel.
-  // Re-derives when nodes change, layout direction flips, or the global
-  // ring type override changes.
-  const bboxOverrides = useMemo(() => {
-    const ring = computeRingBounds({
-      nodes: flowSnap.nodes,
-      globalRingType: uiPrefsSnap.ringType,
-    });
-    const appendix = computeAppendixBounds({
-      nodes: flowSnap.nodes,
-      direction: layoutSnap.direction,
-      nodeWidth: NODE_WIDTH,
-      nodeHeight: NODE_HEIGHT,
-    });
-    return {
-      widthOverrides: mergeOverrides(ring.widthOverrides, appendix.widthOverrides),
-      heightOverrides: mergeOverrides(ring.heightOverrides, appendix.heightOverrides),
-      bodyOffsets: ring.bodyOffsets,
-    };
-  }, [flowSnap.nodes, layoutSnap.direction, uiPrefsSnap.ringType]);
-
-  const runLayout = useCallback(
-    async (
-      nextDirection: typeof layoutSnap.direction,
-      nextSpacing: number,
-      nextRouting: EdgeRouting,
-    ) => {
-      if (flowState.nodes.length === 0) return;
-      setPending(true);
-      try {
-        const { nodes: positioned, edgeRoutings } = await applyElkLayout(
-          flowState.nodes,
-          flowState.edges,
-          nextDirection,
-          {
-            nodeSpacing: nextSpacing,
-            edgeRouting: nextRouting,
-            nodeHeightOverrides: bboxOverrides.heightOverrides,
-            nodeWidthOverrides: bboxOverrides.widthOverrides,
-            nodeBodyOffsets: bboxOverrides.bodyOffsets,
-          },
-        );
-        setNodePositions(positioned);
-        setEdgeRoutings(edgeRoutings);
-      } finally {
-        setPending(false);
-      }
-    },
-    [bboxOverrides],
-  );
-
-  const onDirectionChange = useCallback((next: typeof layoutSnap.direction) => {
-    setLayoutDirection(next);
-  }, []);
-
-  const onNodeSpacingChange = useCallback((next: number) => {
-    setLayoutNodeSpacing(next);
-  }, []);
-
-  const onEdgeRoutingChange = useCallback((next: EdgeRouting) => {
-    setLayoutEdgeRouting(next);
-  }, []);
-
-  const onRingTypeChange = useCallback((next: RingType) => {
-    setUiRingType(next);
-  }, []);
-
-  const onDarkModeChange = useCallback((next: boolean) => {
-    setUiDarkMode(next);
-  }, []);
-
-  // First auto-layout on data load — captures pristine + initial layout snapshot.
-  useEffect(() => {
-    if (initialAppliedRef.current || flowSnap.nodes.length === 0) return;
-    initialAppliedRef.current = true;
-    lastAppliedDirectionRef.current = layoutState.direction;
-    lastAppliedSpacingRef.current = layoutState.nodeSpacing;
-    lastAppliedRoutingRef.current = layoutState.edgeRouting;
-    lastAppliedRingTypeRef.current = uiPrefsState.ringType;
-    void runLayout(layoutState.direction, layoutState.nodeSpacing, layoutState.edgeRouting).then(
-      () => {
-        if (!mountedRef.current) return;
-        capturePristine();
-        captureInitialLayout();
-      },
-    );
-    // run-once on first node load — initialAppliedRef guards re-entry;
-    // direction / spacing / routing / ringType changes are handled below.
+    if (orchRef.current.initialApplied || flowSnap.nodes.length === 0) return;
+    orchRef.current = { initialApplied: true, ...currentSignature() };
+    void runLayout("initial");
   }, [flowSnap.nodes.length, runLayout]);
 
-  // Re-layout whenever direction, spacing, edge routing, or the global
-  // ring-type override changes. Ring-type matters because outer-ring
-  // nodes inflate the ELK bbox to align with the handle position; a
-  // global flip to "inset" removes that inflation everywhere.
+  // 2. Fresh document — syncFromIframe just applied a new FLOW_DATA.
+  // Update the signature synchronously BEFORE awaiting layout so the
+  // prefs effect below sees no change and doesn't fire a second run.
   useEffect(() => {
-    if (!initialAppliedRef.current) return;
+    return flowEvents.on("document-loaded", () => {
+      if (!orchRef.current.initialApplied || flowState.nodes.length === 0) return;
+      orchRef.current = { initialApplied: true, ...currentSignature() };
+      void runLayout("document-loaded");
+    });
+  }, [runLayout]);
+
+  // 3. Pref change — user toggled a control. Skip when the signature
+  // already matches (the document-loaded path syncs the signature
+  // before this effect runs).
+  useEffect(() => {
+    if (!orchRef.current.initialApplied) return;
+    const sig = currentSignature();
     if (
-      lastAppliedDirectionRef.current === layoutSnap.direction &&
-      lastAppliedSpacingRef.current === layoutSnap.nodeSpacing &&
-      lastAppliedRoutingRef.current === layoutSnap.edgeRouting &&
-      lastAppliedRingTypeRef.current === uiPrefsSnap.ringType
+      sig.direction === orchRef.current.direction &&
+      sig.nodeSpacing === orchRef.current.nodeSpacing &&
+      sig.edgeRouting === orchRef.current.edgeRouting &&
+      sig.ringType === orchRef.current.ringType
     ) {
       return;
     }
-    const directionChanged = lastAppliedDirectionRef.current !== layoutSnap.direction;
-    lastAppliedDirectionRef.current = layoutSnap.direction;
-    lastAppliedSpacingRef.current = layoutSnap.nodeSpacing;
-    lastAppliedRoutingRef.current = layoutSnap.edgeRouting;
-    lastAppliedRingTypeRef.current = uiPrefsSnap.ringType;
-    void runLayout(layoutSnap.direction, layoutSnap.nodeSpacing, layoutSnap.edgeRouting).then(
-      () => {
-        if (!mountedRef.current) return;
-        if (directionChanged) {
-          // Handles re-render on the next paint with the new Position; ask
-          // React Flow to re-measure them so edges attach to the new sides
-          // instead of the cached old positions.
-          updateNodeInternals(flowState.nodes.map((n) => n.id));
-          deferTwoFrames(() => {
-            if (!mountedRef.current) return;
-            fitView({ duration: FIT_VIEW_DURATION_MS, padding: 0.2 });
-          });
-        }
-      },
-    );
+    const directionChanged = sig.direction !== orchRef.current.direction;
+    orchRef.current = { initialApplied: true, ...sig };
+    void runLayout(directionChanged ? "direction-change" : "prefs-change");
   }, [
     layoutSnap.direction,
     layoutSnap.nodeSpacing,
     layoutSnap.edgeRouting,
     uiPrefsSnap.ringType,
     runLayout,
-    fitView,
-    updateNodeInternals,
   ]);
 
   return {
     direction: layoutSnap.direction,
-    onDirectionChange,
+    onDirectionChange: setDirection,
     nodeSpacing: layoutSnap.nodeSpacing,
-    onNodeSpacingChange,
+    onNodeSpacingChange: setNodeSpacing,
     edgeRouting: layoutSnap.edgeRouting,
-    onEdgeRoutingChange,
+    onEdgeRoutingChange: setEdgeRouting,
     ringType: uiPrefsSnap.ringType,
-    onRingTypeChange,
+    onRingTypeChange: setRingType,
     darkMode: uiPrefsSnap.darkMode,
-    onDarkModeChange,
+    onDarkModeChange: setDarkMode,
     pending,
   };
 }

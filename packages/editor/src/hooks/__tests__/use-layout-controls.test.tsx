@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { ReactFlowProvider } from "@xyflow/react";
 import type { ReactNode } from "react";
 import { useLayoutControls } from "../use-layout-controls";
-import { flowState, resetFlow } from "../../stores/flow.store";
+import { flowState, resetFlow, setFlowData } from "../../stores/flow.store";
 import { resetLayoutStore } from "../../stores/layout.store";
 import {
   resetUiPrefs,
@@ -11,6 +11,7 @@ import {
   setShowAppendix,
   toggleNodeAppendix,
 } from "../../stores/ui-prefs.store";
+import { flowEvents } from "../../stores/flow-events";
 
 const applyElkLayoutMock = vi.fn();
 const fitViewMock = vi.fn();
@@ -389,6 +390,139 @@ describe("useLayoutControls", () => {
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
       expect(fitViewMock).not.toHaveBeenCalled();
       expect(updateNodeInternalsMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("orchestration invariants (Sasha's regression set)", () => {
+    it("document-loaded triggers exactly ONE ELK run, not two (no prefs-effect double-fire)", async () => {
+      applyElkLayoutMock.mockResolvedValue({ nodes: [], edgeRoutings: new Map() });
+      flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+      renderHook(() => useLayoutControls(), { wrapper });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+      applyElkLayoutMock.mockClear();
+
+      // Simulate syncFromIframe: replace the document, then fire the
+      // internal "document-loaded" pub-sub event the same way the real
+      // action does. The orchestration ref must absorb the trigger so
+      // the prefs effect (also reactive to the same render) skips.
+      act(() => {
+        setFlowData({
+          kind: "layout",
+          nodes: [{ id: "z", type: "regular", position: { x: 0, y: 0 }, data: {} }],
+        });
+        flowEvents.emit("document-loaded");
+      });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+      // Wait long enough for a stray second run to surface if any
+      // pending effect leaked.
+      await new Promise((r) => setTimeout(r, 50));
+      expect(applyElkLayoutMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("stale-closure regression: overrides on document-loaded are keyed by the NEW document's nodes", async () => {
+      applyElkLayoutMock.mockResolvedValue({ nodes: [], edgeRoutings: new Map() });
+      // Initial document — node "old" is outer-ring → would inflate.
+      flowState.nodes = [{ id: "old", type: "running", position: { x: 0, y: 0 }, data: {} }];
+      renderHook(() => useLayoutControls(), { wrapper });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+      applyElkLayoutMock.mockClear();
+
+      // Replace the document with a NEW set of node ids and emit
+      // "document-loaded". The override Maps passed to ELK must be
+      // keyed by the new ids — the old "old" key must NOT appear.
+      act(() => {
+        setFlowData({
+          kind: "layout",
+          nodes: [{ id: "fresh-1", type: "running", position: { x: 0, y: 0 }, data: {} }],
+        });
+        flowEvents.emit("document-loaded");
+      });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+      const overrides = applyElkLayoutMock.mock.calls[0][3]!;
+      const widthOverrides = overrides.nodeWidthOverrides as Map<string, number>;
+      const heightOverrides = overrides.nodeHeightOverrides as Map<string, number>;
+      expect([...widthOverrides.keys()]).toEqual(["fresh-1"]);
+      expect([...heightOverrides.keys()]).toEqual(["fresh-1"]);
+      expect(widthOverrides.has("old")).toBe(false);
+    });
+
+    it("race: when a newer layout starts while an older one is awaiting ELK, the older write is dropped", async () => {
+      // Resolve the first ELK call slowly; resolve subsequent calls fast.
+      let releaseSlow: (value: unknown) => void = () => {};
+      const slowPromise = new Promise((resolve) => {
+        releaseSlow = resolve;
+      });
+      const slowResult = {
+        nodes: [{ id: "a", type: "regular", position: { x: 999, y: 999 }, data: {} }],
+        edgeRoutings: new Map(),
+      };
+      const fastResult = {
+        nodes: [{ id: "a", type: "regular", position: { x: 42, y: 42 }, data: {} }],
+        edgeRoutings: new Map(),
+      };
+      applyElkLayoutMock.mockImplementationOnce(async () => {
+        await slowPromise;
+        return slowResult;
+      });
+      applyElkLayoutMock.mockResolvedValue(fastResult);
+
+      flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+      const { result } = renderHook(() => useLayoutControls(), { wrapper });
+      // Wait for the initial layout to start (slow promise in flight).
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+
+      // Trigger a fresh document load — engine kicks off a NEW layout
+      // (fast) with a newer token while the slow one is still awaiting.
+      act(() => {
+        setFlowData({
+          kind: "layout",
+          nodes: [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }],
+        });
+        flowEvents.emit("document-loaded");
+      });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(2));
+
+      // Now release the slow one. Its write should be dropped because
+      // its token is stale; the fast one's position (42, 42) wins.
+      releaseSlow(slowResult);
+      await new Promise((r) => setTimeout(r, 30));
+      const node = flowState.nodes.find((n) => n.id === "a");
+      expect(node?.position).toEqual({ x: 42, y: 42 });
+      // Definitely NOT the slow result.
+      expect(node?.position).not.toEqual({ x: 999, y: 999 });
+      // Ensure the result is also used (we know that fast result is what matches expected).
+      expect(result.current.pending).toBe(false);
+    });
+
+    it("cleanup: fitView is NOT called after the hook unmounts mid-layout", async () => {
+      // Initial layout resolves immediately (reason="initial" — doesn't
+      // fit anyway). The DIRECTION-change layout is the one that would
+      // call fitView; keep it pending until after unmount.
+      applyElkLayoutMock.mockResolvedValueOnce({ nodes: [], edgeRoutings: new Map() });
+      let release: (value: unknown) => void = () => {};
+      const pending = new Promise((resolve) => {
+        release = resolve;
+      });
+      applyElkLayoutMock.mockImplementationOnce(async () => {
+        await pending;
+        return { nodes: [], edgeRoutings: new Map() };
+      });
+
+      flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+      const { result, unmount } = renderHook(() => useLayoutControls(), { wrapper });
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(1));
+
+      // Trigger a direction change so a fitView would normally fire
+      // once the layout settles.
+      act(() => result.current.onDirectionChange("vertical"));
+      await waitFor(() => expect(applyElkLayoutMock).toHaveBeenCalledTimes(2));
+
+      // Unmount before the direction-change layout resolves.
+      unmount();
+      release(undefined);
+      // Wait past the deferTwoFrames + a margin.
+      await new Promise((r) => setTimeout(r, 80));
+      expect(fitViewMock).not.toHaveBeenCalled();
     });
   });
 });
