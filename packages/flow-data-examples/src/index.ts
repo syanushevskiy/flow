@@ -8,6 +8,7 @@ import { minimalSingleNode } from "./examples/minimal-single-node";
 import { runningWorkflow } from "./examples/running-workflow";
 import { complexWorkflow } from "./examples/complex-workflow";
 import { complexSubflow } from "./examples/complex-subflow";
+import { stressTest } from "./examples/stress-test";
 import { progressWaveWorkflow } from "./examples/progress-wave-workflow";
 import { progressWaveHierarchy } from "./examples/progress-wave-hierarchy";
 import { submitWorkflow } from "./examples/submit-workflow";
@@ -23,6 +24,7 @@ export {
   runningWorkflow,
   complexWorkflow,
   complexSubflow,
+  stressTest,
   progressWaveWorkflow,
   progressWaveHierarchy,
   insetRingWorkflow,
@@ -44,6 +46,7 @@ export const allExamples = [
   darkModeWaveWorkflow,
   submitWorkflow,
   actionsExample,
+  stressTest,
 ];
 
 /**
