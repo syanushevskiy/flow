@@ -87,6 +87,8 @@ const flowConfigSchema = z
     theme: z.string().optional(),
     darkMode: z.boolean().optional(),
     ringType: z.enum(RING_TYPES).optional(),
+    direction: z.enum(["horizontal", "vertical"]).optional(),
+    edgeRouting: z.enum(["ORTHOGONAL", "POLYLINE", "SPLINES"]).optional(),
     readOnly: z.boolean().optional(),
     toolbar: z.record(z.unknown()).optional(),
   })

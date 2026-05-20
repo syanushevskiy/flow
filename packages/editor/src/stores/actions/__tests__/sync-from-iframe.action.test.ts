@@ -3,7 +3,13 @@ import type { FlowMessage } from "com.db.tws.xsight.flow.api";
 import { flowState, resetFlow } from "../../flow.store";
 import { toolState, resetTool } from "../../tool.store";
 import { uiPrefsState, resetUiPrefs } from "../../ui-prefs.store";
+import { layoutState, resetLayoutStore } from "../../layout.store";
 import { syncFromIframe } from "../sync-from-iframe.action";
+import {
+  DEFAULT_FLOW_CONFIG,
+  resetFlowConfigDefaults,
+  setFlowConfigDefaults,
+} from "../../flow-config.defaults";
 
 const baseMessage = (overrides: Partial<FlowMessage["payload"]> = {}): FlowMessage => ({
   type: "FLOW_DATA",
@@ -20,6 +26,8 @@ beforeEach(() => {
   resetFlow();
   resetTool();
   resetUiPrefs();
+  resetLayoutStore();
+  resetFlowConfigDefaults();
 });
 
 describe("syncFromIframe", () => {
@@ -62,10 +70,10 @@ describe("syncFromIframe", () => {
     expect(toolState.toolbarConfig).toEqual({ hideRedo: true });
   });
 
-  it("resets darkMode to false when config.darkMode is omitted", () => {
+  it("falls back to DEFAULT_FLOW_CONFIG.darkMode when config.darkMode is omitted", () => {
     uiPrefsState.darkMode = true;
     syncFromIframe(baseMessage());
-    expect(uiPrefsState.darkMode).toBe(false);
+    expect(uiPrefsState.darkMode).toBe(DEFAULT_FLOW_CONFIG.darkMode);
   });
 
   it("applies config.darkMode when provided", () => {
@@ -73,14 +81,72 @@ describe("syncFromIframe", () => {
     expect(uiPrefsState.darkMode).toBe(true);
   });
 
-  it("resets ringType to null when config.ringType is omitted", () => {
-    uiPrefsState.ringType = "inset";
+  it("falls back to DEFAULT_FLOW_CONFIG.ringType when config.ringType is omitted", () => {
+    uiPrefsState.ringType = "outer";
     syncFromIframe(baseMessage());
-    expect(uiPrefsState.ringType).toBeNull();
+    expect(uiPrefsState.ringType).toBe(DEFAULT_FLOW_CONFIG.ringType);
   });
 
   it("applies config.ringType when provided", () => {
     syncFromIframe(baseMessage({ config: { ringType: "inset" } }));
     expect(uiPrefsState.ringType).toBe("inset");
+  });
+
+  it("falls back to DEFAULT_FLOW_CONFIG.direction when config.direction is omitted", () => {
+    layoutState.direction = "vertical";
+    syncFromIframe(baseMessage());
+    expect(layoutState.direction).toBe(DEFAULT_FLOW_CONFIG.direction);
+  });
+
+  it("applies config.direction when provided", () => {
+    syncFromIframe(baseMessage({ config: { direction: "vertical" } }));
+    expect(layoutState.direction).toBe("vertical");
+  });
+
+  it("falls back to DEFAULT_FLOW_CONFIG.edgeRouting when config.edgeRouting is omitted", () => {
+    layoutState.edgeRouting = "ORTHOGONAL";
+    syncFromIframe(baseMessage());
+    expect(layoutState.edgeRouting).toBe(DEFAULT_FLOW_CONFIG.edgeRouting);
+  });
+
+  it("applies config.edgeRouting when provided", () => {
+    syncFromIframe(baseMessage({ config: { edgeRouting: "POLYLINE" } }));
+    expect(layoutState.edgeRouting).toBe("POLYLINE");
+  });
+
+  it("respects host-overridden defaults via setFlowConfigDefaults", () => {
+    // Host configures the editor with different fallbacks (e.g. orthogonal
+    // + outer baseline). A FlowDocument without config should pick those
+    // up instead of the built-ins.
+    setFlowConfigDefaults({ edgeRouting: "ORTHOGONAL", ringType: "outer" });
+    syncFromIframe(baseMessage());
+    expect(layoutState.edgeRouting).toBe("ORTHOGONAL");
+    expect(uiPrefsState.ringType).toBe("outer");
+    // Fields not overridden still come from built-in DEFAULT_FLOW_CONFIG.
+    expect(layoutState.direction).toBe(DEFAULT_FLOW_CONFIG.direction);
+    expect(uiPrefsState.darkMode).toBe(DEFAULT_FLOW_CONFIG.darkMode);
+  });
+
+  it("per-load config still wins over host-overridden defaults", () => {
+    setFlowConfigDefaults({ edgeRouting: "ORTHOGONAL" });
+    syncFromIframe(baseMessage({ config: { edgeRouting: "POLYLINE" } }));
+    expect(layoutState.edgeRouting).toBe("POLYLINE");
+  });
+
+  it("partial config: provided fields win, omitted ones fall back to defaults", () => {
+    // Pre-set everything to non-default values so we can prove the
+    // partial config wins for darkMode but the other three fall back to
+    // DEFAULT_FLOW_CONFIG (not stale uiPrefs/layoutState).
+    uiPrefsState.darkMode = false;
+    uiPrefsState.ringType = "outer";
+    layoutState.direction = "vertical";
+    layoutState.edgeRouting = "ORTHOGONAL";
+
+    syncFromIframe(baseMessage({ config: { darkMode: true } }));
+
+    expect(uiPrefsState.darkMode).toBe(true); // from config
+    expect(uiPrefsState.ringType).toBe(DEFAULT_FLOW_CONFIG.ringType); // from defaults
+    expect(layoutState.direction).toBe(DEFAULT_FLOW_CONFIG.direction); // from defaults
+    expect(layoutState.edgeRouting).toBe(DEFAULT_FLOW_CONFIG.edgeRouting); // from defaults
   });
 });

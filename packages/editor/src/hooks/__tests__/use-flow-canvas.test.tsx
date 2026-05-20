@@ -4,6 +4,7 @@ import { useFlowCanvas } from "../use-flow-canvas";
 import { resetFlow, flowState } from "../../stores/flow.store";
 import { resetEditor } from "../../stores/reset-editor";
 import { setMode } from "../../stores/tool.store";
+import { selectionState } from "../../stores/selection.store";
 
 beforeEach(() => {
   resetFlow();
@@ -38,6 +39,26 @@ describe("useFlowCanvas", () => {
       });
     });
     expect(flowState.selectedNodeIds).toEqual(["n1", "n2"]);
+  });
+
+  it("onSelectionChange mirrors the first selected id into the sidebar selection store", () => {
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() => {
+      result.current.onSelectionChange({
+        nodes: [{ id: "n1" }, { id: "n2" }] as { id: string }[],
+        edges: [],
+      });
+    });
+    expect(selectionState.selectedNodeId).toBe("n1");
+  });
+
+  it("onSelectionChange clears the sidebar selection when nothing is selected", () => {
+    selectionState.selectedNodeId = "previous";
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() => {
+      result.current.onSelectionChange({ nodes: [], edges: [] });
+    });
+    expect(selectionState.selectedNodeId).toBeNull();
   });
 
   it("onViewportChange updates the store viewport", () => {

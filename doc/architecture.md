@@ -328,6 +328,38 @@ end
 
 ---
 
+## Flow-Config Defaults
+
+When a host sends a `FlowDocument` whose `config` object omits a field, the editor falls back to a **deterministic baseline** instead of inheriting whatever the user had set in a previous session. This makes flow loads predictable and lets hosts ship a flow without thinking about every editor preference.
+
+**Precedence (highest to lowest):**
+
+1. **Per-load `FlowConfig.<field>`** — the value on the message wins if present.
+2. **Active runtime defaults** — set by `EditorProvider`'s `defaults` prop on mount; falls back to `DEFAULT_FLOW_CONFIG` for any field the host doesn't override.
+3. **Built-in `DEFAULT_FLOW_CONFIG`** (in `packages/editor/src/stores/flow-config.defaults.ts`):
+
+   | Field         | Built-in default |
+   | ------------- | ---------------- |
+   | `direction`   | `"horizontal"`   |
+   | `edgeRouting` | `"SPLINES"`      |
+   | `ringType`    | `"inset"`        |
+   | `darkMode`    | `false`          |
+
+**Host override at editor init** — useful when an integrator wants a neutral baseline (e.g. orthogonal + outer) without forcing those values into every `FlowConfig`:
+
+```tsx
+// apps/main/src/App.tsx (or wherever the editor mounts)
+<EditorProvider defaults={{ edgeRouting: "ORTHOGONAL", ringType: "outer" }}>
+  <FlowCanvas />
+</EditorProvider>
+```
+
+The override is merged into the built-ins on mount via `setFlowConfigDefaults` and reset on unmount.
+
+The single sync action `syncFromIframe` reads `getActiveFlowConfigDefaults()` per load so this resolution stays in one place — see `packages/editor/src/stores/actions/sync-from-iframe.action.ts`.
+
+---
+
 ## Theming Architecture
 
 Theming uses **CSS custom properties** consumed by Tailwind CSS v4, following the shadcn/ui convention.

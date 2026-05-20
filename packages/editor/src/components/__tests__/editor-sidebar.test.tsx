@@ -4,6 +4,7 @@ import { EditorSidebar } from "../editor-sidebar";
 import { resetEditor } from "../../stores/reset-editor";
 import { resetFlow, flowState } from "../../stores/flow.store";
 import { selectNode } from "../../stores/selection.store";
+import { setMode } from "../../stores/tool.store";
 
 beforeEach(() => {
   resetEditor();
@@ -39,6 +40,17 @@ describe("EditorSidebar", () => {
     await waitFor(() => {
       expect(screen.queryByText("Select a node to edit")).not.toBeInTheDocument();
     });
+  });
+
+  it("renders the editable Properties form when mode is 'edit' and a node is selected", () => {
+    flowState.nodes = [
+      { id: "a", type: "regular", title: "Node A", position: { x: 0, y: 0 }, data: {} },
+    ];
+    selectNode("a");
+    setMode("edit");
+    render(<EditorSidebar />);
+    expect(screen.getByLabelText("Title")).toHaveValue("Node A");
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
   });
 
   it("falls back to the node id when title is missing", () => {

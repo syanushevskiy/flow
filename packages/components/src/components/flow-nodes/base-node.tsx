@@ -35,7 +35,13 @@ export interface BaseNodeProps {
   ringStatus?: RingStatus;
   /** Animated wave data for the status ring (e.g. running progress). */
   ringWave?: RingWaveData;
-  /** Ring placement type: `"outer"` (default gap) or `"inset"` (hugs the node border). */
+  /**
+   * Per-instance ring placement override. Optional — when omitted, falls
+   * back to the global value provided by `useNodeActions().ringType`
+   * (driven by `FlowConfig` / `uiPrefsState`), defaulting to `"outer"`.
+   * Most consumers should leave this unset; pass it only when overriding
+   * the global decision for a specific node.
+   */
   ringType?: RingType;
   /** Primary label displayed in the node header. */
   title?: string;

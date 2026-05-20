@@ -7,12 +7,14 @@ import {
   headingVariants,
 } from "com.db.tws.xsight.flow.components";
 import { useEditorSidebar } from "../hooks/use-editor-sidebar";
+import { PropertiesForm } from "./properties-form";
 
 export function EditorSidebar() {
-  const { selectedNode, isPropertiesOpen, togglePanel } = useEditorSidebar();
+  const { selectedNode, isPropertiesOpen, mode, togglePanel } = useEditorSidebar();
+  const isEditing = mode === "edit" && selectedNode !== null;
 
   return (
-    <aside className="w-64 border-l bg-background overflow-y-auto">
+    <aside className="w-72 border-l bg-background overflow-y-auto">
       <div className={cn(surfaceVariants({ elevation: "low", padding: "md" }), "border-b")}>
         <div
           className={cn(stackVariants({ direction: "row", justify: "between", align: "center" }))}
@@ -28,7 +30,9 @@ export function EditorSidebar() {
         </div>
         {isPropertiesOpen && (
           <div className={cn(stackVariants({ direction: "col", gap: "md" }), "mt-4")}>
-            {selectedNode ? (
+            {isEditing ? (
+              <PropertiesForm node={selectedNode} />
+            ) : selectedNode ? (
               <div className="text-sm">
                 <p className="font-medium">{selectedNode.title || selectedNode.id}</p>
                 <p className="text-muted-foreground">Type: {selectedNode.type}</p>

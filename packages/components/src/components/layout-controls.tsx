@@ -1,31 +1,40 @@
-import { ArrowRight, ArrowDown } from "lucide-react";
 import { Panel, type PanelProps } from "@xyflow/react";
-import { MIN_NODE_SPACING, type LayoutDirection } from "com.db.tws.xsight.flow.core";
-import { Button } from "./button";
-import { Slider } from "./slider";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
+import type { EdgeRouting, RingType } from "com.db.tws.xsight.flow.api";
+import type { LayoutDirection } from "com.db.tws.xsight.flow.core";
+import { TooltipProvider } from "./tooltip";
+import { DirectionToggle } from "./layout-controls/direction-toggle";
+import { NodeSpacingSlider } from "./layout-controls/node-spacing-slider";
+import { EdgeRoutingPicker } from "./layout-controls/edge-routing-picker";
+import { RingTypePicker } from "./layout-controls/ring-type-picker";
+import { DarkModeToggle } from "./layout-controls/dark-mode-toggle";
 import { cn } from "../lib/cn";
 
-const DIRECTIONS: ReadonlyArray<{
-  value: LayoutDirection;
-  label: string;
-  Icon: typeof ArrowRight;
-}> = [
-  { value: "horizontal", label: "Horizontal", Icon: ArrowRight },
-  { value: "vertical", label: "Vertical", Icon: ArrowDown },
-];
-
-/** Practical upper bound for the spacing slider — laid out elements would otherwise scroll off-canvas. */
-export const MAX_NODE_SPACING = 240;
-/** Step the slider snaps to. */
-export const NODE_SPACING_STEP = 20;
+// Re-export so existing imports of `MAX_NODE_SPACING` / `NODE_SPACING_STEP`
+// from this module keep working after the split.
+export { MAX_NODE_SPACING, NODE_SPACING_STEP } from "./layout-controls/node-spacing-slider";
 
 export interface LayoutControlsProps extends Omit<PanelProps, "children"> {
   direction: LayoutDirection;
   onDirectionChange: (direction: LayoutDirection) => void;
-  /** Current node spacing in pixels. Clamped to {@link MIN_NODE_SPACING}. */
+  /** Current node spacing in pixels. */
   nodeSpacing: number;
   onNodeSpacingChange: (nodeSpacing: number) => void;
+  /** Current ELK edge-routing strategy. Optional — when omitted the picker is hidden. */
+  edgeRouting?: EdgeRouting;
+  onEdgeRoutingChange?: (edgeRouting: EdgeRouting) => void;
+  /**
+   * Current global ring-type override. `null`/`undefined` is treated as
+   * the default (`"outer"`); the picker always shows a concrete choice.
+   * Optional — when `onRingTypeChange` is omitted the picker is hidden.
+   */
+  ringType?: RingType | null;
+  onRingTypeChange?: (ringType: RingType) => void;
+  /**
+   * Current dark-mode flag. Optional — when `onDarkModeChange` is
+   * omitted the toggle is hidden.
+   */
+  darkMode?: boolean;
+  onDarkModeChange?: (darkMode: boolean) => void;
   disabled?: boolean;
 }
 
@@ -35,6 +44,12 @@ export function LayoutControls({
   onDirectionChange,
   nodeSpacing,
   onNodeSpacingChange,
+  edgeRouting,
+  onEdgeRoutingChange,
+  ringType,
+  onRingTypeChange,
+  darkMode,
+  onDarkModeChange,
   disabled,
   ...props
 }: LayoutControlsProps) {
@@ -47,46 +62,37 @@ export function LayoutControls({
       {...props}
     >
       <TooltipProvider>
-        <div className="flex gap-1">
-          {DIRECTIONS.map(({ value, label, Icon }) => {
-            const active = direction === value;
-            return (
-              <Button
-                key={value}
-                variant={active ? "default" : "ghost"}
-                size="sm"
-                disabled={disabled}
-                aria-label={`${label} layout`}
-                aria-pressed={active}
-                onClick={() => onDirectionChange(value)}
-                className="gap-1.5"
-              >
-                <Icon className="h-4 w-4" />
-                <span>{label}</span>
-              </Button>
-            );
-          })}
-        </div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <div className="flex items-center gap-2 px-2">
-              <Slider
-                className="w-[120px]"
-                aria-label="Node spacing"
-                min={MIN_NODE_SPACING}
-                max={MAX_NODE_SPACING}
-                step={NODE_SPACING_STEP}
-                value={[nodeSpacing]}
-                disabled={disabled}
-                onValueChange={(values) => onNodeSpacingChange(values[0])}
-              />
-              <span className="text-xs tabular-nums text-muted-foreground w-8 text-right">
-                {nodeSpacing}
-              </span>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent>Node spacing (px)</TooltipContent>
-        </Tooltip>
+        <DirectionToggle
+          direction={direction}
+          onDirectionChange={onDirectionChange}
+          disabled={disabled}
+        />
+        <NodeSpacingSlider
+          nodeSpacing={nodeSpacing}
+          onNodeSpacingChange={onNodeSpacingChange}
+          disabled={disabled}
+        />
+        {edgeRouting !== undefined && onEdgeRoutingChange && (
+          <EdgeRoutingPicker
+            edgeRouting={edgeRouting}
+            onEdgeRoutingChange={onEdgeRoutingChange}
+            disabled={disabled}
+          />
+        )}
+        {onRingTypeChange && (
+          <RingTypePicker
+            ringType={ringType}
+            onRingTypeChange={onRingTypeChange}
+            disabled={disabled}
+          />
+        )}
+        {onDarkModeChange && (
+          <DarkModeToggle
+            darkMode={darkMode}
+            onDarkModeChange={onDarkModeChange}
+            disabled={disabled}
+          />
+        )}
       </TooltipProvider>
     </Panel>
   );

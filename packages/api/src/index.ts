@@ -16,7 +16,13 @@ export type {
 } from "./flow-node.types";
 
 // Editor configuration types
-export type { FlowConfig, ToolbarConfig, RingType } from "./flow-config.types";
+export type {
+  FlowConfig,
+  ToolbarConfig,
+  RingType,
+  FlowDirection,
+  FlowEdgeRouting,
+} from "./flow-config.types";
 
 // Flow data type
 export type { FlowData, HierarchyFlowData, LayoutFlowData } from "./flow-data.types";
@@ -38,6 +44,7 @@ export type {
   NodeDeletedPayload,
   NodeAddedPayload,
   NodeMovedPayload,
+  NodeUpdatedPayload,
   ViewportChangedPayload,
   ModeChangedPayload,
   UndoPayload,
@@ -52,3 +59,6 @@ export type {
 
 // Shared types
 export type { HistoryEntry } from "./history.types";
+
+// Edge-routing types (mode + ELK sections attached to FlowEdge.data.routing)
+export type { EdgeRouting, EdgeRoutingData, ElkEdgeSection, ElkPoint } from "./edge-routing.types";

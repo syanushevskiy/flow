@@ -1,9 +1,38 @@
 import type { FlowDataExample } from "../types";
 
+// Coordinated progress wave: one segment per edge AND one per ring-bearing
+// node on the comet path, so the dot flows continuously — along an edge,
+// around the destination ring, onto the next edge. Layout:
+//
+//   slot  0   1     2   3     4   5     6   7           8   9              10  11
+//   trig→val ring→ aut ring→ rou ring→ {e5,e6} {os,ts}→ {e7,e12} {inv,cls}→ e13 asn
+//                  pre-split (shared 0..5)    │ branch A ends at slot 9
+//                                              └─ branch B continues to slot 11
+//
+// Branch B is the longest with 12 segments; branches share post-split slots
+// 6..9 so the two comets emerge from `route` in parallel.
+const WAVE_CYCLE = 6;
+const WAVE_SLOTS = 12;
+const SEG = 1 / WAVE_SLOTS;
+const ringWave = (slot: number) => ({
+  ringWaveOffset: slot * SEG,
+  ringWaveSegment: SEG,
+  ringWaveCycle: WAVE_CYCLE,
+});
+
 export const complexWorkflow: FlowDataExample = {
   name: "Complex Workflow",
   description:
     "20-node complex workflow demonstrating all node types (initiation, regular, running, ending, failed) and all edge types (animated, success, running, failed). Every node carries structured `{label, value, type}` appendix entries — toggle the Appendix toolbar button (or a node-level toggle) to see SQL, metadata and config rows render. Five of the SQL entries span ~10 lines to exercise the pre-formatted block layout and the appendix-aware ELK height reservation.",
+  // Example-level config applied on load via `sync-from-iframe`.
+  // Any omitted field falls back to `DEFAULT_FLOW_CONFIG`
+  // (`packages/editor/src/stores/flow-config.defaults.ts`):
+  // direction=horizontal, edgeRouting=SPLINES, ringType=inset,
+  // darkMode=false. The ring-type / routing / direction / dark-mode
+  // controls in LayoutControls reflect these values on load and can
+  // flip them live thereafter. Ring style is global — there are no
+  // per-type defaults; even `*-inset` node types obey the global value.
+  config: {},
   data: {
     kind: "hierarchy",
     nodes: [
@@ -19,7 +48,7 @@ export const complexWorkflow: FlowDataExample = {
       },
       {
         id: "validate",
-        type: "regular",
+        type: "success",
         title: "Validate Request",
         data: {
           id: { label: "Action ID", value: "validation", type: "text" },
@@ -38,11 +67,12 @@ export const complexWorkflow: FlowDataExample = {
               "  AND  u.active = true;",
             type: "sql",
           },
+          ...ringWave(1),
         },
       },
       {
         id: "auth",
-        type: "regular",
+        type: "success",
         title: "Authenticate",
         data: {
           id: { label: "Action ID", value: "auth_check", type: "text" },
@@ -51,6 +81,7 @@ export const complexWorkflow: FlowDataExample = {
             value: "Authorization: Bearer <token>\nX-Tenant-Id: <uuid>\nX-Trace-Id: <uuid>",
             type: "pre",
           },
+          ...ringWave(3),
         },
       },
       {
@@ -64,7 +95,7 @@ export const complexWorkflow: FlowDataExample = {
       },
       {
         id: "route",
-        type: "regular",
+        type: "success",
         title: "Route Request",
         data: {
           id: { label: "Action ID", value: "router", type: "text" },
@@ -76,12 +107,13 @@ export const complexWorkflow: FlowDataExample = {
               "default -> /branches/fallback",
             type: "pre",
           },
+          ...ringWave(5),
         },
       },
       // Branch A: Order Processing
       {
         id: "order-start",
-        type: "regular",
+        type: "success",
         title: "Start Order",
         data: {
           id: { label: "Action ID", value: "create_order", type: "text" },
@@ -95,6 +127,7 @@ export const complexWorkflow: FlowDataExample = {
               "RETURNING id;",
             type: "sql",
           },
+          ...ringWave(7),
         },
       },
       {
@@ -118,6 +151,7 @@ export const complexWorkflow: FlowDataExample = {
               "FOR    UPDATE SKIP LOCKED;",
             type: "sql",
           },
+          ...ringWave(9),
         },
       },
       {
@@ -174,7 +208,7 @@ export const complexWorkflow: FlowDataExample = {
       // Branch B: Support Ticket
       {
         id: "ticket-start",
-        type: "regular",
+        type: "success",
         title: "Create Ticket",
         data: {
           id: { label: "Action ID", value: "create_ticket", type: "text" },
@@ -187,15 +221,17 @@ export const complexWorkflow: FlowDataExample = {
               "  ($1, $2, $3, $4);",
             type: "sql",
           },
+          ...ringWave(7),
         },
       },
       {
         id: "classify",
-        type: "regular",
+        type: "success",
         title: "Classify Issue",
         data: {
           id: { label: "Action ID", value: "classify", type: "text" },
           model: { label: "Model", value: "support-classifier-v3", type: "text" },
+          ...ringWave(9),
         },
       },
       {
@@ -219,6 +255,7 @@ export const complexWorkflow: FlowDataExample = {
               "LIMIT  1;",
             type: "sql",
           },
+          ...ringWave(11),
         },
       },
       {
@@ -296,51 +333,73 @@ export const complexWorkflow: FlowDataExample = {
         },
       },
     ],
-    edges: [
-      // Entry path
-      { id: "e1", source: "trigger", target: "validate", type: "success" },
-      { id: "e2", source: "validate", target: "auth", type: "success" },
-      { id: "e3", source: "auth", target: "auth-fail", type: "failed" },
-      { id: "e4", source: "auth", target: "route", type: "success" },
-      // Branch A
-      { id: "e5", source: "route", target: "order-start", type: "animated" },
-      {
-        id: "e7",
-        source: "order-start",
-        target: "inventory",
-        type: "animated",
-      },
-      { id: "e8", source: "inventory", target: "payment", type: "running" },
-      { id: "e9", source: "payment", target: "payment-fail", type: "failed" },
-      { id: "e10", source: "payment", target: "ship", type: "success" },
-      { id: "e11", source: "ship", target: "order-done", type: "success" },
-      // Branch B
-      {
-        id: "e6",
-        source: "route",
-        target: "ticket-start",
-        type: "animated",
-      },
-      {
-        id: "e12",
-        source: "ticket-start",
-        target: "classify",
-        type: "animated",
-      },
-      { id: "e13", source: "classify", target: "assign", type: "animated" },
-      { id: "e14", source: "assign", target: "resolve", type: "running" },
-      { id: "e15", source: "assign", target: "escalate", type: "failed" },
-      { id: "e16", source: "resolve", target: "ticket-done", type: "success" },
-      // Merge
-      { id: "e17", source: "order-done", target: "notify", type: "animated" },
-      {
-        id: "e18",
-        source: "ticket-done",
-        target: "notify",
-        type: "animated",
-      },
-      { id: "e19", source: "notify", target: "audit-log", type: "animated" },
-      { id: "e20", source: "audit-log", target: "final-end", type: "success" },
-    ],
+    edges: (() => {
+      // Edges occupy the even slots (0, 2, 4, …); ring-bearing nodes
+      // (defined above with `ringWave`) occupy the odd slots between
+      // them so the comet animates: edge → ring → edge → ring → … with
+      // no visual gap. See the diagram at the top of this file.
+      const wave = (slot: number) => ({
+        waveOffset: slot * SEG,
+        waveSegment: SEG,
+        waveCycle: WAVE_CYCLE,
+      });
+      return [
+        // Entry path — edges at slots 0, 2, 4 (rings 1, 3, 5 sit between)
+        { id: "e1", source: "trigger", target: "validate", type: "success", data: wave(0) },
+        { id: "e2", source: "validate", target: "auth", type: "success", data: wave(2) },
+        { id: "e3", source: "auth", target: "auth-fail", type: "failed" },
+        { id: "e4", source: "auth", target: "route", type: "success", data: wave(4) },
+        // Branch A — edges at slots 6, 8 (rings 7, 9 between); ends at running `inventory`.
+        { id: "e5", source: "route", target: "order-start", type: "success", data: wave(6) },
+        {
+          id: "e7",
+          source: "order-start",
+          target: "inventory",
+          type: "success",
+          data: wave(8),
+        },
+        { id: "e8", source: "inventory", target: "payment", type: "animated" },
+        { id: "e9", source: "payment", target: "payment-fail", type: "failed" },
+        { id: "e10", source: "payment", target: "ship", type: "animated" },
+        { id: "e11", source: "ship", target: "order-done", type: "animated" },
+        // Branch B — edges at slots 6, 8, 10 (rings 7, 9, 11 between); ends at running `assign`.
+        {
+          id: "e6",
+          source: "route",
+          target: "ticket-start",
+          type: "success",
+          data: wave(6),
+        },
+        {
+          id: "e12",
+          source: "ticket-start",
+          target: "classify",
+          type: "success",
+          data: wave(8),
+        },
+        { id: "e13", source: "classify", target: "assign", type: "success", data: wave(10) },
+        { id: "e13.1", source: "classify", target: "ticket-done", type: "animated" },
+        { id: "e14", source: "assign", target: "resolve", type: "animated" },
+        { id: "e15", source: "assign", target: "escalate", type: "failed" },
+        { id: "e16", source: "resolve", target: "ticket-done", type: "animated" },
+        // Merge
+        { id: "e17", source: "order-done", target: "notify", type: "animated" },
+        {
+          id: "e18",
+          source: "ticket-done",
+          target: "notify",
+          type: "animated",
+        },
+        { id: "e19", source: "notify", target: "audit-log", type: "animated" },
+        { id: "e20", source: "audit-log", target: "final-end", type: "animated" },
+        // Skip edges — intentionally cross several layers to stress edge routing.
+        // With straight beziers these cut through the in-between nodes; ELK's
+        // ORTHOGONAL/POLYLINE/SPLINES routing should bend around them.
+        { id: "s1", source: "trigger", target: "route", type: "animated" },
+        { id: "s2", source: "inventory", target: "order-done", type: "animated" },
+        { id: "s3", source: "ticket-start", target: "notify", type: "animated" },
+        { id: "s4", source: "auth", target: "audit-log", type: "animated" },
+      ];
+    })(),
   },
 };

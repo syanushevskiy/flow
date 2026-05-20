@@ -2,15 +2,34 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FlowMessage, FlowEvent } from "com.db.tws.xsight.flow.api";
 import { MessageReceiverService } from "../services/message-receiver.service";
 import { syncFromIframe } from "../stores/actions/sync-from-iframe.action";
+import {
+  resetFlowConfigDefaults,
+  setFlowConfigDefaults,
+  type FlowConfigDefaults,
+} from "../stores/flow-config.defaults";
 import type { EditorContextValue } from "../providers/editor.provider";
 
-export function useEditorReceiver(allowedOrigins?: string[]): EditorContextValue {
+export function useEditorReceiver(
+  allowedOrigins?: string[],
+  defaults?: Partial<FlowConfigDefaults>,
+): EditorContextValue {
   const resolvedOrigins = useMemo(
     () => allowedOrigins ?? (typeof window !== "undefined" ? [window.location.origin] : []),
     [allowedOrigins],
   );
   const [lastMessage, setLastMessage] = useState<FlowMessage | null>(null);
   const receiverRef = useRef<MessageReceiverService | null>(null);
+
+  // Apply the host's flow-config defaults override before any FLOW_DATA
+  // can land — the receiver below calls syncFromIframe, which reads
+  // `getActiveFlowConfigDefaults()`. Reset on unmount so test teardown
+  // and multi-mount scenarios return to built-ins cleanly.
+  useEffect(() => {
+    if (defaults) setFlowConfigDefaults(defaults);
+    return () => {
+      if (defaults) resetFlowConfigDefaults();
+    };
+  }, [defaults]);
 
   useEffect(() => {
     const receiver = new MessageReceiverService({ allowedOrigins: resolvedOrigins });

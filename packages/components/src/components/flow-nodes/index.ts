@@ -79,6 +79,15 @@ export {
 } from "./node-appendix.utils";
 export { NodeAppendixList, type NodeAppendixListProps } from "./node-appendix-list";
 export { NodeAppendixToggle, type NodeAppendixToggleProps } from "./node-appendix-toggle";
+export {
+  resolveNodeRingType,
+  resolveNodeHandleOffset,
+  getNodeRingGeometry,
+  computeRingBounds,
+  type NodeRingGeometry,
+  type RingBoundsArgs,
+  type RingBounds,
+} from "./node-ring.utils";
 export { tokenizeSql, SQL_TOKEN_CLASSES, type SqlToken, type SqlTokenKind } from "./tokenize-sql";
 
 export const nodeTypes = {

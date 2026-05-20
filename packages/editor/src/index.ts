@@ -11,6 +11,15 @@ export {
   type EditorProviderProps,
 } from "./providers/editor.provider";
 
+// Flow-config defaults — host-overridable fallbacks for `FlowConfig` fields
+export {
+  DEFAULT_FLOW_CONFIG,
+  getActiveFlowConfigDefaults,
+  setFlowConfigDefaults,
+  resetFlowConfigDefaults,
+  type FlowConfigDefaults,
+} from "./stores/flow-config.defaults";
+
 // Hooks
 export { useEditorToolbar } from "./hooks/use-editor-toolbar";
 export { useEditorSidebar } from "./hooks/use-editor-sidebar";
@@ -29,6 +38,7 @@ export {
   removeNode,
   updateNodePosition,
   updateNodeData,
+  updateNodeProperties,
   addEdge,
   removeEdge,
   selectNodes,

@@ -1,4 +1,6 @@
-import { BaseEdge, getBezierPath, type EdgeProps } from "@xyflow/react";
+import { BaseEdge, type EdgeProps } from "@xyflow/react";
+import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
+import { useElkRoutedPath } from "./hooks/use-elk-routed-path";
 
 const EDGE_COLOR = "var(--color-edge-failed)";
 
@@ -19,14 +21,16 @@ export function FailedEdge({
   targetPosition,
   style,
   markerEnd,
+  data,
 }: EdgeProps) {
-  const [edgePath] = getBezierPath({
+  const { edgePath } = useElkRoutedPath({
     sourceX,
     sourceY,
     sourcePosition,
     targetX,
     targetY,
     targetPosition,
+    routing: (data as { routing?: EdgeRoutingData } | undefined)?.routing,
   });
 
   return (

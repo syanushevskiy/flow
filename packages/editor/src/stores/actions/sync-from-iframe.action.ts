@@ -2,7 +2,21 @@ import type { FlowMessage } from "com.db.tws.xsight.flow.api";
 import { setFlowData } from "../flow.store";
 import { setMode, setToolbarConfig } from "../tool.store";
 import { setDarkMode, setRingType } from "../ui-prefs.store";
+import { setDirection, setEdgeRouting } from "../layout.store";
+import { getActiveFlowConfigDefaults } from "../flow-config.defaults";
 
+/**
+ * Applies a freshly-received `FLOW_DATA` payload to every relevant store.
+ *
+ * **Priority for editor preferences** (direction, edgeRouting, ringType,
+ * darkMode): if `config.field` is present, that value wins; otherwise
+ * the field falls back to the *active* flow-config defaults
+ * (built-in `DEFAULT_FLOW_CONFIG` unless the host overrode them via
+ * `EditorProvider`'s `defaults` prop on mount). This way a loaded flow
+ * always lands in a deterministic state — either declared by the host,
+ * or the host's documented default, or the editor's built-in default —
+ * regardless of what the user had set in a previous session.
+ */
 export function syncFromIframe(message: FlowMessage) {
   const { data } = message.payload;
   setFlowData(data);
@@ -13,6 +27,9 @@ export function syncFromIframe(message: FlowMessage) {
   if (config?.toolbar) {
     setToolbarConfig(config.toolbar);
   }
-  setDarkMode(config?.darkMode ?? false);
-  setRingType(config?.ringType ?? null);
+  const defaults = getActiveFlowConfigDefaults();
+  setDarkMode(config?.darkMode ?? defaults.darkMode);
+  setRingType(config?.ringType ?? defaults.ringType);
+  setDirection(config?.direction ?? defaults.direction);
+  setEdgeRouting(config?.edgeRouting ?? defaults.edgeRouting);
 }

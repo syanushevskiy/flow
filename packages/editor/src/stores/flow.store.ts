@@ -6,7 +6,7 @@ import type {
   HierarchyNode,
   FlowData,
 } from "com.db.tws.xsight.flow.api";
-import { deriveFlowState, enrichNodeData } from "com.db.tws.xsight.flow.core";
+import { deriveFlowState, enrichNodeData, type EdgeRoutingData } from "com.db.tws.xsight.flow.core";
 import {
   applyNodeChanges as rfApplyNodeChanges,
   applyEdgeChanges as rfApplyEdgeChanges,
@@ -174,6 +174,23 @@ export function setNodePositions(positionedNodes: FixedLayoutNode[]) {
   });
 }
 
+/**
+ * Writes ELK-computed routing data onto each FlowEdge's `data.routing`.
+ * Edges not present in the map have their `data.routing` cleared so the
+ * renderer falls back to the default bezier (e.g. newly-added edges before
+ * the next layout pass).
+ */
+export function setEdgeRoutings(routings: Map<string, EdgeRoutingData>) {
+  flowState.edges = flowState.edges.map((e) => {
+    const routing = routings.get(e.id);
+    const { routing: _, ...restData } = (e.data ?? {}) as Record<string, unknown>;
+    return {
+      ...e,
+      data: routing ? { ...restData, routing } : restData,
+    };
+  });
+}
+
 export function updateNodeData(nodeId: string, data: Partial<Record<string, unknown>>) {
   const node = flowState.nodes.find((n) => n.id === nodeId);
   if (node) {
@@ -198,6 +215,48 @@ export function updateNodeField(
   flowState.nodes = flowState.nodes.map((n) =>
     n.id === nodeId ? { ...n, [field]: value, data: { ...n.data, [field]: value } } : n,
   );
+}
+
+/**
+ * Replaces a node's title, subTitle, description, and editable data in one
+ * shot — the write performed by the Properties panel's Save button.
+ *
+ * `data` is the full editable bag the form maintains; reserved keys
+ * mirrored from top-level fields (`title`, `subTitle`, `description`) are
+ * re-applied here so the React Flow node component renders the new values.
+ * Status / actions / wave fields the form does not surface stay intact
+ * because the form preserves them in its `data` payload.
+ *
+ * Returns the updated node, or `null` if no node with `nodeId` exists.
+ */
+export function updateNodeProperties(
+  nodeId: string,
+  props: {
+    title: string;
+    subTitle?: string;
+    description?: string;
+    data: Record<string, unknown>;
+  },
+): FixedLayoutNode | null {
+  let updated: FixedLayoutNode | null = null;
+  flowState.nodes = flowState.nodes.map((n) => {
+    if (n.id !== nodeId) return n;
+    const next: FixedLayoutNode = {
+      ...n,
+      title: props.title,
+      subTitle: props.subTitle,
+      description: props.description,
+      data: {
+        ...props.data,
+        title: props.title,
+        ...(props.subTitle !== undefined && { subTitle: props.subTitle }),
+        ...(props.description !== undefined && { description: props.description }),
+      },
+    };
+    updated = next;
+    return next;
+  });
+  return updated;
 }
 
 export function addEdge(edge: FlowEdge) {

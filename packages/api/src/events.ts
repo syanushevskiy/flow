@@ -1,4 +1,4 @@
-import type { FlowMode, HierarchyNode, Viewport } from "./flow-node.types";
+import type { FixedLayoutNode, FlowMode, HierarchyNode, Viewport } from "./flow-node.types";
 import type { HistoryEntry } from "./history.types";
 import type { FlowData } from "./flow-data.types";
 
@@ -9,6 +9,7 @@ export type FlowEventType =
   | "NODE_DELETED"
   | "NODE_ADDED"
   | "NODE_MOVED"
+  | "NODE_UPDATED"
   | "NODE_SETTINGS_CLICK"
   | "NODE_LINK_STAGE_CLICK"
   | "NODE_DISPLAY_CLICK"
@@ -50,6 +51,15 @@ export interface NodeAddedPayload {
 export interface NodeMovedPayload {
   nodeId: string;
   position: { x: number; y: number };
+}
+
+/**
+ * Emitted when the user edits a node's title, subtitle, description, or
+ * data through the editor's Properties panel and clicks Save.
+ */
+export interface NodeUpdatedPayload {
+  nodeId: string;
+  node: FixedLayoutNode;
 }
 
 export interface ViewportChangedPayload {
@@ -100,6 +110,7 @@ export interface FlowEventPayloadMap {
   NODE_DELETED: NodeDeletedPayload;
   NODE_ADDED: NodeAddedPayload;
   NODE_MOVED: NodeMovedPayload;
+  NODE_UPDATED: NodeUpdatedPayload;
   NODE_SETTINGS_CLICK: NodeClickPayload;
   NODE_LINK_STAGE_CLICK: NodeClickPayload;
   NODE_DISPLAY_CLICK: NodeClickPayload;

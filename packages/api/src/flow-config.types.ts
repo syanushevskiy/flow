@@ -13,12 +13,22 @@ export interface ToolbarConfig {
 /** Ring placement type: `"outer"` (default gap) or `"inset"` (hugs the node border). */
 export type RingType = "outer" | "inset";
 
+/** Layout flow direction. */
+export type FlowDirection = "horizontal" | "vertical";
+
+/** ELK edge-routing strategy. Mirrors `EdgeRouting` from {@link ./edge-routing.types}. */
+export type FlowEdgeRouting = "ORTHOGONAL" | "POLYLINE" | "SPLINES";
+
 export interface FlowConfig {
   theme?: string;
   /** When `true`, the editor renders in dark mode. */
   darkMode?: boolean;
   /** Global ring placement type applied to all status ring nodes. */
   ringType?: RingType;
+  /** Initial layout direction. */
+  direction?: FlowDirection;
+  /** Initial edge-routing strategy. */
+  edgeRouting?: FlowEdgeRouting;
   readOnly?: boolean;
   toolbar?: ToolbarConfig;
 }

@@ -42,7 +42,7 @@ export function ZoomSlider({
           value={[zoom]}
           min={minZoom}
           max={maxZoom}
-          step={0.01}
+          step={0.1}
           onValueChange={(values) => zoomTo(values[0])}
         />
         <Button variant="ghost" size="icon" onClick={() => zoomIn({ duration: 300 })}>

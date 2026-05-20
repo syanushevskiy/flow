@@ -1,21 +1,29 @@
 import { useEffect, useRef, useState } from "react";
 import type { FlowMode, RingType } from "com.db.tws.xsight.flow.api";
 import { useNodeActions } from "../node-action-context";
-import { RING_GAP } from "../status-ring";
+import { getNodeRingGeometry } from "../node-ring.utils";
 import type { RingStatus } from "../status-ring";
 
 export interface UseBaseNodeOptions {
   nodeId: string;
   mode?: FlowMode;
   ringStatus?: RingStatus;
+  /**
+   * Per-instance override for the status ring style. When omitted, the
+   * global value from `useNodeActions().ringType` (driven by `FlowConfig`
+   * / `uiPrefsState`) is used, defaulting to `"outer"` if unset. The
+   * registry-instantiated node types (`RunningNode`, `RunningInsetNode`,
+   * etc.) do not pass this prop; only callers using `BaseNode` directly
+   * (e.g. tests, custom node types) should set it.
+   */
   ringType?: RingType;
 }
 
 export function useBaseNode({ nodeId, mode, ringStatus, ringType }: UseBaseNodeOptions) {
   const ctx = useNodeActions();
   const resolvedMode: FlowMode = mode ?? ctx.mode ?? "read";
-  // Per-node prop overrides the global config value from FlowConfig.
-  const resolvedRingType: RingType | undefined = ringType ?? ctx.ringType;
+  const resolvedRingType: RingType = ringType ?? ctx.ringType ?? "outer";
+  const ringGeometry = getNodeRingGeometry(ringStatus ? resolvedRingType : null);
   const innerRef = useRef<HTMLDivElement>(null);
   const [nodeHeight, setNodeHeight] = useState(100);
 
@@ -45,7 +53,7 @@ export function useBaseNode({ nodeId, mode, ringStatus, ringType }: UseBaseNodeO
     nodeHeight,
     resolvedMode,
     resolvedRingType,
-    handleOffset: ringStatus && resolvedRingType !== "inset" ? RING_GAP : 0,
+    handleOffset: ringGeometry.handleOffset,
     onClose: bind(ctx.onClose),
     onSettingsClick: bind(ctx.onSettingsClick),
     onLinkStageClick: bind(ctx.onLinkStageClick),

@@ -1,0 +1,76 @@
+import { expect } from "@playwright/test";
+import { createBdd } from "playwright-bdd";
+import type { Page } from "@playwright/test";
+import { getEditorFrame } from "../helpers/iframe";
+
+const { When: when, Then: then } = createBdd();
+
+/**
+ * Steps for the ring-type picker in LayoutControls. The picker is a
+ * native `<select aria-label="Ring type">` rendered inside the iframe;
+ * flipping it triggers a re-layout and changes the offset at which the
+ * status-ring SVG is positioned relative to the node body.
+ *
+ *  - Outer ring: SVG style includes `top: -22px; left: -22px`
+ *    (RING_GAP + RING_STROKE).
+ *  - Inset ring: SVG style includes `top: -1px; left: -1px`
+ *    (RING_STROKE / 2).
+ */
+
+const RING_TYPE_SELECT = 'select[aria-label="Ring type"]';
+const STATUS_RING_SVG = ".react-flow__node svg";
+
+async function waitForRingSvg(page: Page) {
+  const iframe = getEditorFrame(page);
+  await expect(iframe.locator(STATUS_RING_SVG).first()).toBeVisible({ timeout: 10000 });
+  return iframe;
+}
+
+when(/^I choose "(outer|inset)" in the ring-type picker$/, async ({ page }, value: string) => {
+  const iframe = await waitForRingSvg(page);
+  const picker = iframe.locator(RING_TYPE_SELECT);
+  await expect(picker).toBeVisible({ timeout: 5000 });
+  await picker.selectOption(value);
+  // ELK re-runs on the next animation frame; give the DOM a beat to settle.
+  await page.waitForTimeout(150);
+});
+
+then(/^the ring-type picker shows "(outer|inset)"$/, async ({ page }, expected: string) => {
+  const iframe = getEditorFrame(page);
+  const picker = iframe.locator(RING_TYPE_SELECT);
+  await expect(picker).toBeVisible({ timeout: 5000 });
+  await expect(picker).toHaveValue(expected);
+});
+
+then("ring SVGs should render outside the node body", async ({ page }) => {
+  const iframe = await waitForRingSvg(page);
+  const svgs = iframe.locator(STATUS_RING_SVG);
+  const count = await svgs.count();
+  expect(count).toBeGreaterThan(0);
+
+  // Outer rings are offset by RING_GAP + RING_STROKE (22px) from the node body.
+  // Sample the first few to keep the test fast.
+  const sampleSize = Math.min(count, 3);
+  for (let i = 0; i < sampleSize; i++) {
+    const style = await svgs.nth(i).getAttribute("style");
+    const topMatch = style?.match(/top:\s*(-?[\d.]+)px/);
+    expect(topMatch).not.toBeNull();
+    expect(parseFloat(topMatch![1])).toBeLessThanOrEqual(-10);
+  }
+});
+
+then("ring SVGs should render inside the node bounds", async ({ page }) => {
+  const iframe = await waitForRingSvg(page);
+  const svgs = iframe.locator(STATUS_RING_SVG);
+  const count = await svgs.count();
+  expect(count).toBeGreaterThan(0);
+
+  const sampleSize = Math.min(count, 3);
+  for (let i = 0; i < sampleSize; i++) {
+    const style = await svgs.nth(i).getAttribute("style");
+    const topMatch = style?.match(/top:\s*(-?[\d.]+)px/);
+    expect(topMatch).not.toBeNull();
+    // Inset offset is RING_STROKE / 2 — within 2px of the node edge.
+    expect(parseFloat(topMatch![1])).toBeGreaterThanOrEqual(-2);
+  }
+});

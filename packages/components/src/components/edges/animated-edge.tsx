@@ -1,4 +1,6 @@
-import { BaseEdge, getBezierPath, type EdgeProps } from "@xyflow/react";
+import { BaseEdge, type EdgeProps } from "@xyflow/react";
+import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
+import { useElkRoutedPath } from "./hooks/use-elk-routed-path";
 
 const animatedEdgeStyle: React.CSSProperties = {
   strokeDasharray: "5 5",
@@ -15,14 +17,16 @@ export function AnimatedEdge({
   targetPosition,
   style,
   markerEnd,
+  data,
 }: EdgeProps) {
-  const [edgePath] = getBezierPath({
+  const { edgePath } = useElkRoutedPath({
     sourceX,
     sourceY,
     sourcePosition,
     targetX,
     targetY,
     targetPosition,
+    routing: (data as { routing?: EdgeRoutingData } | undefined)?.routing,
   });
 
   return (

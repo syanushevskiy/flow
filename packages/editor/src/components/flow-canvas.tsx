@@ -79,6 +79,7 @@ function FlowCanvasInner() {
               deleteKeyCode={isEditMode ? "Backspace" : null}
               fitView
               fitViewOptions={{ padding: 0.2 }}
+              minZoom={0.1}
             >
               <ZoomSlider position="bottom-center" />
               <LayoutControls
@@ -87,6 +88,12 @@ function FlowCanvasInner() {
                 onDirectionChange={layout.onDirectionChange}
                 nodeSpacing={layout.nodeSpacing}
                 onNodeSpacingChange={layout.onNodeSpacingChange}
+                edgeRouting={layout.edgeRouting}
+                onEdgeRoutingChange={layout.onEdgeRoutingChange}
+                ringType={layout.ringType}
+                onRingTypeChange={layout.onRingTypeChange}
+                darkMode={layout.darkMode}
+                onDarkModeChange={layout.onDarkModeChange}
                 disabled={layout.pending}
               />
               <MiniMap />

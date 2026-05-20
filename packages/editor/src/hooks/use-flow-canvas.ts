@@ -11,6 +11,7 @@ import { useInternalFlow } from "./use-flow";
 import { useNodeActionCallbacks } from "./use-node-action-callbacks";
 import { useEditMode } from "./use-edit-mode";
 import { applyNodeChanges, applyEdgeChanges, addEdge } from "../stores/flow.store";
+import { selectNode } from "../stores/selection.store";
 
 export function useFlowCanvas() {
   const { nodes, edges, viewport, selectNodes, setViewport } = useInternalFlow();
@@ -19,7 +20,13 @@ export function useFlowCanvas() {
 
   const onSelectionChange: OnSelectionChangeFunc = useCallback(
     ({ nodes: selectedNodes }) => {
-      selectNodes(selectedNodes.map((n) => n.id));
+      const ids = selectedNodes.map((n) => n.id);
+      selectNodes(ids);
+      // Bridge into the sidebar's single-selection store. The Properties
+      // panel reads `selectionState.selectedNodeId`; React Flow only writes
+      // the array in `flowState`. Without this mirror, clicking a node in
+      // the canvas leaves the sidebar showing "Select a node to edit".
+      selectNode(ids[0] ?? null);
     },
     [selectNodes],
   );

@@ -2,7 +2,7 @@ import { useEditor } from "./use-editor";
 import { useInternalFlow } from "./use-flow";
 
 export function useEditorSidebar() {
-  const { selectedNodeId, expandedPanels, togglePanel } = useEditor();
+  const { selectedNodeId, expandedPanels, mode, togglePanel } = useEditor();
   const { nodes } = useInternalFlow();
 
   const selectedNode = selectedNodeId ? (nodes.find((n) => n.id === selectedNodeId) ?? null) : null;
@@ -11,6 +11,7 @@ export function useEditorSidebar() {
   return {
     selectedNode,
     isPropertiesOpen,
+    mode,
     togglePanel,
   };
 }

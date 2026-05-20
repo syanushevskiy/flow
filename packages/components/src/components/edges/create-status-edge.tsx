@@ -1,4 +1,5 @@
 import type { EdgeProps } from "@xyflow/react";
+import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { WaveDot } from "./wave-dot";
 import { useStatusEdge, useWaveCheck } from "./hooks/use-status-edge";
 
@@ -28,6 +29,7 @@ export function createStatusEdge(config: StatusEdgeConfig) {
       targetX,
       targetY,
       targetPosition,
+      routing: (data as { routing?: EdgeRoutingData } | undefined)?.routing,
     });
     const hasWave = useWaveCheck(data);
 

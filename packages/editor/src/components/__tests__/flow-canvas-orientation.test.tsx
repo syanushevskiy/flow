@@ -15,9 +15,10 @@ vi.mock("com.db.tws.xsight.flow.core", async () => {
     // ELK is async + lazy-imports a 400KB bundle in real runs; for this
     // integration test we just echo the input positions back so the canvas
     // renders without needing the ELK worker.
-    applyElkLayout: vi.fn(async (nodes: { id: string; position: { x: number; y: number } }[]) =>
-      nodes.map((n) => ({ ...n })),
-    ),
+    applyElkLayout: vi.fn(async (nodes: { id: string; position: { x: number; y: number } }[]) => ({
+      nodes: nodes.map((n) => ({ ...n })),
+      edgeRoutings: new Map(),
+    })),
   };
 });
 

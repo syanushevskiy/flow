@@ -1,9 +1,13 @@
-import { getBezierPath, type GetBezierPathParams } from "@xyflow/react";
+import { type GetBezierPathParams } from "@xyflow/react";
+import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
+import { useElkRoutedPath } from "./use-elk-routed-path";
 
-export function useStatusEdge(params: GetBezierPathParams) {
-  const [edgePath] = getBezierPath(params);
+interface UseStatusEdgeParams extends GetBezierPathParams {
+  routing?: EdgeRoutingData;
+}
 
-  return { edgePath };
+export function useStatusEdge(params: UseStatusEdgeParams) {
+  return useElkRoutedPath(params);
 }
 
 export function useWaveCheck(data: Record<string, unknown> | undefined): boolean {

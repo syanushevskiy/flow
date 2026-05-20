@@ -15,7 +15,32 @@ export { Label } from "./components/label";
 export { Separator } from "./components/separator";
 export { Slider } from "./components/slider";
 export { ZoomSlider } from "./components/zoom-slider";
-export { LayoutControls, type LayoutControlsProps } from "./components/layout-controls";
+export {
+  LayoutControls,
+  MAX_NODE_SPACING,
+  NODE_SPACING_STEP,
+  type LayoutControlsProps,
+} from "./components/layout-controls";
+export {
+  DirectionToggle,
+  type DirectionToggleProps,
+} from "./components/layout-controls/direction-toggle";
+export {
+  NodeSpacingSlider,
+  type NodeSpacingSliderProps,
+} from "./components/layout-controls/node-spacing-slider";
+export {
+  EdgeRoutingPicker,
+  type EdgeRoutingPickerProps,
+} from "./components/layout-controls/edge-routing-picker";
+export {
+  RingTypePicker,
+  type RingTypePickerProps,
+} from "./components/layout-controls/ring-type-picker";
+export {
+  DarkModeToggle,
+  type DarkModeToggleProps,
+} from "./components/layout-controls/dark-mode-toggle";
 export {
   Dialog,
   DialogPortal,
@@ -104,6 +129,10 @@ export {
   estimateAppendixHeight,
   computeAppendixHeights,
   computeAppendixBounds,
+  resolveNodeRingType,
+  resolveNodeHandleOffset,
+  getNodeRingGeometry,
+  computeRingBounds,
   createFlowNode,
   nodeTypes,
 } from "./components/flow-nodes";
@@ -123,6 +152,9 @@ export type {
   AppendixEntry,
   AppendixBoundsArgs,
   AppendixBounds,
+  RingBoundsArgs,
+  RingBounds,
+  NodeRingGeometry,
   SqlToken,
   SqlTokenKind,
 } from "./components/flow-nodes";

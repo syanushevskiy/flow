@@ -29,12 +29,12 @@ export {
 };
 
 export const allExamples = [
+  complexWorkflow,
   orgChart,
   workflowWithEdges,
   fullRestore,
   minimalSingleNode,
   runningWorkflow,
-  complexWorkflow,
   progressWaveWorkflow,
   progressWaveHierarchy,
   insetRingWorkflow,
