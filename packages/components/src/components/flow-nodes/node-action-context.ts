@@ -26,8 +26,13 @@ export interface NodeActionCallbacks {
    * Called when the user clicks a `subflow`-type node to drill into the
    * subflow it represents. `subflowId` mirrors `node.data.subflowId` —
    * the host-recognised identifier of the target flow.
+   *
+   * `origin` is the screen-space point of the click
+   * (`MouseEvent.clientX/Y`, or the focused element's centre for
+   * keyboard activation). The editor uses it to anchor the iris
+   * transition overlay so it irises out from where the user clicked.
    */
-  onOpenClick?: (nodeId: string, subflowId: string) => void;
+  onOpenClick?: (nodeId: string, subflowId: string, origin?: { x: number; y: number }) => void;
   /** Called when the user clicks the close (×) button on a node. */
   onClose?: (nodeId: string) => void;
   /** ID of the node whose title or subtitle is currently being edited. */

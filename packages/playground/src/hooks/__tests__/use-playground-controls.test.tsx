@@ -34,49 +34,70 @@ describe("usePlaygroundControls — subflow round trip", () => {
     expect(parent).toBeUndefined();
   });
 
-  it("NODE_OPEN_CLICK: re-sends the matching subflow example with parent = current", () => {
-    const sendFlowData = vi.fn();
-    let lastEvent: FlowEvent | null = null;
-    const ctx = (): FlowContextValue => ({
-      sendFlowData,
-      lastEvent,
-      isReady: true,
-      iframeRef: { current: null },
-    });
-    const Wrapper = ({ children }: { children: ReactNode }) => (
-      <FlowContext.Provider value={ctx()}>{children}</FlowContext.Provider>
-    );
+  it("NODE_OPEN_CLICK: re-sends the matching subflow example with parent = current (after simulated latency)", () => {
+    vi.useFakeTimers();
+    try {
+      const sendFlowData = vi.fn();
+      let lastEvent: FlowEvent | null = null;
+      const ctx = (): FlowContextValue => ({
+        sendFlowData,
+        lastEvent,
+        isReady: true,
+        iframeRef: { current: null },
+      });
+      const Wrapper = ({ children }: { children: ReactNode }) => (
+        <FlowContext.Provider value={ctx()}>{children}</FlowContext.Provider>
+      );
 
-    const { result, rerender } = renderHook(() => usePlaygroundControls(), { wrapper: Wrapper });
-    act(() => result.current.handleSend()); // sends Complex Workflow as root
+      const { result, rerender } = renderHook(() => usePlaygroundControls(), { wrapper: Wrapper });
+      act(() => result.current.handleSend()); // sends Complex Workflow as root
 
-    sendFlowData.mockClear();
-    lastEvent = {
-      type: "NODE_OPEN_CLICK",
-      payload: { nodeId: "ticket-detail", subflowId: "complex-subflow" },
-    } satisfies FlowEvent;
-    rerender();
+      sendFlowData.mockClear();
+      lastEvent = {
+        type: "NODE_OPEN_CLICK",
+        payload: { nodeId: "ticket-detail", subflowId: "complex-subflow" },
+      } satisfies FlowEvent;
+      rerender();
 
-    expect(sendFlowData).toHaveBeenCalled();
-    // Assert the parent on the most recent call — call-count is unstable
-    // under React's effect re-runs but the semantics must hold every time.
-    const [, , parent] = sendFlowData.mock.calls.at(-1)!;
-    expect(parent).toEqual({ name: "Complex Workflow", flowId: "complex-workflow" });
+      // Subflow round trip is deferred by SUBFLOW_SIMULATED_LATENCY_MS
+      // — nothing should have been sent yet.
+      expect(sendFlowData).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+
+      expect(sendFlowData).toHaveBeenCalled();
+      // Assert the parent on the most recent call — call-count is unstable
+      // under React's effect re-runs but the semantics must hold every time.
+      const [, , parent] = sendFlowData.mock.calls.at(-1)!;
+      expect(parent).toEqual({ name: "Complex Workflow", flowId: "complex-workflow" });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
-  it("FLOW_BACK: re-sends the named example with no parent", () => {
-    const sendFlowData = vi.fn();
-    const { Wrapper } = makeWrapper({
-      sendFlowData,
-      lastEvent: {
-        type: "FLOW_BACK",
-        payload: { flowId: "complex-workflow" },
-      } satisfies FlowEvent,
-    });
-    renderHook(() => usePlaygroundControls(), { wrapper: Wrapper });
-    expect(sendFlowData).toHaveBeenCalled();
-    const [, , parent] = sendFlowData.mock.calls.at(-1)!;
-    expect(parent).toBeUndefined();
+  it("FLOW_BACK: re-sends the named example with no parent (after simulated latency)", () => {
+    vi.useFakeTimers();
+    try {
+      const sendFlowData = vi.fn();
+      const { Wrapper } = makeWrapper({
+        sendFlowData,
+        lastEvent: {
+          type: "FLOW_BACK",
+          payload: { flowId: "complex-workflow" },
+        } satisfies FlowEvent,
+      });
+      renderHook(() => usePlaygroundControls(), { wrapper: Wrapper });
+      expect(sendFlowData).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
+      expect(sendFlowData).toHaveBeenCalled();
+      const [, , parent] = sendFlowData.mock.calls.at(-1)!;
+      expect(parent).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("ignores events whose target id is not a registered example", () => {

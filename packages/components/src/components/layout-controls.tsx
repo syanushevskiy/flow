@@ -7,6 +7,7 @@ import { NodeSpacingSlider } from "./layout-controls/node-spacing-slider";
 import { EdgeRoutingPicker } from "./layout-controls/edge-routing-picker";
 import { RingTypePicker } from "./layout-controls/ring-type-picker";
 import { DarkModeToggle } from "./layout-controls/dark-mode-toggle";
+import { CometAnimationToggle } from "./layout-controls/comet-animation-toggle";
 import { cn } from "../lib/cn";
 
 // Re-export so existing imports of `MAX_NODE_SPACING` / `NODE_SPACING_STEP`
@@ -35,6 +36,12 @@ export interface LayoutControlsProps extends Omit<PanelProps, "children"> {
    */
   darkMode?: boolean;
   onDarkModeChange?: (darkMode: boolean) => void;
+  /**
+   * Current state of the comet-animation toggle. Optional — when
+   * `onCometAnimationChange` is omitted the toggle is hidden.
+   */
+  cometAnimation?: boolean;
+  onCometAnimationChange?: (cometAnimation: boolean) => void;
   disabled?: boolean;
 }
 
@@ -50,6 +57,8 @@ export function LayoutControls({
   onRingTypeChange,
   darkMode,
   onDarkModeChange,
+  cometAnimation,
+  onCometAnimationChange,
   disabled,
   ...props
 }: LayoutControlsProps) {
@@ -90,6 +99,13 @@ export function LayoutControls({
           <DarkModeToggle
             darkMode={darkMode}
             onDarkModeChange={onDarkModeChange}
+            disabled={disabled}
+          />
+        )}
+        {onCometAnimationChange && (
+          <CometAnimationToggle
+            cometAnimation={cometAnimation ?? true}
+            onCometAnimationChange={onCometAnimationChange}
             disabled={disabled}
           />
         )}

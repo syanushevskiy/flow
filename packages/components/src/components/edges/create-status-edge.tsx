@@ -1,7 +1,8 @@
 import type { EdgeProps } from "@xyflow/react";
 import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { WaveDot } from "./wave-dot";
-import { useStatusEdge, useWaveCheck } from "./hooks/use-status-edge";
+import { useStatusEdge } from "./hooks/use-status-edge";
+import { useProgressWaveContext } from "../progress-wave-context";
 
 interface StatusEdgeConfig {
   color: string;
@@ -10,6 +11,16 @@ interface StatusEdgeConfig {
   animation?: string;
 }
 
+/**
+ * Factory that returns a React Flow–compatible edge component preset
+ * with the given visual style. The returned edge:
+ *  - Renders its `<path>` along whatever routing ELK produced.
+ *  - Optionally overlays a `<WaveDot>` comet, but **only when** this
+ *    edge sits on a running path — the timing comes from
+ *    `ProgressWaveContext.edgeWave` (derived from the graph by
+ *    `deriveProgressWave`), never from `edge.data`. Hosts no longer
+ *    author `waveOffset` / `waveSegment` / `waveCycle` on wire data.
+ */
 export function createStatusEdge(config: StatusEdgeConfig) {
   return function StatusEdge({
     id,
@@ -31,7 +42,7 @@ export function createStatusEdge(config: StatusEdgeConfig) {
       targetPosition,
       routing: (data as { routing?: EdgeRoutingData } | undefined)?.routing,
     });
-    const hasWave = useWaveCheck(data);
+    const wave = useProgressWaveContext().edgeWave.get(id);
 
     return (
       <g>
@@ -45,13 +56,13 @@ export function createStatusEdge(config: StatusEdgeConfig) {
           strokeDasharray={config.strokeDasharray}
           style={config.animation ? { animation: config.animation } : undefined}
         />
-        {hasWave && data && (
+        {wave && (
           <WaveDot
             path={edgePath}
-            waveOffset={data.waveOffset as number}
-            waveSegment={data.waveSegment as number}
-            waveCycle={data.waveCycle as number}
-            tailCount={data.tailCount as number | undefined}
+            waveOffset={wave.offset}
+            waveSegment={wave.segment}
+            waveCycle={wave.cycle}
+            tailCount={wave.tailCount}
           />
         )}
       </g>

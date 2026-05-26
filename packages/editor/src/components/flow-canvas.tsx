@@ -17,6 +17,9 @@ import {
   ZoomSlider,
   LayoutControls,
   ParentFlowPill,
+  IrisOverlay,
+  FlowRenderPrefsProvider,
+  ProgressWaveProvider,
   useNodeSearchDialog,
 } from "com.db.tws.xsight.flow.components";
 import { useFlowCanvas } from "../hooks/use-flow-canvas";
@@ -24,6 +27,8 @@ import { useLayoutControls } from "../hooks/use-layout-controls";
 import { usePreventNodeCollision } from "../hooks/use-prevent-node-collision";
 import { useAppendixToggle } from "../hooks/use-appendix-toggle";
 import { useParentFlow } from "../hooks/use-parent-flow";
+import { useFlowTransition } from "../hooks/use-flow-transition";
+import { useProgressWave } from "../hooks/use-progress-wave";
 
 const shortcutKey = (): string =>
   typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "⌘ K" : "Ctrl K";
@@ -54,6 +59,8 @@ function FlowCanvasInner() {
   const collision = usePreventNodeCollision();
   const appendix = useAppendixToggle();
   const parentFlow = useParentFlow();
+  const transition = useFlowTransition();
+  const progressWave = useProgressWave();
 
   return (
     <div className="flex-1 relative min-h-0">
@@ -61,71 +68,85 @@ function FlowCanvasInner() {
         <AppendixContext.Provider
           value={{ enabledFor: appendix.enabledFor, onToggle: appendix.onToggleNode }}
         >
-          <NodeActionContext.Provider value={nodeActionCallbacks}>
-            <ReactFlow
-              nodes={nodes}
-              edges={edges}
-              defaultViewport={viewport}
-              nodeTypes={nodeTypes}
-              edgeTypes={edgeTypes}
-              defaultEdgeOptions={{ type: "animated" }}
-              onSelectionChange={onSelectionChange}
-              onViewportChange={onViewportChange}
-              onNodesChange={isEditMode ? onNodesChange : undefined}
-              onEdgesChange={isEditMode ? onEdgesChange : undefined}
-              onConnect={isEditMode ? onConnect : undefined}
-              onNodeDragStart={isEditMode ? collision.onNodeDragStart : undefined}
-              onNodeDragStop={isEditMode ? collision.onNodeDragStop : undefined}
-              nodesDraggable={isEditMode}
-              nodesConnectable={isEditMode}
-              elementsSelectable
-              deleteKeyCode={isEditMode ? "Backspace" : null}
-              fitView
-              fitViewOptions={{ padding: 0.2 }}
-              minZoom={0.1}
-            >
-              <ZoomSlider position="bottom-center" />
-              <LayoutControls
-                position="top-right"
-                direction={layout.direction}
-                onDirectionChange={layout.onDirectionChange}
-                nodeSpacing={layout.nodeSpacing}
-                onNodeSpacingChange={layout.onNodeSpacingChange}
-                edgeRouting={layout.edgeRouting}
-                onEdgeRoutingChange={layout.onEdgeRoutingChange}
-                ringType={layout.ringType}
-                onRingTypeChange={layout.onRingTypeChange}
-                darkMode={layout.darkMode}
-                onDarkModeChange={layout.onDarkModeChange}
-                disabled={layout.pending}
-              />
-              <MiniMap />
-              <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
-              {parentFlow.parent && (
-                <ParentFlowPill
-                  position="top-left"
-                  name={parentFlow.parent.name}
-                  onBack={parentFlow.onBack}
-                />
-              )}
-              <Panel position="top-left" style={parentFlow.parent ? { marginTop: 48 } : undefined}>
-                <button
-                  type="button"
-                  onClick={() => search.onOpenChange(true)}
-                  className="inline-flex items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  aria-label="Open node search"
+          <FlowRenderPrefsProvider prefs={{ cometAnimation: layout.cometAnimation }}>
+            <ProgressWaveProvider value={progressWave}>
+              <NodeActionContext.Provider value={nodeActionCallbacks}>
+                <ReactFlow
+                  nodes={nodes}
+                  edges={edges}
+                  defaultViewport={viewport}
+                  nodeTypes={nodeTypes}
+                  edgeTypes={edgeTypes}
+                  defaultEdgeOptions={{ type: "animated" }}
+                  onSelectionChange={onSelectionChange}
+                  onViewportChange={onViewportChange}
+                  onNodesChange={isEditMode ? onNodesChange : undefined}
+                  onEdgesChange={isEditMode ? onEdgesChange : undefined}
+                  onConnect={isEditMode ? onConnect : undefined}
+                  onNodeDragStart={isEditMode ? collision.onNodeDragStart : undefined}
+                  onNodeDragStop={isEditMode ? collision.onNodeDragStop : undefined}
+                  nodesDraggable={isEditMode}
+                  nodesConnectable={isEditMode}
+                  elementsSelectable
+                  deleteKeyCode={isEditMode ? "Backspace" : null}
+                  fitView
+                  fitViewOptions={{ padding: 0.2 }}
+                  minZoom={0.1}
                 >
-                  <span>Search nodes</span>
-                  <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-                    {shortcutKey()}
-                  </kbd>
-                </button>
-              </Panel>
-              <NodeSearchDialog open={search.open} onOpenChange={search.onOpenChange} />
-            </ReactFlow>
-          </NodeActionContext.Provider>
+                  <ZoomSlider position="bottom-center" />
+                  <LayoutControls
+                    position="top-right"
+                    direction={layout.direction}
+                    onDirectionChange={layout.onDirectionChange}
+                    nodeSpacing={layout.nodeSpacing}
+                    onNodeSpacingChange={layout.onNodeSpacingChange}
+                    edgeRouting={layout.edgeRouting}
+                    onEdgeRoutingChange={layout.onEdgeRoutingChange}
+                    ringType={layout.ringType}
+                    onRingTypeChange={layout.onRingTypeChange}
+                    darkMode={layout.darkMode}
+                    onDarkModeChange={layout.onDarkModeChange}
+                    cometAnimation={layout.cometAnimation}
+                    onCometAnimationChange={layout.onCometAnimationChange}
+                    disabled={layout.pending}
+                  />
+                  <MiniMap />
+                  <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
+                  {parentFlow.parent && (
+                    <ParentFlowPill
+                      position="top-left"
+                      name={parentFlow.parent.name}
+                      onBack={parentFlow.onBack}
+                    />
+                  )}
+                  <Panel
+                    position="top-left"
+                    style={parentFlow.parent ? { marginTop: 48 } : undefined}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => search.onOpenChange(true)}
+                      className="inline-flex items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-label="Open node search"
+                    >
+                      <span>Search nodes</span>
+                      <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                        {shortcutKey()}
+                      </kbd>
+                    </button>
+                  </Panel>
+                  <NodeSearchDialog open={search.open} onOpenChange={search.onOpenChange} />
+                </ReactFlow>
+              </NodeActionContext.Provider>
+            </ProgressWaveProvider>
+          </FlowRenderPrefsProvider>
         </AppendixContext.Provider>
       </HandleOrientationContext.Provider>
+      <IrisOverlay phase={transition.phase} origin={transition.origin}>
+        <span className="rounded-full bg-card px-3 py-1 text-xs text-muted-foreground shadow-sm">
+          Loading flow…
+        </span>
+      </IrisOverlay>
     </div>
   );
 }

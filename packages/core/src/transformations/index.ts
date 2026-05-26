@@ -12,6 +12,14 @@ export {
   type ElkLayoutResult,
   type NodeBodyOffset,
 } from "./elk-layout";
+export {
+  deriveProgressWave,
+  EMPTY_PROGRESS_WAVE,
+  type ProgressWave,
+  type ProgressWaveNode,
+  type ProgressWaveEdge,
+  type DeriveOptions as DeriveProgressWaveOptions,
+} from "./derive-progress-wave";
 // Re-exported from api for callers that already import these from core.
 export type {
   EdgeRouting,

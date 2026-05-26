@@ -5,6 +5,13 @@ import type { RingType } from "com.db.tws.xsight.flow.api";
 export interface UiPrefsState {
   darkMode: boolean;
   ringType: RingType | null;
+  /**
+   * When `true`, animated comet particles run on rings + progress-wave
+   * edges. When `false`, the editor skips creating the per-particle
+   * `<circle>`s entirely — the static ring stroke + status colour still
+   * render. Flip off on large flows where animation cost dominates.
+   */
+  cometAnimation: boolean;
   expandedPanels: string[];
   /** When true, every BaseNode renders its NodeAppendix slot. Default false. */
   showAppendix: boolean;
@@ -18,6 +25,7 @@ export interface UiPrefsState {
 export const uiPrefsState = proxy<UiPrefsState>({
   darkMode: false,
   ringType: null,
+  cometAnimation: true,
   expandedPanels: ["properties"],
   showAppendix: false,
   nodeAppendixOverrides: proxyMap<string, boolean>(),
@@ -58,6 +66,10 @@ export function setRingType(ringType: RingType | null) {
   uiPrefsState.ringType = ringType;
 }
 
+export function setCometAnimation(cometAnimation: boolean) {
+  uiPrefsState.cometAnimation = cometAnimation;
+}
+
 export function togglePanel(panelId: string) {
   const idx = uiPrefsState.expandedPanels.indexOf(panelId);
   if (idx >= 0) {
@@ -70,6 +82,7 @@ export function togglePanel(panelId: string) {
 export function resetUiPrefs() {
   uiPrefsState.darkMode = false;
   uiPrefsState.ringType = null;
+  uiPrefsState.cometAnimation = true;
   uiPrefsState.expandedPanels = ["properties"];
   uiPrefsState.showAppendix = false;
   uiPrefsState.nodeAppendixOverrides.clear();

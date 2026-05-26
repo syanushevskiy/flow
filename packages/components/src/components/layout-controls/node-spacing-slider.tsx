@@ -22,9 +22,9 @@ export function NodeSpacingSlider({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <div className="flex items-center gap-2 px-2">
+        <div className="flex items-center gap-1.5 px-1">
           <Slider
-            className="w-[120px]"
+            className="w-[80px]"
             aria-label="Node spacing"
             min={MIN_NODE_SPACING}
             max={MAX_NODE_SPACING}
@@ -33,7 +33,7 @@ export function NodeSpacingSlider({
             disabled={disabled}
             onValueChange={(values) => onNodeSpacingChange(values[0])}
           />
-          <span className="text-xs tabular-nums text-muted-foreground w-8 text-right">
+          <span className="text-[10px] tabular-nums text-muted-foreground w-6 text-right">
             {nodeSpacing}
           </span>
         </div>

@@ -9,12 +9,3 @@ interface UseStatusEdgeParams extends GetBezierPathParams {
 export function useStatusEdge(params: UseStatusEdgeParams) {
   return useElkRoutedPath(params);
 }
-
-export function useWaveCheck(data: Record<string, unknown> | undefined): boolean {
-  return !!(
-    data &&
-    typeof data.waveOffset === "number" &&
-    typeof data.waveSegment === "number" &&
-    typeof data.waveCycle === "number"
-  );
-}

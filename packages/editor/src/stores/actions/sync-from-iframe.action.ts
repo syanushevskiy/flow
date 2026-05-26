@@ -1,7 +1,7 @@
 import type { FlowMessage } from "com.db.tws.xsight.flow.api";
 import { setFlowData, setFlowParent } from "../flow.store";
 import { setMode, setToolbarConfig } from "../tool.store";
-import { setDarkMode, setRingType } from "../ui-prefs.store";
+import { setCometAnimation, setDarkMode, setRingType } from "../ui-prefs.store";
 import { setDirection, setEdgeRouting } from "../layout.store";
 import { getActiveFlowConfigDefaults } from "../flow-config.defaults";
 import { flowEvents } from "../flow-events";
@@ -33,6 +33,7 @@ export function syncFromIframe(message: FlowMessage) {
   setRingType(config?.ringType ?? defaults.ringType);
   setDirection(config?.direction ?? defaults.direction);
   setEdgeRouting(config?.edgeRouting ?? defaults.edgeRouting);
+  setCometAnimation(config?.cometAnimation ?? defaults.cometAnimation);
   // Document-level parent reference (set when the host re-sends a flow
   // in response to NODE_OPEN_CLICK). Cleared when absent so loading
   // the root flow clears any prior pill.

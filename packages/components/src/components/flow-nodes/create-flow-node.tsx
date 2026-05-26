@@ -3,7 +3,7 @@ import { type NodeProps } from "@xyflow/react";
 import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.api";
 import { BaseNode, type BaseNodeProps } from "./base-node";
 import { type RingStatus } from "./status-ring";
-import { useRingWaveData } from "./hooks/use-ring-wave-data";
+import { useProgressWaveContext } from "../progress-wave-context";
 import type { ReactNode } from "react";
 
 /** Type-safe accessor for untyped React Flow node `data` bag. */
@@ -15,10 +15,15 @@ function field<T>(data: Record<string, unknown>, key: string): T | undefined {
 export interface FlowNodeConfig {
   /** React `displayName` assigned to the returned component. */
   displayName: string;
-  /** Fixed ring status applied to every instance of this node type. */
+  /**
+   * Fixed ring status applied to every instance of this node type.
+   * The derivation never touches it — `deriveProgressWave` only
+   * supplies comet timing for nodes already configured to render a
+   * ring. Regular / initiation / ending nodes stay un-ringed even
+   * when they sit on a running path; the comet jumps over them via
+   * the edges either side.
+   */
   ringStatus?: RingStatus;
-  /** When `true`, the node reads `ringWave*` fields from `data` to animate the status ring. */
-  hasRingWave?: boolean;
   /** Additional CSS classes forwarded to {@link BaseNode}. */
   className?: string;
   /** Show the right-side source handle (default `true`). */
@@ -36,8 +41,14 @@ export interface FlowNodeConfig {
 }
 
 /**
- * Factory that returns a React Flow–compatible node component pre-configured
- * with the given {@link FlowNodeConfig}.
+ * Factory that returns a React Flow–compatible node component
+ * pre-configured with the given {@link FlowNodeConfig}.
+ *
+ * The returned component reads the canvas's `ProgressWaveContext`
+ * solely to pick up comet timing if this node sits on a running
+ * path — derivation **never** overrides node status. Regulars stay
+ * regular; only nodes whose `ringStatus` is set via this factory or
+ * by explicit `data.status` render a ring.
  *
  * @example
  * ```ts
@@ -52,8 +63,7 @@ export interface FlowNodeConfig {
 export function createFlowNode(config: FlowNodeConfig) {
   const {
     displayName,
-    ringStatus,
-    hasRingWave,
+    ringStatus: baselineRingStatus,
     className,
     showSourceHandle,
     showTargetHandle,
@@ -64,7 +74,7 @@ export function createFlowNode(config: FlowNodeConfig) {
   } = config;
 
   const Component = forwardRef<HTMLDivElement, NodeProps>(({ id, data, selected }, ref) => {
-    const ringWave = useRingWaveData(data, hasRingWave);
+    const ringWave = useProgressWaveContext().nodeWave.get(id);
 
     return (
       <BaseNode
@@ -74,7 +84,7 @@ export function createFlowNode(config: FlowNodeConfig) {
         title={field<string>(data, "title") ?? ""}
         subtitle={field<string>(data, "subTitle") ?? field<string>(data, "type") ?? defaultSubtitle}
         statusLabel={field<string>(data, "status")}
-        ringStatus={ringStatus}
+        ringStatus={baselineRingStatus}
         ringWave={ringWave}
         className={className}
         icon={icon}

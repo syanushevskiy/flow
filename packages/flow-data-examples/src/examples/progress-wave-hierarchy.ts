@@ -5,16 +5,15 @@ import type { FlowDataExample } from "../types";
  *
  * Pure hierarchy — no `edges` array. Both branches end at a `sending`
  * child so the editor derives `enrich → sending` and `audit → sending`
- * parent-child edges. The `sending` id intentionally appears twice; the
- * Branch A occurrence carries the `notify → done` continuation.
+ * parent-child edges. The `sending` id intentionally appears twice;
+ * the Branch A occurrence carries the `notify → done` continuation.
  *
  *   start → validate ┬─ transform → enrich → sending → notify → done
  *                    └─ permissions → audit → sending
+ *
+ * Wave timing is **not** authored; `deriveProgressWave` traces it from
+ * the `sending` running anchor at canvas time.
  */
-
-const WAVE_CYCLE = 4;
-const TOTAL_SEGMENTS = 7;
-const SEG = 1 / TOTAL_SEGMENTS;
 
 export const progressWaveHierarchy: FlowDataExample = {
   name: "Progress Wave (Hierarchy)",
@@ -33,12 +32,7 @@ export const progressWaveHierarchy: FlowDataExample = {
             id: "validate",
             type: "success",
             title: "Validate Input",
-            data: {
-              action: "validate",
-              ringWaveOffset: 1 * SEG,
-              ringWaveSegment: SEG,
-              ringWaveCycle: WAVE_CYCLE,
-            },
+            data: { action: "validate" },
             children: [
               {
                 id: "transform",
@@ -56,6 +50,7 @@ export const progressWaveHierarchy: FlowDataExample = {
                         id: "sending",
                         type: "running",
                         title: "Sending Email",
+                        status: "running",
                         data: { action: "email_send" },
                         children: [
                           {
@@ -83,28 +78,19 @@ export const progressWaveHierarchy: FlowDataExample = {
                 id: "permissions",
                 type: "success",
                 title: "Check Permissions",
-                data: {
-                  action: "permissions",
-                  ringWaveOffset: 3 * SEG,
-                  ringWaveSegment: SEG,
-                  ringWaveCycle: WAVE_CYCLE,
-                },
+                data: { action: "permissions" },
                 children: [
                   {
                     id: "audit",
                     type: "success",
                     title: "Audit Log",
-                    data: {
-                      action: "audit",
-                      ringWaveOffset: 5 * SEG,
-                      ringWaveSegment: SEG,
-                      ringWaveCycle: WAVE_CYCLE,
-                    },
+                    data: { action: "audit" },
                     children: [
                       {
                         id: "sending",
                         type: "running",
                         title: "Sending Email",
+                        status: "running",
                         data: { action: "email_send" },
                       },
                     ],

@@ -3,6 +3,7 @@ import { useSnapshot } from "valtio";
 import type { FlowParent } from "com.db.tws.xsight.flow.api";
 import { flowState } from "../stores/flow.store";
 import { EditorContext } from "../providers/editor.provider";
+import { openIris } from "../stores/transition.store";
 
 /**
  * Wires the back-to-parent pill in the canvas. Reads `flowState.parent`
@@ -18,7 +19,7 @@ import { EditorContext } from "../providers/editor.provider";
  */
 export function useParentFlow(): {
   parent: FlowParent | null;
-  onBack: () => void;
+  onBack: (origin: { x: number; y: number }) => void;
 } {
   const snap = useSnapshot(flowState);
   const editor = useContext(EditorContext);
@@ -27,11 +28,16 @@ export function useParentFlow(): {
     ? { name: snap.parent.name, flowId: snap.parent.flowId }
     : null;
 
-  const onBack = useCallback(() => {
-    if (parent && editor) {
+  const onBack = useCallback(
+    (origin: { x: number; y: number }) => {
+      if (!parent || !editor) return;
+      // Start the iris before the host responds with the parent
+      // FlowDocument — same timing rule as the subflow-open path.
+      openIris(origin);
       editor.sendEvent({ type: "FLOW_BACK", payload: { flowId: parent.flowId } });
-    }
-  }, [parent, editor]);
+    },
+    [parent, editor],
+  );
 
   return { parent, onBack };
 }

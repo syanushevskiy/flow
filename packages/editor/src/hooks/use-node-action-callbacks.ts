@@ -5,6 +5,7 @@ import { EditorContext } from "../providers/editor.provider";
 import { useEditor } from "./use-editor";
 import { useEditMode } from "./use-edit-mode";
 import { deleteNodeWithHistory } from "../stores/actions/delete-node.action";
+import { openIris } from "../stores/transition.store";
 
 export function useNodeActionCallbacks(): NodeActionCallbacks {
   const editorCtx = useContext(EditorContext);
@@ -31,7 +32,11 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
       onActionClick: (nodeId: string, actionId: string) => {
         emit("NODE_ACTION_CLICK", { nodeId, actionId });
       },
-      onOpenClick: (nodeId: string, subflowId: string) => {
+      onOpenClick: (nodeId: string, subflowId: string, origin) => {
+        // Start the iris growing before the host event leaves the
+        // iframe so the cover animation runs concurrently with the
+        // host's "preparing the subflow" work.
+        if (origin) openIris(origin);
         emit("NODE_OPEN_CLICK", { nodeId, subflowId });
       },
       onClose: (nodeId: string) => {

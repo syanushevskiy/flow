@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Panel, type PanelProps } from "@xyflow/react";
 import { Button } from "./button";
@@ -7,8 +8,12 @@ import { cn } from "../lib/cn";
 export interface ParentFlowPillProps extends Omit<PanelProps, "children" | "onClick"> {
   /** The parent flow's display name (shown in the pill). */
   name: string;
-  /** Called when the user clicks the pill — the editor wraps this to emit `FLOW_BACK`. */
-  onBack: () => void;
+  /**
+   * Called when the user clicks the pill — the editor wraps this to
+   * emit `FLOW_BACK`. `origin` is the screen-space click point used to
+   * anchor the iris transition overlay.
+   */
+  onBack: (origin: { x: number; y: number }) => void;
 }
 
 /**
@@ -22,6 +27,9 @@ export interface ParentFlowPillProps extends Omit<PanelProps, "children" | "onCl
  * survives Discard Changes.
  */
 export function ParentFlowPill({ className, name, onBack, ...props }: ParentFlowPillProps) {
+  const handleClick = (e: MouseEvent<HTMLButtonElement>) => {
+    onBack({ x: e.clientX, y: e.clientY });
+  };
   return (
     <Panel
       className={cn(
@@ -37,7 +45,7 @@ export function ParentFlowPill({ className, name, onBack, ...props }: ParentFlow
               type="button"
               variant="ghost"
               size="sm"
-              onClick={onBack}
+              onClick={handleClick}
               aria-label={`Back to ${name}`}
               className="gap-1.5 rounded-full px-3"
             >

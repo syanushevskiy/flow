@@ -9,6 +9,7 @@ import { runningWorkflow } from "./examples/running-workflow";
 import { complexWorkflow } from "./examples/complex-workflow";
 import { complexSubflow } from "./examples/complex-subflow";
 import { stressTest } from "./examples/stress-test";
+import { stressTestOrgChart } from "./examples/stress-test-org-chart";
 import { progressWaveWorkflow } from "./examples/progress-wave-workflow";
 import { progressWaveHierarchy } from "./examples/progress-wave-hierarchy";
 import { submitWorkflow } from "./examples/submit-workflow";
@@ -25,6 +26,7 @@ export {
   complexWorkflow,
   complexSubflow,
   stressTest,
+  stressTestOrgChart,
   progressWaveWorkflow,
   progressWaveHierarchy,
   insetRingWorkflow,
@@ -47,6 +49,7 @@ export const allExamples = [
   submitWorkflow,
   actionsExample,
   stressTest,
+  stressTestOrgChart,
 ];
 
 /**

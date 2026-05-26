@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent } from "react";
-import type { RingType } from "com.db.tws.xsight.flow.api";
+import type { KeyboardEvent, MouseEvent } from "react";
+import type { RingStatus, RingType, RingWaveData } from "com.db.tws.xsight.flow.api";
 import { useNodeActions } from "../node-action-context";
 import { getNodeRingGeometry, type NodeRingGeometry } from "../node-ring.utils";
-import { useRingWaveData } from "./use-ring-wave-data";
-import type { RingStatus } from "../status-ring";
+import { useProgressWaveContext } from "../../progress-wave-context";
 
 const RING_STATUSES = new Set<RingStatus>(["running", "failed", "success"]);
 
@@ -44,18 +43,29 @@ export interface UseSubflowNodeReturn {
    * resolved ring style. See {@link getNodeRingGeometry}.
    */
   ringGeometry: NodeRingGeometry;
-  /** Ring-wave animation data, or `undefined` when no `ringWave*` fields present. */
-  ringWave: ReturnType<typeof useRingWaveData>;
+  /**
+   * Comet timing for this node, supplied by `ProgressWaveContext` —
+   * present only when this node sits on a running path. The host never
+   * authors these values; they're derived from graph structure.
+   */
+  ringWave: RingWaveData | undefined;
   /** Optional status-tag label override (from `data.statusLabel`). */
   statusLabel: string | undefined;
   /** Ref for the inner container — observed for height to size the StatusRing. */
   innerRef: React.RefObject<HTMLDivElement | null>;
   /** Measured inner height (px) — fed into StatusRing. */
   nodeHeight: number;
-  /** Click handler — emits `onOpenClick(nodeId, subflowId)` when subflowId is set. */
-  onOpen: () => void;
-  /** Keyboard handler — fires `onOpen` on Enter or Space. */
-  onKey: (e: KeyboardEvent) => void;
+  /**
+   * Click handler — emits `onOpenClick(nodeId, subflowId, origin)`
+   * with the screen-space click point so the editor can anchor the
+   * iris transition overlay to it.
+   */
+  onOpen: (e: MouseEvent<HTMLElement>) => void;
+  /**
+   * Keyboard handler — fires `onOpen`-equivalent on Enter or Space,
+   * using the focused element's bounding-rect centre as the origin.
+   */
+  onKey: (e: KeyboardEvent<HTMLElement>) => void;
 }
 
 /**
@@ -68,17 +78,21 @@ export interface UseSubflowNodeReturn {
  */
 export function useSubflowNode({ nodeId, data }: UseSubflowNodeOptions): UseSubflowNodeReturn {
   const ctx = useNodeActions();
+  const wave = useProgressWaveContext();
   const title = fieldStr(data, "title");
   const subtitle = fieldStr(data, "subTitle", "subflow");
   const subflowId = fieldStr(data, "subflowId");
   const statusLabel = fieldStrOrUndef(data, "statusLabel");
+  // Subflow nodes use their `data.status` directly — derivation never
+  // overrides node status, only supplies the comet timing if this
+  // node is on a running path.
   const ringStatus = resolveRingStatus(fieldStr(data, "status"));
   // Mirror `useBaseNode`'s resolution rule — global override wins,
   // default is `"outer"`. Only ring-bearing nodes carry a ring type.
   const resolvedRingType: RingType = ctx.ringType ?? "outer";
   const ringType: RingType | undefined = ringStatus ? resolvedRingType : undefined;
   const ringGeometry = getNodeRingGeometry(ringType ?? null);
-  const ringWave = useRingWaveData(data, true);
+  const ringWave: RingWaveData | undefined = wave.nodeWave.get(nodeId);
 
   const innerRef = useRef<HTMLDivElement>(null);
   const [nodeHeight, setNodeHeight] = useState(100);
@@ -90,18 +104,28 @@ export function useSubflowNode({ nodeId, data }: UseSubflowNodeOptions): UseSubf
     return () => obs.disconnect();
   }, [ringStatus]);
 
-  const onOpen = useCallback(() => {
-    if (subflowId && ctx.onOpenClick) ctx.onOpenClick(nodeId, subflowId);
-  }, [ctx, nodeId, subflowId]);
+  const fire = useCallback(
+    (origin: { x: number; y: number }) => {
+      if (subflowId && ctx.onOpenClick) ctx.onOpenClick(nodeId, subflowId, origin);
+    },
+    [ctx, nodeId, subflowId],
+  );
+
+  const onOpen = useCallback(
+    (e: MouseEvent<HTMLElement>) => {
+      fire({ x: e.clientX, y: e.clientY });
+    },
+    [fire],
+  );
 
   const onKey = useCallback(
-    (e: KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        onOpen();
-      }
+    (e: KeyboardEvent<HTMLElement>) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      const rect = e.currentTarget.getBoundingClientRect();
+      fire({ x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
     },
-    [onOpen],
+    [fire],
   );
 
   return {

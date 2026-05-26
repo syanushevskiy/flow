@@ -6,7 +6,7 @@ import type { FlowConfig } from "com.db.tws.xsight.flow.api";
  * runtime so we can resolve every preference deterministically.
  */
 export type FlowConfigDefaults = Required<
-  Pick<FlowConfig, "direction" | "edgeRouting" | "ringType" | "darkMode">
+  Pick<FlowConfig, "direction" | "edgeRouting" | "ringType" | "darkMode" | "cometAnimation">
 >;
 
 /**
@@ -21,6 +21,7 @@ export const DEFAULT_FLOW_CONFIG: FlowConfigDefaults = Object.freeze({
   edgeRouting: "SPLINES",
   ringType: "inset",
   darkMode: false,
+  cometAnimation: true,
 }) as FlowConfigDefaults;
 
 let activeDefaults: FlowConfigDefaults = DEFAULT_FLOW_CONFIG;

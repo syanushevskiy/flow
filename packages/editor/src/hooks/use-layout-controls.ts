@@ -4,7 +4,12 @@ import type { EdgeRouting, LayoutDirection } from "com.db.tws.xsight.flow.core";
 import type { RingType } from "com.db.tws.xsight.flow.api";
 import { flowState } from "../stores/flow.store";
 import { layoutState, setDirection, setEdgeRouting, setNodeSpacing } from "../stores/layout.store";
-import { setDarkMode, setRingType, uiPrefsState } from "../stores/ui-prefs.store";
+import {
+  setCometAnimation,
+  setDarkMode,
+  setRingType,
+  uiPrefsState,
+} from "../stores/ui-prefs.store";
 import { flowEvents } from "../stores/flow-events";
 import { useLayoutEngine } from "./use-layout-engine";
 
@@ -123,6 +128,8 @@ export function useLayoutControls() {
     onRingTypeChange: setRingType,
     darkMode: uiPrefsSnap.darkMode,
     onDarkModeChange: setDarkMode,
+    cometAnimation: uiPrefsSnap.cometAnimation,
+    onCometAnimationChange: setCometAnimation,
     pending,
   };
 }

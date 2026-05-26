@@ -12,10 +12,14 @@ describe("ParentFlowPill", () => {
     expect(screen.getByText(/Back to Complex Workflow/)).toBeInTheDocument();
   });
 
-  it("calls onBack when clicked", () => {
+  it("calls onBack with the click origin coords", () => {
     const onBack = vi.fn();
     wrap(<ParentFlowPill name="Parent" onBack={onBack} />);
-    fireEvent.click(screen.getByRole("button", { name: "Back to Parent" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back to Parent" }), {
+      clientX: 42,
+      clientY: 17,
+    });
     expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onBack).toHaveBeenCalledWith({ x: 42, y: 17 });
   });
 });

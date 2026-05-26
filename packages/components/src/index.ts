@@ -22,6 +22,20 @@ export {
   type LayoutControlsProps,
 } from "./components/layout-controls";
 export { ParentFlowPill, type ParentFlowPillProps } from "./components/parent-flow-pill";
+export { IrisOverlay, type IrisOverlayProps, type IrisPhase } from "./components/iris-overlay";
+export {
+  FlowRenderPrefsContext,
+  FlowRenderPrefsProvider,
+  useFlowRenderPrefs,
+  type FlowRenderPrefs,
+  type FlowRenderPrefsProviderProps,
+} from "./components/flow-render-prefs-context";
+export {
+  ProgressWaveContext,
+  ProgressWaveProvider,
+  useProgressWaveContext,
+  type ProgressWaveProviderProps,
+} from "./components/progress-wave-context";
 export {
   DirectionToggle,
   type DirectionToggleProps,
@@ -42,6 +56,10 @@ export {
   DarkModeToggle,
   type DarkModeToggleProps,
 } from "./components/layout-controls/dark-mode-toggle";
+export {
+  CometAnimationToggle,
+  type CometAnimationToggleProps,
+} from "./components/layout-controls/comet-animation-toggle";
 export {
   Dialog,
   DialogPortal,

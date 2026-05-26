@@ -18,7 +18,11 @@ const { When: when, Then: then } = createBdd();
  */
 
 const RING_TYPE_SELECT = 'select[aria-label="Ring type"]';
-const STATUS_RING_SVG = ".react-flow__node svg";
+// Scope strictly to status-ring SVGs — nodes can also contain decorative
+// SVGs (Lucide icons on `subflow` nodes, status badges, …) that don't
+// carry an inline `top:` style. `data-status-ring` is stamped on the
+// `StatusRing` `<svg>` precisely for this kind of test selector.
+const STATUS_RING_SVG = ".react-flow__node svg[data-status-ring]";
 
 async function waitForRingSvg(page: Page) {
   const iframe = getEditorFrame(page);

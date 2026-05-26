@@ -29,6 +29,14 @@ export interface FlowConfig {
   direction?: FlowDirection;
   /** Initial edge-routing strategy. */
   edgeRouting?: FlowEdgeRouting;
+  /**
+   * When `false`, the editor suppresses the animated "comet" particles
+   * that travel along running rings and progress-wave edges. The static
+   * ring stroke + status colour still render. Defaults to `true` — flip
+   * to `false` for large flows where SMIL/WAAPI animation cost is the
+   * bottleneck (see the 10× stress test).
+   */
+  cometAnimation?: boolean;
   readOnly?: boolean;
   toolbar?: ToolbarConfig;
 }

@@ -7,7 +7,7 @@ const COPIES = 10;
 /**
  * Suffix every id-bearing field on a node so two clones never collide.
  * Source/target on edges get the same treatment; everything else
- * (titles, data, status, ringWave) is deep-cloned by value through
+ * (titles, status, data) is deep-cloned by value through
  * `structuredClone` so each copy stays independent.
  */
 function cloneNode(node: HierarchyNode, suffix: string): HierarchyNode {

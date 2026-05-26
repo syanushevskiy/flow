@@ -11,8 +11,11 @@ const RING_TYPES_OPTIONS: ReadonlyArray<{ value: RingType; label: string }> = [
   { value: "inset", label: "Inset" },
 ];
 
+// Narrow fixed-width select — keeps the LayoutControls panel from
+// overlapping canvas nodes. Stays a `<select>` (not an icon-cycle
+// button) because e2e tests target it via `picker.selectOption(...)`.
 const SELECT_CLASS =
-  "bg-background text-foreground h-8 rounded-md border px-2 text-xs focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed";
+  "bg-background text-foreground h-8 w-[64px] rounded-md border px-1 text-[10px] focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed";
 
 export interface RingTypePickerProps {
   ringType?: RingType | null;

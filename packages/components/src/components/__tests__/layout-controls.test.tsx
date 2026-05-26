@@ -14,12 +14,14 @@ const baseProps: LayoutControlsProps = {
 };
 
 describe("LayoutControls", () => {
-  it("renders horizontal and vertical buttons with visible text labels", () => {
+  it("renders horizontal and vertical icon buttons addressable by aria-label", () => {
+    // Direction toggles are icon-only — the aria-label carries the
+    // semantic name (and is what e2e selectors target). Visible text
+    // was dropped to keep the LayoutControls panel narrow enough that
+    // it doesn't overlap canvas content.
     wrap(<LayoutControls {...baseProps} />);
     expect(screen.getByLabelText("Horizontal layout")).toBeInTheDocument();
     expect(screen.getByLabelText("Vertical layout")).toBeInTheDocument();
-    expect(screen.getByText("Horizontal")).toBeInTheDocument();
-    expect(screen.getByText("Vertical")).toBeInTheDocument();
   });
 
   it("marks the active direction with aria-pressed", () => {
@@ -114,42 +116,91 @@ describe("LayoutControls", () => {
     });
   });
 
-  describe("edge-routing dropdown", () => {
+  describe("comet-animation toggle", () => {
+    it("is hidden when onCometAnimationChange is omitted", () => {
+      wrap(<LayoutControls {...baseProps} />);
+      expect(screen.queryByLabelText(/Disable|Enable comet animation/)).not.toBeInTheDocument();
+    });
+
+    it("flips its label based on cometAnimation state", () => {
+      const { rerender } = wrap(
+        <LayoutControls {...baseProps} cometAnimation={true} onCometAnimationChange={() => {}} />,
+      );
+      expect(screen.getByLabelText("Disable comet animation")).toBeInTheDocument();
+      rerender(
+        <ReactFlowProvider>
+          <LayoutControls {...baseProps} cometAnimation={false} onCometAnimationChange={() => {}} />
+        </ReactFlowProvider>,
+      );
+      expect(screen.getByLabelText("Enable comet animation")).toBeInTheDocument();
+    });
+
+    it("emits the inverted state on click", () => {
+      const onCometAnimationChange = vi.fn();
+      wrap(
+        <LayoutControls
+          {...baseProps}
+          cometAnimation={true}
+          onCometAnimationChange={onCometAnimationChange}
+        />,
+      );
+      fireEvent.click(screen.getByLabelText("Disable comet animation"));
+      expect(onCometAnimationChange).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe("edge-routing cycle button", () => {
     it("is hidden when edgeRouting prop is omitted", () => {
       wrap(<LayoutControls {...baseProps} />);
       expect(screen.queryByLabelText("Edge routing")).not.toBeInTheDocument();
     });
 
-    it("renders Orthogonal/Polyline/Splines options when edgeRouting is set", () => {
+    it("exposes the current selection on aria-valuetext", () => {
       wrap(
         <LayoutControls {...baseProps} edgeRouting="ORTHOGONAL" onEdgeRoutingChange={() => {}} />,
       );
-      const select = screen.getByLabelText("Edge routing") as HTMLSelectElement;
-      expect(select.value).toBe("ORTHOGONAL");
-      expect(select.options).toHaveLength(3);
-      expect([...select.options].map((o) => o.value)).toEqual([
-        "ORTHOGONAL",
-        "POLYLINE",
-        "SPLINES",
-      ]);
+      const button = screen.getByLabelText("Edge routing");
+      expect(button).toHaveAttribute("aria-valuetext", "Orthogonal");
     });
 
-    it("calls onEdgeRoutingChange when a different option is picked", () => {
+    it("cycles ORTHOGONAL → POLYLINE → SPLINES → ORTHOGONAL on click", () => {
       const onEdgeRoutingChange = vi.fn();
-      wrap(
+      const { rerender } = wrap(
         <LayoutControls
           {...baseProps}
           edgeRouting="ORTHOGONAL"
           onEdgeRoutingChange={onEdgeRoutingChange}
         />,
       );
-      fireEvent.change(screen.getByLabelText("Edge routing"), {
-        target: { value: "SPLINES" },
-      });
-      expect(onEdgeRoutingChange).toHaveBeenCalledWith("SPLINES");
+      fireEvent.click(screen.getByLabelText("Edge routing"));
+      expect(onEdgeRoutingChange).toHaveBeenLastCalledWith("POLYLINE");
+
+      rerender(
+        <ReactFlowProvider>
+          <LayoutControls
+            {...baseProps}
+            edgeRouting="POLYLINE"
+            onEdgeRoutingChange={onEdgeRoutingChange}
+          />
+        </ReactFlowProvider>,
+      );
+      fireEvent.click(screen.getByLabelText("Edge routing"));
+      expect(onEdgeRoutingChange).toHaveBeenLastCalledWith("SPLINES");
+
+      rerender(
+        <ReactFlowProvider>
+          <LayoutControls
+            {...baseProps}
+            edgeRouting="SPLINES"
+            onEdgeRoutingChange={onEdgeRoutingChange}
+          />
+        </ReactFlowProvider>,
+      );
+      fireEvent.click(screen.getByLabelText("Edge routing"));
+      expect(onEdgeRoutingChange).toHaveBeenLastCalledWith("ORTHOGONAL");
     });
 
-    it("disables the dropdown when `disabled` is set", () => {
+    it("disables the button when `disabled` is set", () => {
       wrap(
         <LayoutControls
           {...baseProps}

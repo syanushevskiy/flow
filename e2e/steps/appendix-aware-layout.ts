@@ -39,9 +39,13 @@ async function waitForStableTransform(
   let last = "";
   let stableSince = 0;
   const start = Date.now();
-  // 5s safety ceiling — ELK + setNodePositions + RF render typically settles
-  // well under 500ms; we just need to outlast the initial auto-layout race.
-  while (Date.now() - start < 5000) {
+  // 10s safety ceiling — ELK + setNodePositions + RF render typically
+  // settles under 1s, but under heavy parallel test load (many browser
+  // contexts each spinning up WAAPI comet animations) the initial
+  // auto-layout race can stretch out. We just need to outlast it so
+  // the captured "before" reflects the post-ELK position, not the
+  // pre-layout one.
+  while (Date.now() - start < 10000) {
     const current = await readNodeTransform(page, nodeId);
     if (current === last && current.length > 0) {
       if (Date.now() - stableSince >= stableForMs) return current;

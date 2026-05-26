@@ -25,9 +25,19 @@ describe("enrichNodeData", () => {
     expect(enrichNodeData(baseNode)).not.toHaveProperty("description");
   });
 
-  it("includes status when defined, omits when undefined", () => {
+  it("mirrors human status labels (e.g. 'done', 'closed', 'completed')", () => {
     expect(enrichNodeData({ ...baseNode, status: "done" })).toMatchObject({ status: "done" });
     expect(enrichNodeData(baseNode)).not.toHaveProperty("status");
+  });
+
+  it("strips raw RingStatus values ('success' | 'running' | 'failed') from the mirror", () => {
+    // These are state signals consumed by `deriveProgressWave`, not
+    // human labels. The renderer falls back to STATUS_TAGS defaults
+    // ("Completed" / "Attempted" / "Failed") when `data.status` is
+    // absent, which is the desired behaviour for ring-bearing nodes.
+    for (const state of ["success", "running", "failed"]) {
+      expect(enrichNodeData({ ...baseNode, status: state })).not.toHaveProperty("status");
+    }
   });
 
   it("includes actions when provided, omits when undefined", () => {
