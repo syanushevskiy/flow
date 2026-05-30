@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { BaseEdge, type EdgeProps } from "@xyflow/react";
 import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { useElkRoutedPath } from "./hooks/use-elk-routed-path";
@@ -9,7 +10,7 @@ import { useElkRoutedPath } from "./hooks/use-elk-routed-path";
 const FAILED_EDGE_CLASS =
   "stroke-[var(--color-edge-failed)] [stroke-width:2.5] [stroke-dasharray:8_4] animate-[flowFailedDash_0.4s_linear_infinite]";
 
-export function FailedEdge({
+export const FailedEdge = memo(function FailedEdge({
   id,
   sourceX,
   sourceY,
@@ -40,4 +41,4 @@ export function FailedEdge({
       style={style}
     />
   );
-}
+});

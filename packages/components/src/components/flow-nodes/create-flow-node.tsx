@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, memo } from "react";
 import { type NodeProps } from "@xyflow/react";
 import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.api";
 import { BaseNode, type BaseNodeProps } from "./base-node";
@@ -73,30 +73,37 @@ export function createFlowNode(config: FlowNodeConfig) {
     mode: configMode,
   } = config;
 
-  const Component = forwardRef<HTMLDivElement, NodeProps>(({ id, data, selected }, ref) => {
-    const ringWave = useProgressWaveContext().nodeWave.get(id);
+  // Memoised: React Flow passes stable `id`/`data`/`selected` per node, so
+  // an unrelated node's change (or a viewport tick) no longer re-renders
+  // this node — provided the consumed contexts are stable (see flow-canvas).
+  const Component = memo(
+    forwardRef<HTMLDivElement, NodeProps>(({ id, data, selected }, ref) => {
+      const ringWave = useProgressWaveContext().nodeWave.get(id);
 
-    return (
-      <BaseNode
-        ref={ref}
-        nodeId={id}
-        selected={selected}
-        title={field<string>(data, "title") ?? ""}
-        subtitle={field<string>(data, "subTitle") ?? field<string>(data, "type") ?? defaultSubtitle}
-        statusLabel={field<string>(data, "status")}
-        ringStatus={baselineRingStatus}
-        ringWave={ringWave}
-        className={className}
-        icon={icon}
-        showSourceHandle={showSourceHandle}
-        showTargetHandle={showTargetHandle}
-        variant={variant}
-        mode={field<FlowMode>(data, "mode") ?? configMode}
-        customActions={field<FlowNodeAction[]>(data, "actions")}
-        data={data}
-      />
-    );
-  });
+      return (
+        <BaseNode
+          ref={ref}
+          nodeId={id}
+          selected={selected}
+          title={field<string>(data, "title") ?? ""}
+          subtitle={
+            field<string>(data, "subTitle") ?? field<string>(data, "type") ?? defaultSubtitle
+          }
+          statusLabel={field<string>(data, "status")}
+          ringStatus={baselineRingStatus}
+          ringWave={ringWave}
+          className={className}
+          icon={icon}
+          showSourceHandle={showSourceHandle}
+          showTargetHandle={showTargetHandle}
+          variant={variant}
+          mode={field<FlowMode>(data, "mode") ?? configMode}
+          customActions={field<FlowNodeAction[]>(data, "actions")}
+          data={data}
+        />
+      );
+    }),
+  );
 
   Component.displayName = displayName;
 

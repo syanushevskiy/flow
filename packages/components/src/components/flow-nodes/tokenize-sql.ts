@@ -102,18 +102,19 @@ interface Pattern {
   regex: RegExp;
 }
 
-// Anchored regexes — applied at the current cursor with `.exec(rest)`.
-// Order matters: comments / strings / numbers / keywords / identifiers /
-// punctuation / whitespace.
+// Sticky (`y`) regexes — matched in place at the cursor via `lastIndex`,
+// so the tokenizer never slices the remaining input (that was O(L·T): a
+// fresh substring per token boundary). Order matters: comments / strings /
+// numbers / keywords / identifiers / punctuation / whitespace.
 const PATTERNS: ReadonlyArray<Pattern> = [
-  { kind: "comment", regex: /^--[^\n]*/ },
-  { kind: "comment", regex: /^\/\*[\s\S]*?\*\// },
-  { kind: "string", regex: /^'(?:[^']|'')*'/ },
-  { kind: "number", regex: /^\d+(?:\.\d+)?/ },
+  { kind: "comment", regex: /--[^\n]*/y },
+  { kind: "comment", regex: /\/\*[\s\S]*?\*\//y },
+  { kind: "string", regex: /'(?:[^']|'')*'/y },
+  { kind: "number", regex: /\d+(?:\.\d+)?/y },
   // Identifier-shaped — kept generic; keyword promotion happens after match.
-  { kind: "identifier", regex: /^[A-Za-z_$][\w$]*/ },
-  { kind: "punctuation", regex: /^[(),;.*=<>!+\-/[\]{}@:|^?]/ },
-  { kind: "whitespace", regex: /^\s+/ },
+  { kind: "identifier", regex: /[A-Za-z_$][\w$]*/y },
+  { kind: "punctuation", regex: /[(),;.*=<>!+\-/[\]{}@:|^?]/y },
+  { kind: "whitespace", regex: /\s+/y },
 ];
 
 /**
@@ -125,11 +126,11 @@ export function tokenizeSql(source: string): SqlToken[] {
   const out: SqlToken[] = [];
   let i = 0;
   while (i < source.length) {
-    const rest = source.slice(i);
     let matched = false;
     for (const { kind, regex } of PATTERNS) {
-      const m = regex.exec(rest);
-      if (!m || m.index !== 0 || m[0].length === 0) continue;
+      regex.lastIndex = i;
+      const m = regex.exec(source);
+      if (!m || m[0].length === 0) continue;
       const text = m[0];
       const finalKind: SqlTokenKind =
         kind === "identifier" && KEYWORDS.has(text.toLowerCase()) ? "keyword" : kind;

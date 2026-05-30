@@ -1,13 +1,20 @@
+import { memo } from "react";
 import { BaseEdge, type EdgeProps } from "@xyflow/react";
 import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { useElkRoutedPath } from "./hooks/use-elk-routed-path";
+import { useFlowRenderPrefs } from "../flow-render-prefs-context";
 
 // Dash + marching-ants animation as Tailwind arbitrary utilities (the
-// `flowEdgeDash` keyframes live in globals.css). `style` below stays as
-// the React Flow passthrough for the computed/selection stroke.
-const ANIMATED_EDGE_CLASS = "[stroke-dasharray:5_5] animate-[flowEdgeDash_0.5s_linear_infinite]";
+// `flowEdgeDash` keyframes live in globals.css). The perpetual dash
+// animation repaints `stroke-dasharray` every frame on EVERY default edge,
+// which is the dominant idle paint cost on large flows — so it's gated
+// behind `cometAnimation` (the same knob that suppresses comets/ring
+// waves). Off → static dashed edge, no repaint. `style` stays the React
+// Flow passthrough for the computed/selection stroke.
+const STATIC_EDGE_CLASS = "[stroke-dasharray:5_5]";
+const ANIMATED_EDGE_CLASS = `${STATIC_EDGE_CLASS} animate-[flowEdgeDash_0.5s_linear_infinite]`;
 
-export function AnimatedEdge({
+export const AnimatedEdge = memo(function AnimatedEdge({
   id,
   sourceX,
   sourceY,
@@ -19,6 +26,7 @@ export function AnimatedEdge({
   markerEnd,
   data,
 }: EdgeProps) {
+  const { cometAnimation } = useFlowRenderPrefs();
   const { edgePath } = useElkRoutedPath({
     sourceX,
     sourceY,
@@ -34,8 +42,8 @@ export function AnimatedEdge({
       id={id}
       path={edgePath}
       markerEnd={markerEnd}
-      className={ANIMATED_EDGE_CLASS}
+      className={cometAnimation ? ANIMATED_EDGE_CLASS : STATIC_EDGE_CLASS}
       style={style}
     />
   );
-}
+});

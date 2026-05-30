@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -62,6 +63,18 @@ function FlowCanvasInner() {
   const transition = useFlowTransition();
   const progressWave = useProgressWave();
 
+  // Stable context values — fresh object literals here would re-render
+  // every node/edge on each canvas render (selection, drag, viewport),
+  // defeating the node/edge `memo`s.
+  const appendixCtxValue = useMemo(
+    () => ({ enabledFor: appendix.enabledFor, onToggle: appendix.onToggleNode }),
+    [appendix.enabledFor, appendix.onToggleNode],
+  );
+  const renderPrefs = useMemo(
+    () => ({ cometAnimation: layout.cometAnimation }),
+    [layout.cometAnimation],
+  );
+
   return (
     <div
       className="flex-1 relative min-h-0"
@@ -72,10 +85,8 @@ function FlowCanvasInner() {
       data-layout-pending={layout.pending ? "true" : "false"}
     >
       <HandleOrientationContext.Provider value={layout.direction}>
-        <AppendixContext.Provider
-          value={{ enabledFor: appendix.enabledFor, onToggle: appendix.onToggleNode }}
-        >
-          <FlowRenderPrefsProvider prefs={{ cometAnimation: layout.cometAnimation }}>
+        <AppendixContext.Provider value={appendixCtxValue}>
+          <FlowRenderPrefsProvider prefs={renderPrefs}>
             <ProgressWaveProvider value={progressWave}>
               <NodeActionContext.Provider value={nodeActionCallbacks}>
                 <ReactFlow

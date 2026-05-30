@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { EdgeProps } from "@xyflow/react";
 import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { WaveDot } from "./wave-dot";
@@ -23,7 +24,7 @@ interface StatusEdgeConfig {
  *    author `waveOffset` / `waveSegment` / `waveCycle` on wire data.
  */
 export function createStatusEdge(config: StatusEdgeConfig) {
-  return function StatusEdge({
+  return memo(function StatusEdge({
     id,
     sourceX,
     sourceY,
@@ -68,5 +69,5 @@ export function createStatusEdge(config: StatusEdgeConfig) {
         )}
       </g>
     );
-  };
+  });
 }

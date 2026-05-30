@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, memo } from "react";
 import { type NodeProps } from "@xyflow/react";
 import { ArrowUpRight, Layers } from "lucide-react";
 import { NodePrimitive } from "./node-primitive";
@@ -27,53 +27,55 @@ import { cn } from "../../lib/cn";
  * All logic lives in {@link useSubflowNode}; this component is just
  * the hook call + JSX, per `doc/guidelines.md`.
  */
-export const SubflowNode = forwardRef<HTMLDivElement, NodeProps>(({ id, data, selected }, ref) => {
-  const sf = useSubflowNode({ nodeId: id, data: data as Record<string, unknown> });
+export const SubflowNode = memo(
+  forwardRef<HTMLDivElement, NodeProps>(({ id, data, selected }, ref) => {
+    const sf = useSubflowNode({ nodeId: id, data: data as Record<string, unknown> });
 
-  return (
-    <NodePrimitive
-      ref={composeRefs(ref, sf.innerRef)}
-      nodeId={id}
-      selected={selected}
-      handleOffset={sf.ringGeometry.handleOffset}
-      className={cn(
-        "border-dashed border-2 border-primary/40 cursor-pointer transition-shadow",
-        "hover:border-primary hover:shadow-md",
-        // Outer rings overflow the node box; inset rings stay within it.
-        sf.ringStatus && sf.ringType !== "inset" && "overflow-visible",
-      )}
-      data-subflow-id={sf.subflowId}
-      data-status={sf.ringStatus}
-    >
-      {sf.ringStatus && sf.ringType && (
-        <StatusRing
-          status={sf.ringStatus}
-          height={sf.nodeHeight}
-          ringWave={sf.ringWave}
-          variant={sf.ringType}
-        />
-      )}
-      <div
-        role="button"
-        tabIndex={0}
-        aria-label={`Open subflow ${sf.title || sf.subflowId}`}
-        onClick={sf.onOpen}
-        onKeyDown={sf.onKey}
-        className="contents"
+    return (
+      <NodePrimitive
+        ref={composeRefs(ref, sf.innerRef)}
+        nodeId={id}
+        selected={selected}
+        handleOffset={sf.ringGeometry.handleOffset}
+        className={cn(
+          "border-dashed border-2 border-primary/40 cursor-pointer transition-shadow",
+          "hover:border-primary hover:shadow-md",
+          // Outer rings overflow the node box; inset rings stay within it.
+          sf.ringStatus && sf.ringType !== "inset" && "overflow-visible",
+        )}
+        data-subflow-id={sf.subflowId}
+        data-status={sf.ringStatus}
       >
-        <NodeHeader
-          title={sf.title}
-          subtitle={sf.subtitle}
-          icon={<Layers className="h-4 w-4 text-primary" />}
-        />
-        {sf.ringStatus && <NodeStatusTag status={sf.ringStatus} label={sf.statusLabel} />}
-        <ArrowUpRight
-          className="absolute right-2 top-2 h-4 w-4 text-primary/70 pointer-events-none"
-          aria-hidden="true"
-        />
-      </div>
-    </NodePrimitive>
-  );
-});
+        {sf.ringStatus && sf.ringType && (
+          <StatusRing
+            status={sf.ringStatus}
+            height={sf.nodeHeight}
+            ringWave={sf.ringWave}
+            variant={sf.ringType}
+          />
+        )}
+        <div
+          role="button"
+          tabIndex={0}
+          aria-label={`Open subflow ${sf.title || sf.subflowId}`}
+          onClick={sf.onOpen}
+          onKeyDown={sf.onKey}
+          className="contents"
+        >
+          <NodeHeader
+            title={sf.title}
+            subtitle={sf.subtitle}
+            icon={<Layers className="h-4 w-4 text-primary" />}
+          />
+          {sf.ringStatus && <NodeStatusTag status={sf.ringStatus} label={sf.statusLabel} />}
+          <ArrowUpRight
+            className="absolute right-2 top-2 h-4 w-4 text-primary/70 pointer-events-none"
+            aria-hidden="true"
+          />
+        </div>
+      </NodePrimitive>
+    );
+  }),
+);
 
 SubflowNode.displayName = "SubflowNode";
