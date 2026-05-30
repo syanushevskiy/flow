@@ -45,6 +45,14 @@ const currentSignature = (): Omit<Orchestration, "initialApplied"> => ({
 });
 
 /**
+ * Trailing-debounce for the node-spacing slider — a continuous control that
+ * fires a value per drag tick. Without it every tick re-runs (main-thread)
+ * ELK + a full graph rebuild; with it a drag triggers one layout on settle.
+ * Discrete controls (direction, edge routing, ring type) stay immediate.
+ */
+const SPACING_DEBOUNCE_MS = 150;
+
+/**
  * Read+write surface for the layout panel + the orchestration that
  * decides when to re-run ELK. Three triggers — initial load, fresh
  * document, pref change — coordinate via a single
@@ -71,6 +79,15 @@ export function useLayoutControls() {
   const flowSnap = useSnapshot(flowState);
   const { pending, runLayout } = useLayoutEngine();
   const orchRef = useRef<Orchestration>(initialOrch());
+  const spacingTimerRef = useRef<number | undefined>(undefined);
+  const clearSpacingTimer = () => {
+    if (spacingTimerRef.current !== undefined) {
+      window.clearTimeout(spacingTimerRef.current);
+      spacingTimerRef.current = undefined;
+    }
+  };
+  // Drop any pending spacing layout on unmount.
+  useEffect(() => clearSpacingTimer, []);
 
   // 1. Initial layout — runs once when nodes first appear. React Flow's
   // `fitView` prop handles the first camera fit; we just lay out and
@@ -87,6 +104,8 @@ export function useLayoutControls() {
   useEffect(() => {
     return flowEvents.on("document-loaded", () => {
       if (!orchRef.current.initialApplied || flowState.nodes.length === 0) return;
+      // A fresh document supersedes any in-flight spacing debounce.
+      clearSpacingTimer();
       orchRef.current = { initialApplied: true, ...currentSignature() };
       void runLayout("document-loaded");
     });
@@ -97,18 +116,36 @@ export function useLayoutControls() {
   // before this effect runs).
   useEffect(() => {
     if (!orchRef.current.initialApplied) return;
+    const prev = orchRef.current;
     const sig = currentSignature();
     if (
-      sig.direction === orchRef.current.direction &&
-      sig.nodeSpacing === orchRef.current.nodeSpacing &&
-      sig.edgeRouting === orchRef.current.edgeRouting &&
-      sig.ringType === orchRef.current.ringType
+      sig.direction === prev.direction &&
+      sig.nodeSpacing === prev.nodeSpacing &&
+      sig.edgeRouting === prev.edgeRouting &&
+      sig.ringType === prev.ringType
     ) {
       return;
     }
-    const directionChanged = sig.direction !== orchRef.current.direction;
+    const directionChanged = sig.direction !== prev.direction;
+    // Only the node-spacing slider is a continuous control worth debouncing;
+    // a change to anything else (or alongside it) re-layouts immediately.
+    const spacingOnly =
+      !directionChanged &&
+      sig.nodeSpacing !== prev.nodeSpacing &&
+      sig.edgeRouting === prev.edgeRouting &&
+      sig.ringType === prev.ringType;
     orchRef.current = { initialApplied: true, ...sig };
-    void runLayout(directionChanged ? "direction-change" : "prefs-change");
+    clearSpacingTimer();
+    if (directionChanged) {
+      void runLayout("direction-change");
+    } else if (spacingOnly) {
+      spacingTimerRef.current = window.setTimeout(() => {
+        spacingTimerRef.current = undefined;
+        void runLayout("prefs-change");
+      }, SPACING_DEBOUNCE_MS);
+    } else {
+      void runLayout("prefs-change");
+    }
   }, [
     layoutSnap.direction,
     layoutSnap.nodeSpacing,

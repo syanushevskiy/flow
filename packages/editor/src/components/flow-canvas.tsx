@@ -110,6 +110,11 @@ function FlowCanvasInner() {
                   fitView
                   fitViewOptions={{ padding: 0.2 }}
                   minZoom={0.1}
+                  // Only mount nodes/edges intersecting the viewport — steady-state
+                  // DOM/paint cost scales with what's on screen, not total graph size.
+                  // `updateNodeInternals` (use-layout-engine) re-measures handles when
+                  // a node scrolls in, so off-screen-at-mount nodes stay correct.
+                  onlyRenderVisibleElements
                 >
                   <ZoomSlider position="bottom-center" />
                   <LayoutControls
