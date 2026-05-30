@@ -6,6 +6,7 @@ export {
   deriveFlowState,
   enrichNodeData,
   applyElkLayout,
+  setElkWorkerFactory,
   MIN_NODE_SPACING,
   DEFAULT_NODE_SPACING,
   DEFAULT_EDGE_ROUTING,

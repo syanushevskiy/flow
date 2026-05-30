@@ -5,6 +5,7 @@ export { deriveFlowState } from "./derive-flow-state";
 export { enrichNodeData } from "./enrich-node-data";
 export {
   applyElkLayout,
+  setElkWorkerFactory,
   MIN_NODE_SPACING,
   DEFAULT_NODE_SPACING,
   DEFAULT_EDGE_ROUTING,

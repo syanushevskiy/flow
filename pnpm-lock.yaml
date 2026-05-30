@@ -110,6 +110,9 @@ importers:
       com.db.tws.xsight.flow.editor:
         specifier: workspace:*
         version: link:../../packages/editor
+      elkjs:
+        specifier: 0.9.3
+        version: 0.9.3
       react:
         specifier: 19.1.0
         version: 19.1.0

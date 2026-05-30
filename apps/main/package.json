@@ -16,6 +16,7 @@
     "com.db.tws.xsight.flow.core": "workspace:*",
     "com.db.tws.xsight.flow.editor": "workspace:*",
     "@xyflow/react": "12.4.4",
+    "elkjs": "0.9.3",
     "react": "19.1.0",
     "react-dom": "19.1.0"
   },

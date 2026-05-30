@@ -60,6 +60,12 @@ then(
   "the appendix on node {string} should not overlap its outer ring",
   async ({ page }: { page: Page }, nodeId: string) => {
     const iframe = getEditorFrame(page);
+    // Gate on the direction-change re-layout actually settling, not just on
+    // the (immediately-visible) appendix — ELK runs in a Web Worker, so the
+    // vertical re-layout completes asynchronously.
+    await expect(iframe.locator('[data-layout-pending="false"]').first()).toBeAttached({
+      timeout: 10000,
+    });
     await iframe
       .locator(`.react-flow__node[data-id="${nodeId}"] .node-appendix`)
       .first()
@@ -108,7 +114,12 @@ then(
   "the appendix on node {string} should not overlap any other node",
   async ({ page }: { page: Page }, nodeId: string) => {
     const iframe = getEditorFrame(page);
-    // Wait for the appendix to be in the DOM (also ensures layout settled).
+    // Gate on the direction-change re-layout actually settling — ELK runs in
+    // a Web Worker, so the vertical re-layout finishes asynchronously and the
+    // (immediately-visible) appendix toggle isn't a reliable settle signal.
+    await expect(iframe.locator('[data-layout-pending="false"]').first()).toBeAttached({
+      timeout: 10000,
+    });
     await iframe
       .locator(`.react-flow__node[data-id="${nodeId}"] .node-appendix`)
       .first()

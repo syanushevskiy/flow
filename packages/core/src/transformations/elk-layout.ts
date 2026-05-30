@@ -30,6 +30,20 @@ export const DEFAULT_NODE_SPACING = 80;
  */
 const BETWEEN_LAYERS_RATIO = 2;
 
+let elkWorkerFactory: ((url?: string) => Worker) | undefined;
+
+/**
+ * Register a factory that creates an ELK Web Worker so layout runs **off the
+ * main thread** (ELK's layered algorithm is otherwise a multi-second
+ * main-thread freeze on large graphs). The worker asset is bundler-specific,
+ * so this is wired from the app layer — see `apps/main/src/main.tsx`. When
+ * left unset, {@link applyElkLayout} falls back to running ELK synchronously
+ * on the main thread, so the library still works standalone.
+ */
+export function setElkWorkerFactory(factory: (url?: string) => Worker): void {
+  elkWorkerFactory = factory;
+}
+
 const ELK_DIRECTION: Record<LayoutDirection, "RIGHT" | "DOWN"> = {
   horizontal: "RIGHT",
   vertical: "DOWN",
@@ -166,7 +180,10 @@ export async function applyElkLayout(
   options: ElkLayoutOptions = {},
 ): Promise<ElkLayoutResult> {
   const { default: ELK } = await import("elkjs/lib/elk.bundled.js");
-  const elk = new ELK();
+  // Off the main thread when a worker factory was registered (see
+  // setElkWorkerFactory); otherwise ELK runs synchronously on the main
+  // thread (the standalone-library fallback).
+  const elk = elkWorkerFactory ? new ELK({ workerFactory: elkWorkerFactory }) : new ELK();
 
   const nodeSpacing = Math.max(MIN_NODE_SPACING, options.nodeSpacing ?? DEFAULT_NODE_SPACING);
   const betweenLayers = nodeSpacing * BETWEEN_LAYERS_RATIO;
