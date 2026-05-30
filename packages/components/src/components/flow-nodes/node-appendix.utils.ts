@@ -66,6 +66,37 @@ function countLines(value: string): number {
   return lines;
 }
 
+/** Length of the longest newline-delimited line. */
+function longestLineLength(value: string): number {
+  let max = 0;
+  let cur = 0;
+  for (let i = 0; i < value.length; i++) {
+    if (value.charCodeAt(i) === 10) {
+      if (cur > max) max = cur;
+      cur = 0;
+    } else {
+      cur++;
+    }
+  }
+  return Math.max(max, cur);
+}
+
+/** Length of the longest whitespace-delimited word (space, tab, CR, LF). */
+function longestWordLength(value: string): number {
+  let max = 0;
+  let cur = 0;
+  for (let i = 0; i < value.length; i++) {
+    const c = value.charCodeAt(i);
+    if (c === 32 || c === 9 || c === 10 || c === 13) {
+      if (cur > max) max = cur;
+      cur = 0;
+    } else {
+      cur++;
+    }
+  }
+  return Math.max(max, cur);
+}
+
 /**
  * Pixel-height estimate for an appendix rendered with these entries. Pure
  * function — independent of DOM or React. Used by the layout pipeline to
@@ -88,6 +119,55 @@ export function estimateAppendixHeight(entries: readonly AppendixEntry[]): numbe
     }
   }
   return total;
+}
+
+/**
+ * How many node-widths a side-attached appendix may grow to when its
+ * content is wider than the node. In vertical layout the appendix box is
+ * `min-w-full … max-w-[300%]` (see `node-appendix.tsx`) — i.e. it sizes to
+ * content between 1× and {@link APPENDIX_MAX_WIDTH_MULTIPLIER}× the node
+ * width. Keep this in sync with the `max-w-[…%]` Tailwind class.
+ */
+export const APPENDIX_MAX_WIDTH_MULTIPLIER = 3;
+
+// Approximate per-character advances at the appendix's rendered font
+// sizes. Same spirit as the height constants above: a pure, DOM-free
+// estimate that only has to be good enough for ELK to reserve sane
+// horizontal space — the renderer's intrinsic sizing does the rest.
+const APPENDIX_MONO_CHAR_PX = 6.8; // font-mono text-[11px] (pre / sql)
+const APPENDIX_TEXT_CHAR_PX = 6.2; // text-xs proportional (text values)
+const APPENDIX_LABEL_CHAR_PX = 7; // text-[10px] uppercase tracking-wide (dt)
+/** dl `px-1` + container `p-1` on both sides (≈ 8px each side). */
+const APPENDIX_H_PADDING_PX = 16;
+
+/**
+ * Pixel-width estimate for a side-attached (vertical-layout) appendix,
+ * clamped to `[nodeWidth, APPENDIX_MAX_WIDTH_MULTIPLIER × nodeWidth]`.
+ *
+ * Mirrors how the box sizes itself: `pre`/`sql` blocks keep their longest
+ * line intact (monospace, `whitespace-pre-wrap`), while `text` wraps at
+ * spaces so its intrinsic width is the longest single word. The widest
+ * row drives the box. Returns `nodeWidth` for narrow content (so the
+ * reservation is unchanged from the old fixed `nodeWidth`) and `0` when
+ * there are no entries.
+ */
+export function estimateAppendixWidth(
+  entries: readonly AppendixEntry[],
+  nodeWidth: number,
+): number {
+  if (entries.length === 0) return 0;
+  let widest = 0;
+  for (const entry of entries) {
+    const labelWidth = longestWordLength(entry.label) * APPENDIX_LABEL_CHAR_PX;
+    const valueWidth =
+      entry.type === "pre" || entry.type === "sql"
+        ? longestLineLength(entry.value) * APPENDIX_MONO_CHAR_PX
+        : longestWordLength(entry.value) * APPENDIX_TEXT_CHAR_PX;
+    widest = Math.max(widest, labelWidth, valueWidth);
+  }
+  const content = widest + APPENDIX_H_PADDING_PX;
+  const max = nodeWidth * APPENDIX_MAX_WIDTH_MULTIPLIER;
+  return Math.max(nodeWidth, Math.min(max, content));
 }
 
 /**
@@ -153,10 +233,13 @@ export interface AppendixBounds {
  *  - `"horizontal"` → appendix sits **below** the node. Inflate height
  *    by the appendix height; width unchanged.
  *  - `"vertical"`   → appendix sits to the **right** of the node.
- *    Inflate width by `nodeWidth + sideGap` (the appendix block uses
- *    `w-full` so it matches the node width). Also inflate height by
- *    any vertical overhang when the appendix is taller than the node
- *    body — otherwise it overflows the next layer down.
+ *    Inflate width by `estimateAppendixWidth + sideGap`. The block sizes
+ *    to content between 1× and 3× the node width (`min-w-full … w-max …
+ *    max-w-[300%]`), so narrow content reserves the old `nodeWidth` while
+ *    wide content (long SQL/pre lines) reserves up to 3× — keeping ELK
+ *    from overlapping the next column. Also inflate height by any
+ *    vertical overhang when the appendix is taller than the node body —
+ *    otherwise it overflows the next layer down.
  *
  * Both maps are sparse: nodes without appendix entries are absent so ELK
  * keeps them at the default box size.
@@ -177,9 +260,9 @@ export function computeAppendixBounds(args: AppendixBoundsArgs): AppendixBounds 
       // clear the outer ring on ring-bearing nodes).
       heightOverrides.set(node.id, appendixHeight + sideGapPx);
     } else {
-      // Appendix to the right: reserve another node-width worth of space
-      // plus the gap.
-      widthOverrides.set(node.id, nodeWidth + sideGapPx);
+      // Appendix to the right: reserve the content-sized appendix width
+      // (1×–3× node width) plus the gap.
+      widthOverrides.set(node.id, estimateAppendixWidth(entries, nodeWidth) + sideGapPx);
       // Overhang when the appendix is taller than the node body.
       const overhang = appendixHeight - nodeHeight;
       if (overhang > 0) heightOverrides.set(node.id, overhang);

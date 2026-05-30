@@ -21,14 +21,19 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 
 const appendixVariants = cva(
-  "node-appendix absolute flex w-full flex-col items-center rounded-md border bg-card p-1 text-card-foreground",
+  "node-appendix absolute flex flex-col items-center rounded-md border bg-card p-1 text-card-foreground",
   {
     variants: {
+      // top / bottom (horizontal layout) match the node width exactly.
+      // left / right (vertical layout) size to content between 1× and 3×
+      // the node width — `min-w-full` floors at node width, `w-max` grows
+      // to the widest row, `max-w-[300%]` caps at 3×. Keep the 300% in
+      // sync with `APPENDIX_MAX_WIDTH_MULTIPLIER` in node-appendix.utils.
       position: {
-        top: "-translate-y-full -my-6",
-        bottom: "top-full my-6",
-        left: "-left-full -mx-6 top-0",
-        right: "left-full mx-6 top-0",
+        top: "w-full -translate-y-full -my-6",
+        bottom: "w-full top-full my-6",
+        left: "min-w-full w-max max-w-[300%] -left-full -mx-6 top-0",
+        right: "min-w-full w-max max-w-[300%] left-full mx-6 top-0",
       },
     },
     defaultVariants: {

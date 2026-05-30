@@ -69,18 +69,23 @@ then(
     const node = rects.find((r) => r.id === nodeId);
     if (!node) throw new Error(`Node "${nodeId}" not found`);
 
-    const appendixHeight = await iframe
+    const appendixSize = await iframe
       .locator(`.react-flow__node[data-id="${nodeId}"] .node-appendix`)
       .first()
-      .evaluate((el) => (el as HTMLElement).offsetHeight);
+      .evaluate((el) => ({
+        width: (el as HTMLElement).offsetWidth,
+        height: (el as HTMLElement).offsetHeight,
+      }));
 
-    // Appendix rectangle in canvas coordinates.
+    // Appendix rectangle in canvas coordinates. Width is the appendix's
+    // own rendered width (1×–3× node width in vertical layout), not a
+    // node-width assumption.
     const appendixRect: CanvasRect = {
       id: `${nodeId}.appendix`,
       x: node.x + node.width + 24, // mx-6 gap
       y: node.y,
-      width: node.width,
-      height: appendixHeight,
+      width: appendixSize.width,
+      height: appendixSize.height,
     };
 
     // Outer-ring rectangle: node grown by RING_CLEARANCE on every side.
@@ -113,20 +118,24 @@ then(
     const node = rects.find((r) => r.id === nodeId);
     if (!node) throw new Error(`Node "${nodeId}" not found in the canvas`);
 
-    // Appendix is at canvas (node.x + node.width + gap, node.y) with width
-    // = node.width, height = appendix's own offsetHeight. Read the actual
-    // rendered height so the assertion reflects what users see.
-    const appendixHeight = await iframe
+    // Appendix is at canvas (node.x + node.width + gap, node.y). Read its
+    // actual rendered width + height so the assertion reflects what users
+    // see — the appendix sizes to content (1×–3× node width) in vertical
+    // layout, so a node-width assumption would under-state the footprint.
+    const appendixSize = await iframe
       .locator(`.react-flow__node[data-id="${nodeId}"] .node-appendix`)
       .first()
-      .evaluate((el) => (el as HTMLElement).offsetHeight);
+      .evaluate((el) => ({
+        width: (el as HTMLElement).offsetWidth,
+        height: (el as HTMLElement).offsetHeight,
+      }));
 
     const appendixRect: CanvasRect = {
       id: `${nodeId}.appendix`,
       x: node.x + node.width + APPENDIX_SIDE_GAP_PX,
       y: node.y,
-      width: node.width,
-      height: appendixHeight,
+      width: appendixSize.width,
+      height: appendixSize.height,
     };
 
     const overlapping = rects.filter((r) => r.id !== nodeId && rectsOverlap(appendixRect, r));

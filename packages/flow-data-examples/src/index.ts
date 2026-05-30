@@ -16,6 +16,7 @@ import { submitWorkflow } from "./examples/submit-workflow";
 import { actionsExample } from "./examples/actions-example";
 import { insetRingWorkflow } from "./examples/inset-ring-workflow";
 import { darkModeWaveWorkflow } from "./examples/dark-mode-wave-workflow";
+import { wideAppendixVertical } from "./examples/wide-appendix-vertical";
 
 export {
   orgChart,
@@ -33,6 +34,7 @@ export {
   darkModeWaveWorkflow,
   submitWorkflow,
   actionsExample,
+  wideAppendixVertical,
 };
 
 export const allExamples = [
@@ -48,6 +50,7 @@ export const allExamples = [
   darkModeWaveWorkflow,
   submitWorkflow,
   actionsExample,
+  wideAppendixVertical,
   stressTest,
   stressTestOrgChart,
 ];

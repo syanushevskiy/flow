@@ -3,8 +3,10 @@ import {
   extractAppendixEntries,
   isAppendixEntry,
   estimateAppendixHeight,
+  estimateAppendixWidth,
   computeAppendixHeights,
   computeAppendixBounds,
+  APPENDIX_MAX_WIDTH_MULTIPLIER,
   type AppendixEntry,
 } from "../node-appendix.utils";
 
@@ -169,6 +171,57 @@ describe("computeAppendixHeights (pre-reserved layout policy)", () => {
   });
 });
 
+describe("estimateAppendixWidth (vertical-layout content sizing)", () => {
+  const nodeWidth = 200;
+
+  it("returns 0 for no entries", () => {
+    expect(estimateAppendixWidth([], nodeWidth)).toBe(0);
+  });
+
+  it("floors at nodeWidth for narrow content", () => {
+    const narrow: AppendixEntry = { label: "ID", value: "x", type: "text" };
+    expect(estimateAppendixWidth([narrow], nodeWidth)).toBe(nodeWidth);
+  });
+
+  it("grows above nodeWidth when a pre/sql line is wide", () => {
+    const wide: AppendixEntry = {
+      label: "SQL",
+      value: "SELECT col_a, col_b, col_c FROM some_long_table WHERE flag = true",
+      type: "sql",
+    };
+    const w = estimateAppendixWidth([wide], nodeWidth);
+    expect(w).toBeGreaterThan(nodeWidth);
+    expect(w).toBeLessThanOrEqual(nodeWidth * APPENDIX_MAX_WIDTH_MULTIPLIER);
+  });
+
+  it("caps at 3× nodeWidth for very wide content", () => {
+    const huge: AppendixEntry = { label: "SQL", value: "x".repeat(500), type: "pre" };
+    expect(estimateAppendixWidth([huge], nodeWidth)).toBe(
+      nodeWidth * APPENDIX_MAX_WIDTH_MULTIPLIER,
+    );
+  });
+
+  it("measures the longest line of a multi-line pre block, not the total length", () => {
+    const shortLines: AppendixEntry = {
+      label: "PRE",
+      value: "a\n".repeat(40) + "a",
+      type: "pre",
+    };
+    // Many short lines → still narrow (floored at nodeWidth), despite a
+    // large total character count.
+    expect(estimateAppendixWidth([shortLines], nodeWidth)).toBe(nodeWidth);
+  });
+
+  it("text wraps at spaces, so width tracks the longest word, not the sentence", () => {
+    const sentence: AppendixEntry = {
+      label: "NOTE",
+      value: "lots of fairly short words that individually fit just fine here",
+      type: "text",
+    };
+    expect(estimateAppendixWidth([sentence], nodeWidth)).toBe(nodeWidth);
+  });
+});
+
 describe("computeAppendixBounds (axis-aware)", () => {
   const nodeWidth = 200;
   const nodeHeight = 80;
@@ -232,6 +285,31 @@ describe("computeAppendixBounds (axis-aware)", () => {
       nodeHeight: 80,
     });
     expect(widthOverrides.get("a")).toBe(224);
+  });
+
+  it("vertical: wide pre/sql content reserves more width, capped at 3× + sideGap", () => {
+    const wideSql: AppendixEntry = {
+      label: "SQL",
+      value: "SELECT a, b, c, d, e, f, g FROM very_wide_table WHERE x = 1 AND y = 2",
+      type: "sql",
+    };
+    const huge: AppendixEntry = { label: "PRE", value: "z".repeat(500), type: "pre" };
+    const { widthOverrides } = computeAppendixBounds({
+      nodes: [
+        { id: "wide", data: { sql: wideSql } },
+        { id: "huge", data: { pre: huge } },
+        { id: "narrow", data: { id: shortText } },
+      ],
+      direction: "vertical",
+      nodeWidth,
+      nodeHeight,
+    });
+    // Wide content exceeds the old fixed nodeWidth reservation…
+    expect(widthOverrides.get("wide")!).toBeGreaterThan(nodeWidth + 24);
+    // …but never beyond 3× nodeWidth + the gap.
+    expect(widthOverrides.get("huge")).toBe(nodeWidth * 3 + 24);
+    // Narrow content is unchanged from the legacy nodeWidth + gap.
+    expect(widthOverrides.get("narrow")).toBe(nodeWidth + 24);
   });
 
   it("horizontal height inflation = appendixHeight + sideGap (clears the outer ring)", () => {

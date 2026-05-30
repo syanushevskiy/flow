@@ -80,8 +80,10 @@ export {
   isAppendixEntry,
   extractAppendixEntries,
   estimateAppendixHeight,
+  estimateAppendixWidth,
   computeAppendixHeights,
   computeAppendixBounds,
+  APPENDIX_MAX_WIDTH_MULTIPLIER,
   RING_CLEARANCE_PX,
 } from "./node-appendix.utils";
 export { NodeAppendixList, type NodeAppendixListProps } from "./node-appendix-list";
