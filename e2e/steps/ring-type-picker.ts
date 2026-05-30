@@ -35,8 +35,9 @@ when(/^I choose "(outer|inset)" in the ring-type picker$/, async ({ page }, valu
   const picker = iframe.locator(RING_TYPE_SELECT);
   await expect(picker).toBeVisible({ timeout: 5000 });
   await picker.selectOption(value);
-  // ELK re-runs on the next animation frame; give the DOM a beat to settle.
-  await page.waitForTimeout(150);
+  // No fixed settle: ELK re-runs on the next frame and every downstream
+  // assertion (picker value, ring offset) auto-retries until the new
+  // layout lands, so gating here on wall-clock would only add slack.
 });
 
 then(/^the ring-type picker shows "(outer|inset)"$/, async ({ page }, expected: string) => {

@@ -1,5 +1,6 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
+import { waitForFlowLoaded } from "../helpers/iframe";
 
 const { Given: given, When: when, Then: then } = createBdd();
 
@@ -28,6 +29,13 @@ when("I select the {string} example from the dropdown", async ({ page }, name: s
 
 when("I click the {string} button", async ({ page }, name: string) => {
   await page.getByRole("button", { name }).click();
+  // Sending an example kicks off an async load; gate on the host's
+  // FLOW_DATA_LOADED event (its "Loading flow…" indicator clearing)
+  // so the next step starts from a known-loaded state instead of
+  // racing the load.
+  if (name === "Send") {
+    await waitForFlowLoaded(page);
+  }
 });
 
 then("the editor should display {int} node(s)", async ({ page }, count: number) => {

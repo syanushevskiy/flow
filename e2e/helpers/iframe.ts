@@ -1,3 +1,4 @@
+import { expect } from "@playwright/test";
 import type { Page, FrameLocator, Locator } from "@playwright/test";
 
 /**
@@ -17,6 +18,21 @@ export function getNodes(page: Page): Locator {
 
 export function getEdges(page: Page): Locator {
   return getEditorFrame(page).locator(".react-flow__edge");
+}
+
+/**
+ * Event-based barrier for a flow load. The playground flips its
+ * "Loading flow…" status indicator on the leading edge of a Send /
+ * subflow round trip and clears it only when the iframe acknowledges
+ * with `FLOW_DATA_LOADED`. Waiting for that indicator to settle hidden
+ * gates the next step on the host's own load event rather than on a
+ * guessed delay — `toBeHidden` returns the instant the load completes,
+ * so it costs nothing on fast machines and absorbs the slack on slow
+ * ones. Already-hidden (load finished, or nothing in flight) passes
+ * immediately.
+ */
+export async function waitForFlowLoaded(page: Page): Promise<void> {
+  await expect(page.getByText("Loading flow…")).toBeHidden();
 }
 
 /**

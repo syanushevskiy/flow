@@ -22,6 +22,22 @@ function pageBucket(page: object): Map<string, string> {
   return fresh;
 }
 
+/**
+ * Block until ELK has committed node positions. The canvas root carries
+ * `data-layout-pending="true"` for the duration of an in-flight layout
+ * pass and flips it to `"false"` once `setNodePositions` lands — a
+ * deterministic, event-based settle signal. Gating on it means we sample
+ * the *final* position, never a pre-ELK transient (which is what made an
+ * earlier wall-clock heuristic flake under heavy parallel load).
+ */
+async function waitForLayoutSettled(page: object): Promise<void> {
+  const iframe = getEditorFrame(page as Parameters<typeof getEditorFrame>[0]);
+  await expect(iframe.locator("[data-layout-pending]")).toHaveAttribute(
+    "data-layout-pending",
+    "false",
+  );
+}
+
 async function readNodeTransform(page: object, nodeId: string): Promise<string> {
   const iframe = getEditorFrame(page as Parameters<typeof getEditorFrame>[0]);
   return iframe
@@ -30,41 +46,14 @@ async function readNodeTransform(page: object, nodeId: string): Promise<string> 
     .evaluate((el) => (el as HTMLElement).style.transform);
 }
 
-async function waitForStableTransform(
-  page: object,
-  nodeId: string,
-  pollMs = 100,
-  stableForMs = 250,
-): Promise<string> {
-  let last = "";
-  let stableSince = 0;
-  const start = Date.now();
-  // 10s safety ceiling — ELK + setNodePositions + RF render typically
-  // settles under 1s, but under heavy parallel test load (many browser
-  // contexts each spinning up WAAPI comet animations) the initial
-  // auto-layout race can stretch out. We just need to outlast it so
-  // the captured "before" reflects the post-ELK position, not the
-  // pre-layout one.
-  while (Date.now() - start < 10000) {
-    const current = await readNodeTransform(page, nodeId);
-    if (current === last && current.length > 0) {
-      if (Date.now() - stableSince >= stableForMs) return current;
-    } else {
-      last = current;
-      stableSince = Date.now();
-    }
-    await (page as { waitForTimeout: (ms: number) => Promise<void> }).waitForTimeout(pollMs);
-  }
-  return last;
-}
-
 when(
   "I capture the position of the appendix demo node as {string}",
   async ({ page }, key: string) => {
-    // Wait for the initial auto-layout to fully settle before sampling —
-    // otherwise the captured "before" reflects pre-ELK positions and the
-    // assertion later sees the post-ELK positions as a "change".
-    const transform = await waitForStableTransform(page, APPENDIX_DEMO_NODE_ID);
+    // Wait for the initial auto-layout to fully commit before sampling —
+    // otherwise the captured "before" reflects a pre-ELK position and the
+    // assertion later sees the post-ELK position as a "change".
+    await waitForLayoutSettled(page);
+    const transform = await readNodeTransform(page, APPENDIX_DEMO_NODE_ID);
     pageBucket(page).set(`appendix-node:${key}`, transform);
   },
 );
@@ -73,10 +62,12 @@ then(
   "the position of the appendix demo node should equal {string}",
   async ({ page }, key: string) => {
     const before = pageBucket(page).get(`appendix-node:${key}`) ?? "";
-    // Layout shouldn't restructure on visibility toggle. Give any stray
-    // re-layout enough wall-clock time to fire (≥ one render cycle +
-    // ELK's mocked latency), then assert the position is unchanged.
-    await page.waitForTimeout(250);
+    // Toggling appendix visibility is purely presentational, so no layout
+    // pass should fire. If a stray re-layout *did* fire, the click handler
+    // flips `data-layout-pending` to "true" synchronously, so this wait
+    // blocks until it settles and we'd read (and fail on) the moved
+    // position rather than racing past it.
+    await waitForLayoutSettled(page);
     expect(await readNodeTransform(page, APPENDIX_DEMO_NODE_ID)).toBe(before);
   },
 );

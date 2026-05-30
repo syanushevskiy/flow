@@ -63,7 +63,14 @@ function FlowCanvasInner() {
   const progressWave = useProgressWave();
 
   return (
-    <div className="flex-1 relative min-h-0">
+    <div
+      className="flex-1 relative min-h-0"
+      // Deterministic layout-settled signal for E2E: `"true"` while an
+      // ELK pass is in flight, `"false"` once node positions are
+      // committed. Position-sensitive specs gate on this instead of
+      // guessing a settle delay — see e2e/steps/appendix-aware-layout.ts.
+      data-layout-pending={layout.pending ? "true" : "false"}
+    >
       <HandleOrientationContext.Provider value={layout.direction}>
         <AppendixContext.Provider
           value={{ enabledFor: appendix.enabledFor, onToggle: appendix.onToggleNode }}
