@@ -59,7 +59,7 @@ describe("LayoutControls", () => {
     expect(screen.getByLabelText("Node spacing")).toBeInTheDocument();
     const thumb = screen.getByRole("slider");
     expect(thumb).toHaveAttribute("aria-valuenow", "120");
-    expect(thumb).toHaveAttribute("aria-valuemin", "80");
+    expect(thumb).toHaveAttribute("aria-valuemin", "20");
     expect(screen.getByText("120")).toBeInTheDocument();
   });
 

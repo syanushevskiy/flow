@@ -49,7 +49,12 @@ vi.mock("elkjs/lib/elk.bundled.js", () => ({
   },
 }));
 
-import { applyElkLayout, DEFAULT_EDGE_ROUTING, MIN_NODE_SPACING } from "../elk-layout";
+import {
+  applyElkLayout,
+  DEFAULT_EDGE_ROUTING,
+  DEFAULT_NODE_SPACING,
+  MIN_NODE_SPACING,
+} from "../elk-layout";
 import type { FixedLayoutNode, FlowEdge } from "com.db.tws.xsight.flow.api";
 
 const sampleNodes: FixedLayoutNode[] = [
@@ -91,11 +96,11 @@ describe("applyElkLayout", () => {
     expect(edgeRoutings.size).toBe(0);
   });
 
-  it("defaults nodeSpacing to MIN_NODE_SPACING and doubles for between-layers", async () => {
+  it("defaults nodeSpacing to DEFAULT_NODE_SPACING and doubles for between-layers", async () => {
     await applyElkLayout(sampleNodes, sampleEdges);
-    expect(lastLayoutOptions.current["elk.spacing.nodeNode"]).toBe(String(MIN_NODE_SPACING));
+    expect(lastLayoutOptions.current["elk.spacing.nodeNode"]).toBe(String(DEFAULT_NODE_SPACING));
     expect(lastLayoutOptions.current["elk.layered.spacing.nodeNodeBetweenLayers"]).toBe(
-      String(MIN_NODE_SPACING * 2),
+      String(DEFAULT_NODE_SPACING * 2),
     );
   });
 
@@ -106,12 +111,19 @@ describe("applyElkLayout", () => {
   });
 
   it("clamps nodeSpacing below MIN_NODE_SPACING up to the minimum", async () => {
-    await applyElkLayout(sampleNodes, sampleEdges, "horizontal", { nodeSpacing: 10 });
+    await applyElkLayout(sampleNodes, sampleEdges, "horizontal", { nodeSpacing: 5 });
     expect(lastLayoutOptions.current["elk.spacing.nodeNode"]).toBe(String(MIN_NODE_SPACING));
   });
 
-  it("MIN_NODE_SPACING is at least 80 (twice the historical default of 40)", () => {
-    expect(MIN_NODE_SPACING).toBeGreaterThanOrEqual(80);
+  it("honours a tight 20px spacing (the slider floor) without clamping it up", async () => {
+    await applyElkLayout(sampleNodes, sampleEdges, "horizontal", { nodeSpacing: MIN_NODE_SPACING });
+    expect(lastLayoutOptions.current["elk.spacing.nodeNode"]).toBe(String(MIN_NODE_SPACING));
+  });
+
+  it("MIN_NODE_SPACING (20) is the floor, below the comfortable DEFAULT_NODE_SPACING (80)", () => {
+    expect(MIN_NODE_SPACING).toBe(20);
+    expect(DEFAULT_NODE_SPACING).toBe(80);
+    expect(MIN_NODE_SPACING).toBeLessThan(DEFAULT_NODE_SPACING);
   });
 
   describe("nodeHeightOverrides", () => {

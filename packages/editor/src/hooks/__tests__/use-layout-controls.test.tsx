@@ -60,7 +60,7 @@ describe("useLayoutControls", () => {
     expect(result.current.direction).toBe("horizontal");
   });
 
-  it("defaults nodeSpacing to MIN_NODE_SPACING (80)", () => {
+  it("defaults nodeSpacing to DEFAULT_NODE_SPACING (80)", () => {
     const { result } = renderHook(() => useLayoutControls(), { wrapper });
     expect(result.current.nodeSpacing).toBe(80);
   });

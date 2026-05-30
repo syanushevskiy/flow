@@ -1,7 +1,7 @@
 import { proxy } from "valtio";
 import {
   DEFAULT_EDGE_ROUTING,
-  MIN_NODE_SPACING,
+  DEFAULT_NODE_SPACING,
   type EdgeRouting,
   type LayoutDirection,
 } from "com.db.tws.xsight.flow.core";
@@ -25,10 +25,10 @@ const DEFAULT_DIRECTION: LayoutDirection = "horizontal";
 
 export const layoutState = proxy<LayoutState>({
   direction: DEFAULT_DIRECTION,
-  nodeSpacing: MIN_NODE_SPACING,
+  nodeSpacing: DEFAULT_NODE_SPACING,
   edgeRouting: DEFAULT_EDGE_ROUTING,
   initialDirection: DEFAULT_DIRECTION,
-  initialNodeSpacing: MIN_NODE_SPACING,
+  initialNodeSpacing: DEFAULT_NODE_SPACING,
   initialEdgeRouting: DEFAULT_EDGE_ROUTING,
 });
 
@@ -61,9 +61,9 @@ export function resetLayout() {
 /** Full reset including the "initial" snapshot — for test teardown and resetEditor(). */
 export function resetLayoutStore() {
   layoutState.direction = DEFAULT_DIRECTION;
-  layoutState.nodeSpacing = MIN_NODE_SPACING;
+  layoutState.nodeSpacing = DEFAULT_NODE_SPACING;
   layoutState.edgeRouting = DEFAULT_EDGE_ROUTING;
   layoutState.initialDirection = DEFAULT_DIRECTION;
-  layoutState.initialNodeSpacing = MIN_NODE_SPACING;
+  layoutState.initialNodeSpacing = DEFAULT_NODE_SPACING;
   layoutState.initialEdgeRouting = DEFAULT_EDGE_ROUTING;
 }

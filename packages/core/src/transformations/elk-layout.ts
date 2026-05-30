@@ -11,10 +11,18 @@ export type LayoutDirection = "horizontal" | "vertical";
 export const DEFAULT_EDGE_ROUTING: EdgeRouting = "ORTHOGONAL";
 
 /**
- * Minimum allowed value for `nodeSpacing`. Twice the previous default so
- * even the tightest layout leaves room for status rings and edge labels.
+ * Smallest `nodeSpacing` the toolbar slider (and ELK) will accept. Lowered
+ * to 20px so users can pack dense flows tightly; the default density is
+ * still {@link DEFAULT_NODE_SPACING}, this is only the floor.
  */
-export const MIN_NODE_SPACING = 80;
+export const MIN_NODE_SPACING = 20;
+
+/**
+ * Default `nodeSpacing` when the host doesn't specify one — the spacing a
+ * freshly-loaded flow lays out with. Comfortable enough to leave room for
+ * status rings and edge labels.
+ */
+export const DEFAULT_NODE_SPACING = 80;
 
 /**
  * Between-layer spacing is always twice the within-layer node spacing so
@@ -131,7 +139,7 @@ export async function applyElkLayout(
   const { default: ELK } = await import("elkjs/lib/elk.bundled.js");
   const elk = new ELK();
 
-  const nodeSpacing = Math.max(MIN_NODE_SPACING, options.nodeSpacing ?? MIN_NODE_SPACING);
+  const nodeSpacing = Math.max(MIN_NODE_SPACING, options.nodeSpacing ?? DEFAULT_NODE_SPACING);
   const betweenLayers = nodeSpacing * BETWEEN_LAYERS_RATIO;
   const edgeRouting = options.edgeRouting ?? DEFAULT_EDGE_ROUTING;
   const sourceSide = PORT_SIDES[direction].source;

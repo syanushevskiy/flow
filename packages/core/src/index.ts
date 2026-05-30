@@ -7,6 +7,7 @@ export {
   enrichNodeData,
   applyElkLayout,
   MIN_NODE_SPACING,
+  DEFAULT_NODE_SPACING,
   DEFAULT_EDGE_ROUTING,
   type LayoutDirection,
   type ElkLayoutOptions,

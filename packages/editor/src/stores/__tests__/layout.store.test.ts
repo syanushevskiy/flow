@@ -13,7 +13,7 @@ beforeEach(() => {
 });
 
 describe("layout.store", () => {
-  it("defaults to horizontal + MIN_NODE_SPACING (80)", () => {
+  it("defaults to horizontal + DEFAULT_NODE_SPACING (80)", () => {
     expect(layoutState.direction).toBe("horizontal");
     expect(layoutState.nodeSpacing).toBe(80);
     expect(layoutState.initialDirection).toBe("horizontal");

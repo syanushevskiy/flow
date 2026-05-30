@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ReactFlow, ReactFlowProvider, Background, type Node, type Edge } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { MIN_NODE_SPACING, type LayoutDirection } from "com.db.tws.xsight.flow.core";
+import { DEFAULT_NODE_SPACING, type LayoutDirection } from "com.db.tws.xsight.flow.core";
 import { LayoutControls } from "./layout-controls";
 
 const sampleNodes: Node[] = [
@@ -25,7 +25,7 @@ type Story = StoryObj;
 
 function CanvasWithControls() {
   const [direction, setDirection] = useState<LayoutDirection>("horizontal");
-  const [nodeSpacing, setNodeSpacing] = useState<number>(MIN_NODE_SPACING);
+  const [nodeSpacing, setNodeSpacing] = useState<number>(DEFAULT_NODE_SPACING);
   return (
     <div style={{ width: 800, height: 400 }}>
       <ReactFlowProvider>
