@@ -8,6 +8,7 @@ import {
   setNodePositions,
 } from "../stores/flow.store";
 import { captureInitialLayout, layoutState } from "../stores/layout.store";
+import { setLayoutReady } from "../stores/render-gate.store";
 import { uiPrefsState } from "../stores/ui-prefs.store";
 import { computeLayoutOverrides } from "../stores/layout-overrides";
 
@@ -115,6 +116,10 @@ export function useLayoutEngine(): UseLayoutEngineReturn {
         if (myToken !== tokenRef.current || !mountedRef.current) return;
         setNodePositions(nodes);
         setEdgeRoutings(edgeRoutings);
+        // Positions are committed — reveal the nodes. The first render React
+        // Flow sees is already at the final geometry, so a fresh document
+        // mounts each node exactly once (no pre-layout flash → jump).
+        setLayoutReady(true);
         if (NEEDS_PRISTINE_CAPTURE[reason]) {
           capturePristine();
           captureInitialLayout();

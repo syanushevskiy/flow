@@ -3,6 +3,7 @@ import { setFlowData, setFlowParent } from "../flow.store";
 import { setMode, setToolbarConfig } from "../tool.store";
 import { setCometAnimation, setDarkMode, setRingType } from "../ui-prefs.store";
 import { setDirection, setEdgeRouting } from "../layout.store";
+import { setLayoutReady } from "../render-gate.store";
 import { getActiveFlowConfigDefaults } from "../flow-config.defaults";
 import { flowEvents } from "../flow-events";
 
@@ -20,6 +21,10 @@ import { flowEvents } from "../flow-events";
  */
 export function syncFromIframe(message: FlowMessage) {
   const { data } = message.payload;
+  // Withhold the new document's nodes from React Flow until its first ELK
+  // pass commits positions, so each node mounts once at its final geometry
+  // (no pre-layout flash → jump). Reopened in `useLayoutEngine.runLayout`.
+  setLayoutReady(false);
   setFlowData(data);
 
   setMode(data.mode ?? "read");

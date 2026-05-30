@@ -5,6 +5,7 @@ import { resetFlow, flowState } from "../../stores/flow.store";
 import { resetEditor } from "../../stores/reset-editor";
 import { setMode } from "../../stores/tool.store";
 import { selectionState } from "../../stores/selection.store";
+import { setLayoutReady } from "../../stores/render-gate.store";
 
 beforeEach(() => {
   resetFlow();
@@ -12,12 +13,28 @@ beforeEach(() => {
 });
 
 describe("useFlowCanvas", () => {
-  it("exposes current nodes, edges, and viewport from the store", () => {
+  it("exposes current nodes, edges, and viewport from the store once layout is ready", () => {
     flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
     flowState.viewport = { x: 10, y: 20, zoom: 0.5 };
+    setLayoutReady(true);
     const { result } = renderHook(() => useFlowCanvas());
     expect(result.current.nodes).toHaveLength(1);
     expect(result.current.viewport).toEqual({ x: 10, y: 20, zoom: 0.5 });
+  });
+
+  it("withholds nodes/edges from React Flow until layout is ready (render gate)", () => {
+    flowState.nodes = [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }];
+    flowState.edges = [{ id: "e", source: "a", target: "a" }];
+    // resetEditor() left the gate closed; nodes must not be exposed yet —
+    // they'd otherwise mount at pre-layout positions and re-render.
+    const { result, rerender } = renderHook(() => useFlowCanvas());
+    expect(result.current.nodes).toHaveLength(0);
+    expect(result.current.edges).toHaveLength(0);
+    // Viewport is still exposed (it's not position-thrash-prone).
+    act(() => setLayoutReady(true));
+    rerender();
+    expect(result.current.nodes).toHaveLength(1);
+    expect(result.current.edges).toHaveLength(1);
   });
 
   it("isEditMode follows toolState.mode", async () => {
