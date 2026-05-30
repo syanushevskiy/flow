@@ -216,22 +216,32 @@ export function deriveProgressWave(
     if (path.nodes.length === 0) continue;
     // Single-anchor case (no incoming edges): the lone slot 0 IS the
     // anchor's ring. Handled separately so the main loop below stays
-    // a clean edge↔node alternation.
+    // a clean alternation.
     if (path.edges.length === 0) {
       nodeWave.set(path.nodes[0], timingFor(0, 1, baseCycle));
       continue;
     }
-    // Slots laid out as edge → node → edge → … → edge → anchor-node.
-    // First slot is the *source's outgoing edge* (path.edges[0]); the
-    // anchor closes the chain so there's always one more ring-node
-    // than edges.
+    // The slot layout depends on whether the source node was
+    // ring-bearing or not:
+    //
+    //  - Non-ring source: `nodes.length === edges.length`. Layout is
+    //    `edge → ring-node → edge → … → edge → anchor-ring`. First
+    //    slot is the source's outgoing edge.
+    //  - Ring-bearing source: `nodes.length === edges.length + 1`.
+    //    Layout is `ring-node → edge → ring-node → … → anchor-ring`.
+    //    First slot is the source's ring.
+    //
+    // Both produce a continuous comet flight; the only difference is
+    // which parity puts edges vs. nodes on a given slot index.
+    const sourceIsRing = path.nodes.length > path.edges.length;
     const slotCount = path.nodes.length + path.edges.length;
     for (let i = 0; i < slotCount; i++) {
       const timing = timingFor(i, slotCount, baseCycle);
-      if (i % 2 === 0) {
-        edgeWave.set(path.edges[i / 2], timing);
+      const isNodeSlot = sourceIsRing ? i % 2 === 0 : i % 2 === 1;
+      if (isNodeSlot) {
+        nodeWave.set(path.nodes[sourceIsRing ? i / 2 : (i - 1) / 2], timing);
       } else {
-        nodeWave.set(path.nodes[(i - 1) / 2], timing);
+        edgeWave.set(path.edges[sourceIsRing ? (i - 1) / 2 : i / 2], timing);
       }
     }
   }
