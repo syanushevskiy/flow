@@ -13,8 +13,9 @@ export function FlowEditor({ src, className, style, ...rest }: FlowEditorProps) 
     <iframe
       ref={refCallback}
       src={resolvedSrc}
-      className={className}
-      style={{ border: "none", ...style }}
+      className={`border-0 ${className ?? ""}`.trim()}
+      // `style` is the consumer's passthrough prop, not a literal of ours.
+      style={style}
       title="Flow Editor"
       {...rest}
     />

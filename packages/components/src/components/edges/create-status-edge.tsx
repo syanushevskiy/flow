@@ -8,7 +8,8 @@ interface StatusEdgeConfig {
   color: string;
   strokeWidth: number;
   strokeDasharray?: string;
-  animation?: string;
+  /** Tailwind animation utility (e.g. `animate-[flowRunningDash_0.4s_linear_infinite]`). */
+  animationClass?: string;
 }
 
 /**
@@ -54,7 +55,7 @@ export function createStatusEdge(config: StatusEdgeConfig) {
           strokeWidth={config.strokeWidth}
           markerEnd={markerEnd}
           strokeDasharray={config.strokeDasharray}
-          style={config.animation ? { animation: config.animation } : undefined}
+          className={config.animationClass}
         />
         {wave && (
           <WaveDot

@@ -126,10 +126,7 @@ function FlowCanvasInner() {
                       onBack={parentFlow.onBack}
                     />
                   )}
-                  <Panel
-                    position="top-left"
-                    style={parentFlow.parent ? { marginTop: 48 } : undefined}
-                  >
+                  <Panel position="top-left" className={parentFlow.parent ? "mt-12" : undefined}>
                     <button
                       type="button"
                       onClick={() => search.onOpenChange(true)}

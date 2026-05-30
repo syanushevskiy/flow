@@ -31,7 +31,10 @@ describe("FlowEditor", () => {
       </FlowProvider>,
     );
     const iframe = container.querySelector("iframe") as HTMLIFrameElement;
-    expect(iframe.className).toBe("my-iframe");
+    // The consumer's className is forwarded alongside the built-in `border-0`
+    // (which replaced the old inline `border: none`).
+    expect(iframe.className).toContain("my-iframe");
+    expect(iframe.className).toContain("border-0");
     expect(iframe.style.height).toBe("480px");
   });
 });

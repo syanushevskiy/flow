@@ -113,7 +113,7 @@ export function StatusRing({ status, height, ringWave, variant = "outer" }: Stat
           pathLength={100}
           strokeDasharray="15 85"
           strokeLinecap="round"
-          style={{ animation: "ringWave 2s linear infinite" }}
+          className="animate-[ringWave_2s_linear_infinite]"
         />
       )}
       {/* Progress wave comet traversing the ring */}

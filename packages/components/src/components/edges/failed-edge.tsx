@@ -2,14 +2,12 @@ import { BaseEdge, type EdgeProps } from "@xyflow/react";
 import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { useElkRoutedPath } from "./hooks/use-elk-routed-path";
 
-const EDGE_COLOR = "var(--color-edge-failed)";
-
-const failedEdgeStyle: React.CSSProperties = {
-  stroke: EDGE_COLOR,
-  strokeWidth: 2.5,
-  strokeDasharray: "8 4",
-  animation: "flowFailedDash 0.4s linear infinite",
-};
+// Failed-edge styling as Tailwind arbitrary utilities (the `flowFailedDash`
+// keyframes live in globals.css). `style` below stays as the React Flow
+// passthrough; failed edges carry no `style` of their own, so these stroke
+// utilities are authoritative.
+const FAILED_EDGE_CLASS =
+  "stroke-[var(--color-edge-failed)] [stroke-width:2.5] [stroke-dasharray:8_4] animate-[flowFailedDash_0.4s_linear_infinite]";
 
 export function FailedEdge({
   id,
@@ -38,7 +36,8 @@ export function FailedEdge({
       id={id}
       path={edgePath}
       markerEnd={markerEnd}
-      style={{ ...style, ...failedEdgeStyle }}
+      className={FAILED_EDGE_CLASS}
+      style={style}
     />
   );
 }

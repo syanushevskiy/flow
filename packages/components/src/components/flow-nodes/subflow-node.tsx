@@ -39,8 +39,9 @@ export const SubflowNode = forwardRef<HTMLDivElement, NodeProps>(({ id, data, se
       className={cn(
         "border-dashed border-2 border-primary/40 cursor-pointer transition-shadow",
         "hover:border-primary hover:shadow-md",
+        // Outer rings overflow the node box; inset rings stay within it.
+        sf.ringStatus && sf.ringType !== "inset" && "overflow-visible",
       )}
-      style={sf.ringStatus && sf.ringType !== "inset" ? { overflow: "visible" } : undefined}
       data-subflow-id={sf.subflowId}
       data-status={sf.ringStatus}
     >

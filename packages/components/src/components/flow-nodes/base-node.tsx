@@ -14,6 +14,7 @@ import { extractAppendixEntries } from "./node-appendix.utils";
 import { useAppendix, resolveAppendixPosition } from "./appendix-context";
 import { useHandleOrientation } from "./handle-orientation-context";
 import { composeRefs } from "../../lib/compose-refs";
+import { cn } from "../../lib/cn";
 import { useBaseNode } from "./hooks/use-base-node";
 
 export type { RingStatus, RingType, RingWaveData } from "./status-ring";
@@ -156,16 +157,17 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         ref={composeRefs(ref, innerRef)}
         nodeId={nodeId}
         variant={variant}
-        className={className}
+        className={cn(
+          className,
+          // A side appendix or an outer (non-inset) ring renders beyond the
+          // node box, so it must not be clipped.
+          (appendixEnabledForNode || (ringStatus && resolvedRingType !== "inset")) &&
+            "overflow-visible",
+        )}
         selected={selected}
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
         handleOffset={handleOffset}
-        style={
-          appendixEnabledForNode || (ringStatus && resolvedRingType !== "inset")
-            ? { overflow: "visible" }
-            : undefined
-        }
         data-status={ringStatus}
       >
         {ringStatus && (
