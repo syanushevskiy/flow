@@ -263,18 +263,21 @@ describe("computeAppendixBounds (axis-aware)", () => {
     expect(widthOverrides.has("c")).toBe(false);
   });
 
-  it("vertical: inflates HEIGHT only when appendix overhangs the node", () => {
-    const { heightOverrides } = computeAppendixBounds({
+  it("vertical: reserves the overhang as a bottom MARGIN (not height) so the port stays on the body edge", () => {
+    const { heightOverrides, margins } = computeAppendixBounds({
       nodes: nodesWithMixed,
       direction: "vertical",
       nodeWidth,
       nodeHeight,
     });
-    // Tall (10-line pre) appendix exceeds nodeHeight=80 → overhang set.
-    expect(heightOverrides.get("a")).toBeGreaterThan(0);
+    // Tall (10-line pre) appendix exceeds nodeHeight=80 → overhang reserved
+    // as a bottom margin, NOT a height inflation (which would push the SOUTH
+    // port into the box interior).
+    expect(margins.get("a")?.bottom).toBeGreaterThan(0);
+    expect(heightOverrides.has("a")).toBe(false);
     // Short single-line text appendix is shorter than the node → no overhang.
-    expect(heightOverrides.has("b")).toBe(false);
-    expect(heightOverrides.has("c")).toBe(false);
+    expect(margins.has("b")).toBe(false);
+    expect(margins.has("c")).toBe(false);
   });
 
   it("vertical width inflation = nodeWidth + default sideGap (RING_CLEARANCE_PX = 24)", () => {
@@ -343,5 +346,6 @@ describe("computeAppendixBounds (axis-aware)", () => {
     });
     expect(b.widthOverrides.size).toBe(0);
     expect(b.heightOverrides.size).toBe(0);
+    expect(b.margins.size).toBe(0);
   });
 });

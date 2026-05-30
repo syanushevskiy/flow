@@ -1,11 +1,18 @@
 import { computeAppendixBounds, computeRingBounds } from "com.db.tws.xsight.flow.components";
-import { NODE_HEIGHT, NODE_WIDTH, type LayoutDirection } from "com.db.tws.xsight.flow.core";
+import {
+  NODE_HEIGHT,
+  NODE_WIDTH,
+  type ElkMargin,
+  type LayoutDirection,
+} from "com.db.tws.xsight.flow.core";
 import type { RingType } from "com.db.tws.xsight.flow.api";
 
 export interface LayoutOverrides {
   widthOverrides: Map<string, number>;
   heightOverrides: Map<string, number>;
   bodyOffsets: Map<string, { x: number; y: number }>;
+  /** Per-node margins reserved around the box (appendix overhang in vertical). */
+  margins: Map<string, ElkMargin>;
 }
 
 /** Sums two per-node override maps. Missing keys default to zero on each side. */
@@ -54,5 +61,7 @@ export function computeLayoutOverrides({
     widthOverrides: mergeOverrides(ring.widthOverrides, appendix.widthOverrides),
     heightOverrides: mergeOverrides(ring.heightOverrides, appendix.heightOverrides),
     bodyOffsets: ring.bodyOffsets,
+    // Only the appendix contributes margins today (rings inflate the box).
+    margins: appendix.margins,
   };
 }

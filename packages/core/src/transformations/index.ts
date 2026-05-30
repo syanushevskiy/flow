@@ -12,6 +12,7 @@ export {
   type ElkLayoutOptions,
   type ElkLayoutResult,
   type NodeBodyOffset,
+  type ElkMargin,
 } from "./elk-layout";
 export {
   deriveProgressWave,

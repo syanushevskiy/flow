@@ -63,6 +63,23 @@ export interface NodeBodyOffset {
   y: number;
 }
 
+/** Per-side reserved space around a node box (pixels). Omitted sides = 0. */
+export interface ElkMargin {
+  top?: number;
+  right?: number;
+  bottom?: number;
+  left?: number;
+}
+
+/** Serialises an {@link ElkMargin} into ELK's `[top=…,left=…,bottom=…,right=…]` literal. */
+function elkMarginValue(m: ElkMargin): string {
+  const top = m.top ?? 0;
+  const right = m.right ?? 0;
+  const bottom = m.bottom ?? 0;
+  const left = m.left ?? 0;
+  return `[top=${top},left=${left},bottom=${bottom},right=${right}]`;
+}
+
 export interface ElkLayoutOptions {
   /**
    * Spacing in pixels between sibling nodes in the same layer. Clamped to
@@ -98,6 +115,18 @@ export interface ElkLayoutOptions {
    * (appendix sits below/right of the body, not around it).
    */
   nodeBodyOffsets?: ReadonlyMap<string, NodeBodyOffset>;
+  /**
+   * Per-node margins (pixels) reserved *around* the node box without
+   * enlarging it. Unlike {@link nodeHeightOverrides} / {@link nodeWidthOverrides},
+   * a margin keeps the box — and therefore the ELK ports — exactly on the
+   * node body's edges, while still keeping siblings/layers clear of the
+   * reserved area. Used for a side appendix that overhangs *below* the node
+   * body in vertical layout: inflating the height would push the bottom
+   * (outgoing) port into the box interior and corrupt the edge's start
+   * point; a bottom margin reserves the same space with the port left on
+   * the body edge.
+   */
+  nodeMargins?: ReadonlyMap<string, ElkMargin>;
   /**
    * Strategy ELK uses to route edges. Defaults to {@link DEFAULT_EDGE_ROUTING}.
    * The returned `edgeRoutings` map carries the bend points / control points
@@ -189,11 +218,15 @@ export async function applyElkLayout(
         SOUTH: { x: bodyCenterX, y: bodyBottom + offset.y },
         NORTH: { x: bodyCenterX, y: 0 },
       };
+      const margin = options.nodeMargins?.get(n.id);
       return {
         id: n.id,
         width,
         height,
-        layoutOptions: { "elk.portConstraints": "FIXED_POS" },
+        layoutOptions: {
+          "elk.portConstraints": "FIXED_POS",
+          ...(margin ? { "org.eclipse.elk.margins": elkMarginValue(margin) } : {}),
+        },
         ports: [
           {
             id: portId(n.id, sourceSide),

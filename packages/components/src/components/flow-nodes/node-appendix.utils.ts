@@ -221,9 +221,27 @@ export interface AppendixBoundsArgs {
   sideGapPx?: number;
 }
 
+/** Per-node reserved space *around* the box (not part of it). Structurally
+ * an `ElkMargin` from core; redeclared here so this helper stays
+ * core-independent. Only `bottom` is used today (vertical appendix overhang). */
+export interface AppendixMargin {
+  top?: number;
+  right?: number;
+  bottom?: number;
+  left?: number;
+}
+
 export interface AppendixBounds {
   widthOverrides: Map<string, number>;
   heightOverrides: Map<string, number>;
+  /**
+   * Margins reserved *around* the node box (keeping the box — and its ELK
+   * ports — on the body edges). In vertical layout a tall appendix overhangs
+   * below the body; reserving that via a bottom margin instead of inflating
+   * the height keeps the outgoing (SOUTH) port on the body's bottom edge, so
+   * the edge starts where the handle actually is.
+   */
+  margins: Map<string, AppendixMargin>;
 }
 
 /**
@@ -237,17 +255,20 @@ export interface AppendixBounds {
  *    to content between 1× and 3× the node width (`min-w-full … w-max …
  *    max-w-[300%]`), so narrow content reserves the old `nodeWidth` while
  *    wide content (long SQL/pre lines) reserves up to 3× — keeping ELK
- *    from overlapping the next column. Also inflate height by any
- *    vertical overhang when the appendix is taller than the node body —
- *    otherwise it overflows the next layer down.
+ *    from overlapping the next column. When the appendix is *taller* than
+ *    the node body, the overhang is reserved as a **bottom margin** (not a
+ *    height inflation) so the node's outgoing port stays on the body's
+ *    bottom edge — the width reservation already covers the right column,
+ *    and the bottom margin extends that reservation down past the overhang.
  *
- * Both maps are sparse: nodes without appendix entries are absent so ELK
+ * The maps are sparse: nodes without appendix entries are absent so ELK
  * keeps them at the default box size.
  */
 export function computeAppendixBounds(args: AppendixBoundsArgs): AppendixBounds {
   const { nodes, direction, nodeWidth, nodeHeight, sideGapPx = RING_CLEARANCE_PX } = args;
   const widthOverrides = new Map<string, number>();
   const heightOverrides = new Map<string, number>();
+  const margins = new Map<string, AppendixMargin>();
 
   for (const node of nodes) {
     const entries = extractAppendixEntries(node.data);
@@ -257,17 +278,22 @@ export function computeAppendixBounds(args: AppendixBoundsArgs): AppendixBounds 
     if (direction === "horizontal") {
       // Appendix below the node: reserve full appendix height + the gap
       // (the gap replaces the upstream `my-1` 4 px with `my-6` 24 px to
-      // clear the outer ring on ring-bearing nodes).
+      // clear the outer ring on ring-bearing nodes). Height inflation is
+      // safe here — the edge ports sit on the EAST/WEST edges, unaffected.
       heightOverrides.set(node.id, appendixHeight + sideGapPx);
     } else {
       // Appendix to the right: reserve the content-sized appendix width
       // (1×–3× node width) plus the gap.
       widthOverrides.set(node.id, estimateAppendixWidth(entries, nodeWidth) + sideGapPx);
-      // Overhang when the appendix is taller than the node body.
+      // Overhang when the appendix is taller than the node body. Reserve it
+      // as a bottom margin rather than inflating the box height: the width
+      // override already widens the box to cover the right column, and the
+      // margin stretches that reserved rectangle down past the appendix —
+      // all while the box bottom (and the SOUTH port) stay on the body edge.
       const overhang = appendixHeight - nodeHeight;
-      if (overhang > 0) heightOverrides.set(node.id, overhang);
+      if (overhang > 0) margins.set(node.id, { bottom: overhang });
     }
   }
 
-  return { widthOverrides, heightOverrides };
+  return { widthOverrides, heightOverrides, margins };
 }

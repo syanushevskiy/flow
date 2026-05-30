@@ -77,6 +77,7 @@ export {
   type AppendixEntry,
   type AppendixBoundsArgs,
   type AppendixBounds,
+  type AppendixMargin,
   isAppendixEntry,
   extractAppendixEntries,
   estimateAppendixHeight,

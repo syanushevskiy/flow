@@ -13,6 +13,7 @@ export {
   type ElkLayoutOptions,
   type ElkLayoutResult,
   type NodeBodyOffset,
+  type ElkMargin,
   type EdgeRouting,
   type EdgeRoutingData,
   type ElkEdgeSection,

@@ -107,6 +107,7 @@ export function useLayoutEngine(): UseLayoutEngineReturn {
             nodeHeightOverrides: overrides.heightOverrides,
             nodeWidthOverrides: overrides.widthOverrides,
             nodeBodyOffsets: overrides.bodyOffsets,
+            nodeMargins: overrides.margins,
           },
         );
         // Race guard: a newer layout was kicked off while we awaited;

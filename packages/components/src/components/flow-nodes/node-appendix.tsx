@@ -108,9 +108,12 @@ const CONNECTOR_LAYOUTS: Record<AppendixPosition, ConnectorLayout> = {
       { cx: 6, cy: 4, r: 1 },
     ],
   },
-  // Appendix to the right of the node → trail leftward.
+  // Appendix to the right of the node → trail leftward. Anchored at
+  // `top-10` (≈ NODE_HEIGHT/2) — the node body's vertical centre — not the
+  // appendix's, so the trail keeps pointing at the node even when the
+  // appendix overhangs far below it (appendix shares the node's top edge).
   right: {
-    wrapper: "top-1/2 -translate-y-1/2 -left-6",
+    wrapper: "top-10 -translate-y-1/2 -left-6",
     width: 24,
     height: 12,
     dots: [
@@ -119,9 +122,10 @@ const CONNECTOR_LAYOUTS: Record<AppendixPosition, ConnectorLayout> = {
       { cx: 4, cy: 6, r: 1 },
     ],
   },
-  // Appendix to the left of the node → trail rightward.
+  // Appendix to the left of the node → trail rightward. Same body-centre
+  // anchor as `right` (see above).
   left: {
-    wrapper: "top-1/2 -translate-y-1/2 -right-6",
+    wrapper: "top-10 -translate-y-1/2 -right-6",
     width: 24,
     height: 12,
     dots: [
