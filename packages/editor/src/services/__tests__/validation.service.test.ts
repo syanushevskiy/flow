@@ -15,21 +15,17 @@ describe("flowMessageSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("accepts a hierarchy FlowMessage with nested children", () => {
+  it("accepts a hierarchy FlowMessage with flat nodes + explicit edges", () => {
     const result = flowMessageSchema.safeParse({
       type: "FLOW_DATA",
       payload: {
         data: {
           kind: "hierarchy",
           nodes: [
-            {
-              id: "root",
-              type: "regular",
-              title: "Root",
-              data: {},
-              children: [{ id: "child", type: "regular", title: "Child", data: {} }],
-            },
+            { id: "root", type: "regular", title: "Root", data: {} },
+            { id: "child", type: "regular", title: "Child", data: {} },
           ],
+          edges: [{ id: "root->child", source: "root", target: "child" }],
           mode: "edit",
         },
       },

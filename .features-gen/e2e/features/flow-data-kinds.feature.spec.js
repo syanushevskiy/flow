@@ -8,14 +8,14 @@ test.describe('FlowData kinds', () => {
     await And('the editor iframe is ready', null, { page }); 
   });
   
-  test('Hierarchy kind with nested children derives parent-child edges', async ({ When, Then, And, page }) => { 
+  test('Hierarchy kind lays out nodes from explicit parent-child edges', async ({ When, Then, And, page }) => { 
     await When('I select the "Org Chart" example from the dropdown', null, { page }); 
     await And('I click the "Send" button', null, { page }); 
     await Then('the editor should display 5 nodes', null, { page }); 
     await And('the editor should display 4 edges', null, { page }); 
   });
 
-  test('Hierarchy kind with a single root renders no edges', async ({ When, Then, And, page }) => { 
+  test('Hierarchy kind with a single node and no edges renders no edges', async ({ When, Then, And, page }) => { 
     await When('I select the "Minimal Single Node" example from the dropdown', null, { page }); 
     await And('I click the "Send" button', null, { page }); 
     await Then('the editor should display 1 node', null, { page }); 

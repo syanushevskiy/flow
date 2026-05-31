@@ -29,7 +29,6 @@ const hierarchyNodeSchema: z.ZodType<HierarchyNode> = z.object({
   subTitle: z.string().optional(),
   description: z.string().optional(),
   data: z.record(z.unknown()),
-  children: z.array(z.lazy(() => hierarchyNodeSchema)).optional(),
   actions: z.array(flowNodeActionSchema).optional(),
 });
 

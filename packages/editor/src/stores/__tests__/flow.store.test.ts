@@ -77,22 +77,17 @@ describe("flow.store", () => {
   });
 
   describe("setHierarchy", () => {
-    it("derives nodes, edges, and viewport from a hierarchy", () => {
+    it("derives positioned nodes + viewport from a flat hierarchy (edges are explicit, not derived)", () => {
       const hierarchy: HierarchyNode[] = [
-        {
-          id: "root",
-          type: "regular",
-          title: "Root",
-          data: {},
-          children: [{ id: "child", type: "regular", title: "Child", data: {} }],
-        },
+        { id: "root", type: "regular", title: "Root", data: {} },
+        { id: "child", type: "regular", title: "Child", data: {} },
       ];
       setHierarchy(hierarchy);
 
-      expect(flowState.nodes.length).toBe(2);
-      expect(flowState.edges.length).toBe(1);
-      expect(flowState.edges[0].source).toBe("root");
-      expect(flowState.edges[0].target).toBe("child");
+      expect(flowState.nodes.map((n) => n.id)).toEqual(["root", "child"]);
+      expect(flowState.nodes.every((n) => n.position !== undefined)).toBe(true);
+      // No edge derivation — hierarchy edges are declared explicitly.
+      expect(flowState.edges).toEqual([]);
     });
 
     it("replaces prior state", () => {
@@ -158,38 +153,27 @@ describe("flow.store", () => {
       });
     });
 
-    it("derives state when kind=hierarchy", () => {
+    it("applies positioned nodes when kind=hierarchy (no edge derivation)", () => {
       const data: FlowData = {
         kind: "hierarchy",
         nodes: [
-          {
-            id: "root",
-            type: "regular",
-            title: "Root",
-            data: {},
-            children: [{ id: "child", type: "regular", title: "Child", data: {} }],
-          },
+          { id: "root", type: "regular", title: "Root", data: {} },
+          { id: "child", type: "regular", title: "Child", data: {} },
         ],
       };
       setFlowData(data);
 
-      expect(flowState.nodes.length).toBe(2);
       expect(flowState.nodes.map((n) => n.title)).toEqual(["Root", "Child"]);
-      expect(flowState.edges.length).toBe(1);
+      expect(flowState.edges).toEqual([]);
     });
 
-    it("hierarchy: explicit edges override derived edges", () => {
+    it("hierarchy: uses the explicit edges", () => {
       const explicit = [makeEdge("custom", "root", "child")];
       const data: FlowData = {
         kind: "hierarchy",
         nodes: [
-          {
-            id: "root",
-            type: "regular",
-            title: "Root",
-            data: {},
-            children: [{ id: "child", type: "regular", title: "Child", data: {} }],
-          },
+          { id: "root", type: "regular", title: "Root", data: {} },
+          { id: "child", type: "regular", title: "Child", data: {} },
         ],
         edges: explicit,
       };

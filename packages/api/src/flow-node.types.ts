@@ -39,12 +39,14 @@ export interface FlowNodeBase {
   actions?: FlowNodeAction[];
 }
 
-/** Hierarchy node — children are nested; layout is derived. */
-export interface HierarchyNode extends FlowNodeBase {
-  children?: HierarchyNode[];
-}
+/**
+ * Hierarchy node — a flat node whose position is derived by the layout
+ * engine (ELK). Edges are declared explicitly on the `edges` array of the
+ * hierarchy `FlowData`; there is no nesting.
+ */
+export type HierarchyNode = FlowNodeBase;
 
-/** Layout node — explicit position; no children. */
+/** Layout node — explicit position. */
 export interface FixedLayoutNode extends FlowNodeBase {
   position: { x: number; y: number };
 }

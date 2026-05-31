@@ -87,20 +87,12 @@ describe("flowDocumentSchema (negative cases)", () => {
     ).toBe(false);
   });
 
-  it("rejects malformed nested children", () => {
+  it("rejects a malformed hierarchy node (missing title)", () => {
     expect(
       flowDocumentSchema.safeParse({
         data: {
           kind: "hierarchy",
-          nodes: [
-            {
-              id: "a",
-              type: "regular",
-              title: "A",
-              data: {},
-              children: [{ id: "b", type: "regular" /* missing title */, data: {} }],
-            },
-          ],
+          nodes: [{ id: "b", type: "regular" /* missing title */, data: {} }],
         },
       }).success,
     ).toBe(false);

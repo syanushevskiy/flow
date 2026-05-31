@@ -2,20 +2,20 @@ Feature: FlowData kinds
 
   As a host application
   I want to send either a hierarchy or a layout FlowData payload
-  So that I can either let the editor derive positions and edges
+  So that I can either let the editor derive positions from explicit edges
   or restore an exact previously-saved layout
 
   Background:
     Given the playground is open
     And the editor iframe is ready
 
-  Scenario: Hierarchy kind with nested children derives parent-child edges
+  Scenario: Hierarchy kind lays out nodes from explicit parent-child edges
     When I select the "Org Chart" example from the dropdown
     And I click the "Send" button
     Then the editor should display 5 nodes
     And the editor should display 4 edges
 
-  Scenario: Hierarchy kind with a single root renders no edges
+  Scenario: Hierarchy kind with a single node and no edges renders no edges
     When I select the "Minimal Single Node" example from the dropdown
     And I click the "Send" button
     Then the editor should display 1 node

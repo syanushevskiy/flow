@@ -1,41 +1,17 @@
 import type { HierarchyNode, FixedLayoutNode } from "com.db.tws.xsight.flow.api";
-import { NODE_WIDTH, NODE_HEIGHT, HORIZONTAL_GAP, VERTICAL_GAP } from "../constants/layout";
+import { NODE_WIDTH, HORIZONTAL_GAP } from "../constants/layout";
 import { enrichNodeData } from "./enrich-node-data";
 
-function toFixedLayoutNode(node: HierarchyNode, x: number, y: number): FixedLayoutNode {
-  const { children: _children, ...rest } = node;
-  return { ...rest, position: { x, y }, data: enrichNodeData(node) };
-}
-
+/**
+ * Turns a hierarchy node list into positioned + enriched layout nodes.
+ * Hierarchy nodes are flat (no nesting), so this just assigns each a
+ * throwaway initial position along a single row — the layout engine (ELK)
+ * computes the real positions from the explicit edges.
+ */
 export function flattenHierarchy(hierarchy: HierarchyNode[]): FixedLayoutNode[] {
-  const isFlat = hierarchy.every((n) => !n.children?.length);
-
-  if (isFlat) {
-    return hierarchy.map((node, index) =>
-      toFixedLayoutNode(node, index * (NODE_WIDTH + HORIZONTAL_GAP), 0),
-    );
-  }
-
-  const nodes: FixedLayoutNode[] = [];
-  let yOffset = 0;
-
-  function walk(items: HierarchyNode[], depth: number) {
-    for (const node of items) {
-      nodes.push(
-        toFixedLayoutNode(
-          node,
-          depth * (NODE_WIDTH + HORIZONTAL_GAP),
-          yOffset * (NODE_HEIGHT + VERTICAL_GAP),
-        ),
-      );
-      yOffset++;
-
-      if (node.children?.length) {
-        walk(node.children, depth + 1);
-      }
-    }
-  }
-
-  walk(hierarchy, 0);
-  return nodes;
+  return hierarchy.map((node, index) => ({
+    ...node,
+    position: { x: index * (NODE_WIDTH + HORIZONTAL_GAP), y: 0 },
+    data: enrichNodeData(node),
+  }));
 }
