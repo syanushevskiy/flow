@@ -40,6 +40,7 @@ export const runningWorkflow: FlowDataExample = {
       { id: "e1", source: "start", target: "process", type: "success" },
       { id: "e2", source: "process", target: "running", type: "running" },
       { id: "e3", source: "running", target: "done", type: "animated" },
+      { id: "e1.2", source: "process", target: "done", type: "running" },
     ],
   },
 };
