@@ -22,16 +22,28 @@ async function nodeAndAppendixBoxes(
   nodeId: string,
 ): Promise<{ nodeTop: number; appendixTop: number }> {
   const iframe = getEditorFrame(page as Parameters<typeof getEditorFrame>[0]);
+  // Gate on the direction-change re-layout settling — ELK runs in a Web
+  // Worker, so the vertical re-layout finishes asynchronously.
+  await expect(iframe.locator('[data-layout-pending="false"]').first()).toBeAttached({
+    timeout: 10000,
+  });
   const nodeLocator = iframe.locator(`.react-flow__node[data-id="${nodeId}"]`).first();
-  const appendixLocator = nodeLocator.locator(".node-appendix").first();
-  await nodeLocator.waitFor({ state: "visible", timeout: 5000 });
-  await appendixLocator.waitFor({ state: "visible", timeout: 5000 });
-  const nodeBox = await nodeLocator.boundingBox();
-  const appendixBox = await appendixLocator.boundingBox();
-  if (!nodeBox || !appendixBox) {
+  await nodeLocator.locator(".node-appendix").first().waitFor({ state: "visible", timeout: 5000 });
+  // Read both rects in ONE synchronous DOM pass: fitView animates the
+  // viewport after layout settles, so two separate boundingBox() calls would
+  // sample different animation frames (different transforms) and desync the
+  // tops. A single getBoundingClientRect pair is measured under one transform.
+  const tops = await nodeLocator.evaluate((nodeEl) => {
+    const ap = nodeEl.querySelector(".node-appendix");
+    return {
+      nodeTop: nodeEl.getBoundingClientRect().top,
+      appendixTop: ap ? (ap as HTMLElement).getBoundingClientRect().top : null,
+    };
+  });
+  if (tops.appendixTop === null) {
     throw new Error(`Could not read bounding boxes for node "${nodeId}"`);
   }
-  return { nodeTop: nodeBox.y, appendixTop: appendixBox.y };
+  return { nodeTop: tops.nodeTop, appendixTop: tops.appendixTop };
 }
 
 then(
