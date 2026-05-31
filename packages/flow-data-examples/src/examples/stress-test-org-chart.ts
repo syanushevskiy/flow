@@ -48,7 +48,7 @@ function count(node: HierarchyNode): number {
 const totalNodes = count(megaRoot);
 
 export const stressTestOrgChart: FlowDataExample = {
-  name: `Stress Test ${COPIES * 5} nodes (${COPIES}× Org Chart.)`,
+  name: `Stress Test ${totalNodes} nodes (${COPIES}× Org Chart)`,
   description: `Org Chart replicated ${COPIES} times under a synthetic root (${totalNodes} nodes total). Pure hierarchy — edges and positions are all derived. Compare side-by-side with the Complex Workflow stress test to see how tree-heavy vs DAG-heavy flows behave under the same node count.`,
   config: orgChart.config,
   data: {

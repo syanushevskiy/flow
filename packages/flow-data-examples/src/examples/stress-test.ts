@@ -2,7 +2,7 @@ import type { FlowEdge, HierarchyNode } from "com.db.tws.xsight.flow.api";
 import type { FlowDataExample } from "../types";
 import { complexWorkflow } from "./complex-workflow";
 
-const COPIES = 10;
+const COPIES = 50;
 
 /**
  * Suffix every id-bearing field on a node so two clones never collide.
@@ -51,7 +51,7 @@ for (let i = 0; i < COPIES; i++) {
 }
 
 export const stressTest: FlowDataExample = {
-  name: "Stress Test (10× Complex)",
+  name: `Stress Test ${nodes.length} nodes (${COPIES}× Complex)`,
   description: `Complex Workflow replicated ${COPIES} times and stitched end-to-trigger into one giant connected flow (${nodes.length} nodes, ${edges.length} edges). Exercises ELK layout, appendix reservation, ring/comet rendering, and React Flow virtualisation at scale — expect a multi-second initial layout. Use to spot perf regressions; not intended as a realistic example.`,
   config: complexWorkflow.config,
   data: {
