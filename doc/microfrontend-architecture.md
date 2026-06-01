@@ -20,33 +20,9 @@ Flow uses **iframe-based isolation** — the strongest form of microfrontend bou
 - **Editor microfrontend** — A standalone React app (`apps/main`) served at `/xsight-flow/`. It runs in a separate browsing context with its own DOM, CSS, JavaScript, and state.
 - **Contract** — Defined in `com.db.tws.xsight.flow.api` as pure TypeScript types. Zero runtime code. The host sends `FlowMessage`, the editor sends `FlowEvent`.
 
-```mermaid
-graph TB
-    subgraph "Host Application (Parent Window)"
-        HostApp["3rd-Party Banking App"]
-        ClientLib["com.db.tws.xsight.flow.client<br/><small>FlowProvider + FlowEditor + useFlow()</small>"]
-        HostApp --> ClientLib
-    end
+![Microfrontend system overview: host application, iframe boundary, and editor microfrontend](./diagrams/mfe-system-overview.drawio.svg)
 
-    subgraph "Iframe Boundary"
-        IFrame["&lt;iframe src='/xsight-flow/'&gt;"]
-    end
-
-    subgraph "Editor Microfrontend (Iframe)"
-        MRS["MessageReceiverService<br/><small>Origin + Zod validation</small>"]
-        EditorProvider["EditorProvider<br/><small>Wires messages → stores</small>"]
-        Stores["Valtio Stores<br/><small>flowState · editorState · historyState</small>"]
-        Core["com.db.tws.xsight.flow.core<br/><small>Transformations</small>"]
-        UI["FlowCanvas + Toolbar + Sidebar"]
-        MRS --> EditorProvider --> Stores --> Core --> UI
-    end
-
-    ClientLib -- "FlowMessage<br/>(postMessage)" --> IFrame
-    IFrame --> MRS
-    UI -- "FlowEvent<br/>(postMessage)" --> ClientLib
-
-    style IFrame fill:#f9f,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5
-```
+> **Editable source:** [`mfe-system-overview.drawio`](./diagrams/mfe-system-overview.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ### Why Iframe Isolation?
 
@@ -67,61 +43,33 @@ graph TB
 
 The monorepo is organized into **packages** (libraries) and **apps** (deployable units):
 
-```mermaid
-graph LR
-    subgraph "Leaf"
-        Core["com.db.tws.xsight.flow.core<br/><small>Domain logic<br/>Types, transformations<br/>Zero dependencies</small>"]
-    end
+![Flow package dependency graph](./diagrams/flow-dependency-graph.drawio.svg)
 
-    subgraph "Contract"
-        API["com.db.tws.xsight.flow.api<br/><small>Types only<br/>Zero runtime code</small>"]
-    end
-
-    subgraph "Host Side"
-        Client["com.db.tws.xsight.flow.client<br/><small>FlowProvider<br/>FlowEditor<br/>useFlow()</small>"]
-        Playground["com.db.tws.xsight.flow.playground<br/><small>Host simulator<br/>Dev tool</small>"]
-        Examples["com.db.tws.xsight.flow.data-examples<br/><small>Sample FlowData<br/>payloads</small>"]
-    end
-
-    subgraph "Iframe Side"
-        Components["com.db.tws.xsight.flow.components<br/><small>shadcn/ui + Tailwind<br/>Node types, edges<br/>Theme provider</small>"]
-        Editor["com.db.tws.xsight.flow.editor<br/><small>Stores, services<br/>Providers, hooks</small>"]
-        Main["apps/main<br/><small>Iframe editor app<br/>Vite · port 5773</small>"]
-    end
-
-    Core --> API
-    API --> Client
-    API --> Editor
-    API --> Examples
-    Core --> Components
-    Core --> Editor
-    Components --> Editor
-    Client --> Playground
-    Examples --> Playground
-    Editor --> Main
-    Components --> Main
-```
+> **Editable source:** [`flow-dependency-graph.drawio`](./diagrams/flow-dependency-graph.drawio) — open in [diagrams.net](https://app.diagrams.net) / the VS Code draw.io extension, or paste into a Confluence **draw.io** macro via **Extras → Edit Diagram…**. The `.drawio.svg` above renders inline _and_ is itself editable in draw.io. Arrow `A → B` reads "A depends on B".
 
 ### 3.2 Package Responsibilities
 
-| Package                                | Side   | Purpose                                                                                | Dependencies                   |
-| -------------------------------------- | ------ | -------------------------------------------------------------------------------------- | ------------------------------ |
-| `com.db.tws.xsight.flow.core`          | Shared | Domain types, pure transformation functions (tree → positioned nodes, edges, viewport) | None (leaf)                    |
-| `com.db.tws.xsight.flow.api`           | Shared | TypeScript-only contract: `FlowMessage`, `FlowEvent`, `FlowData`                       | `core` (types only)            |
-| `com.db.tws.xsight.flow.client`        | Host   | Embed library: `FlowProvider`, `FlowEditor`, `useFlow()`                               | `api`, `core`                  |
-| `com.db.tws.xsight.flow.components`    | Iframe | UI library: shadcn/ui components, React Flow node/edge types, theme                    | `core`                         |
-| `com.db.tws.xsight.flow.editor`        | Iframe | Editor runtime: Valtio stores, services, providers, hooks                              | `api`, `core`, `components`    |
-| `apps/main`                            | Iframe | Deployable iframe app at `/xsight-flow/`                                               | `editor`, `components`         |
-| `com.db.tws.xsight.flow.playground`    | Host   | Dev-only host simulator                                                                | `client`, `flow-data-examples` |
-| `com.db.tws.xsight.flow.data-examples` | Shared | Hardcoded sample `FlowData` payloads                                                   | `api`                          |
+| Package                                | Side   | Purpose                                                                  | Dependencies                                           |
+| -------------------------------------- | ------ | ------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `com.db.tws.xsight.flow.api`           | Shared | TypeScript-only contract: `FlowMessage`, `FlowEvent`, `FlowData`         | None (leaf)                                            |
+| `com.db.tws.xsight.flow.core`          | Shared | Pure transformation functions (tree → positioned nodes, edges, viewport) | `api` (types only)                                     |
+| `com.db.tws.xsight.flow.schema`        | Shared | Zod schemas for runtime validation of `FlowData` / `FlowDocument`        | `core`, `api`                                          |
+| `com.db.tws.xsight.flow.fetch`         | Host   | HTTP loader: fetch + validate `FlowData` from a URL                      | `api`, `schema`                                        |
+| `com.db.tws.xsight.flow.client`        | Host   | Embed library: `FlowProvider`, `FlowEditor`, `useFlow()`                 | `api`, `core`                                          |
+| `com.db.tws.xsight.flow.components`    | Iframe | UI library: shadcn/ui components, React Flow node/edge types, theme      | `api`, `core`                                          |
+| `com.db.tws.xsight.flow.valtio-logger` | Iframe | Dev-only valtio store logging utilities                                  | None (leaf)                                            |
+| `com.db.tws.xsight.flow.editor`        | Iframe | Editor runtime: Valtio stores, services, providers, hooks                | `api`, `core`, `components`, `schema`, `valtio-logger` |
+| `apps/main`                            | Iframe | Deployable iframe app at `/xsight-flow/`                                 | `editor`, `components`                                 |
+| `com.db.tws.xsight.flow.playground`    | Host   | Dev-only host simulator                                                  | `client`, `fetch`, `data-examples`                     |
+| `com.db.tws.xsight.flow.data-examples` | Shared | Hardcoded sample `FlowData` payloads                                     | `api`, `core`                                          |
 
 ### 3.3 Dependency Rules
 
-1. `com.db.tws.xsight.flow.core` is always a **leaf** — it depends on no internal packages
-2. `com.db.tws.xsight.flow.api` contains **zero runtime code** — types and interfaces only
+1. `com.db.tws.xsight.flow.api` is always the **leaf** — zero runtime code, types and interfaces only, and it depends on no internal package. It is the canonical home of the shared contract types.
+2. `com.db.tws.xsight.flow.core` depends only on `com.db.tws.xsight.flow.api` (for the contract types) — never on React or UI packages
 3. `com.db.tws.xsight.flow.client` and `com.db.tws.xsight.flow.editor` **never depend on each other** — this is the microfrontend boundary
 4. **Circular dependencies are prohibited**
-5. `com.db.tws.xsight.flow.components` depends only on `com.db.tws.xsight.flow.core` — never on `com.db.tws.xsight.flow.editor`
+5. `com.db.tws.xsight.flow.components` depends only on `com.db.tws.xsight.flow.api` and `com.db.tws.xsight.flow.core` — never on `com.db.tws.xsight.flow.editor`
 
 ---
 
@@ -134,68 +82,15 @@ Communication is **asymmetric**:
 - **Host → Iframe**: A single message type (`FlowMessage`) containing `FlowData` + optional config
 - **Iframe → Host**: Multiple typed events (`FlowEvent`) for each user action and state change
 
-```mermaid
-sequenceDiagram
-    participant Host as Host App
-    participant Provider as FlowProvider<br/>com.db.tws.xsight.flow.client
-    participant IFrame as iframe
-    participant MRS as MessageReceiverService<br/>com.db.tws.xsight.flow.editor
-    participant EP as EditorProvider
-    participant Store as Valtio Stores
-    participant Core as com.db.tws.xsight.flow.core
-    participant UI as FlowCanvas
+![Data load sequence: host sends FlowMessage through the iframe boundary into the editor stores and core transforms](./diagrams/mfe-sequence-data-load.drawio.svg)
 
-    Note over Host: User triggers data load
-
-    Host->>Provider: sendFlowData(data, config)
-    Provider->>IFrame: postMessage(FlowMessage)
-    IFrame->>MRS: message event
-    MRS->>MRS: Validate origin
-    MRS->>MRS: Validate payload (Zod)
-
-    alt Invalid origin or malformed payload
-        MRS--xIFrame: Silently dropped
-    end
-
-    MRS->>EP: onMessage(FlowMessage)
-    EP->>Store: setFlowData(data)
-
-    Store->>Core: deriveFlowState(hierarchy)
-    Core->>Core: flattenHierarchy()
-    Core->>Core: deriveEdges()
-    Core->>Core: computeAutoFitViewport()
-    Core-->>Store: { nodes, edges, viewport }
-
-    Store-->>UI: Reactive update (Valtio)
-    UI->>UI: Render graph
-```
+> **Editable source:** [`mfe-sequence-data-load.drawio`](./diagrams/mfe-sequence-data-load.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ### 4.2 Event Flow (Iframe → Host)
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant UI as FlowCanvas
-    participant Store as Valtio Store
-    participant MRS as MessageReceiverService
-    participant IFrame as iframe
-    participant Provider as FlowProvider<br/>com.db.tws.xsight.flow.client
-    participant Host as Host App
+![Interaction and event sequence: a user action triggers a parallel internal re-render and an external FlowEvent back to the host](./diagrams/mfe-sequence-interaction.drawio.svg)
 
-    User->>UI: Interact (select, delete, move)
-    UI->>Store: Store action
-
-    par Internal update
-        Store->>Store: Re-derive state via com.db.tws.xsight.flow.core
-        Store-->>UI: Re-render
-    and External event
-        Store->>MRS: sendEvent(FlowEvent)
-        MRS->>IFrame: parent.postMessage(FlowEvent)
-        IFrame->>Provider: message event
-        Provider->>Provider: Validate origin
-        Provider-->>Host: useFlow().lastEvent updates
-    end
-```
+> **Editable source:** [`mfe-sequence-interaction.drawio`](./diagrams/mfe-sequence-interaction.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ### 4.3 Message Types
 
@@ -232,25 +127,9 @@ interface FlowMessage {
 
 `com.db.tws.xsight.flow.core` transforms host data into React Flow state. This happens entirely inside the iframe.
 
-```mermaid
-flowchart LR
-    A["HierarchyNode[]<br/><small>Tree of business entities<br/>sent by host</small>"]
+![Transformation pipeline: HierarchyNode tree flattened into positioned FlowNodes and edges, then a viewport, fed to React Flow](./diagrams/mfe-transformation-pipeline.drawio.svg)
 
-    A --> B["flattenHierarchy()"]
-    A --> C["deriveEdges()"]
-
-    B --> D["FlowNode[]<br/><small>Positioned nodes<br/>with x, y coordinates</small>"]
-
-    C --> E["FlowEdge[]<br/><small>Connections from<br/>parent → child</small>"]
-
-    D --> F["computeAutoFitViewport()"]
-
-    F --> G["Viewport<br/><small>x, y, zoom</small>"]
-
-    D --> H["React Flow<br/>renders graph"]
-    E --> H
-    G --> H
-```
+> **Editable source:** [`mfe-transformation-pipeline.drawio`](./diagrams/mfe-transformation-pipeline.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 **Override mechanism**: Hosts can skip derivation by providing:
 
@@ -264,57 +143,17 @@ flowchart LR
 
 The iframe editor uses three **Valtio** proxy stores:
 
-```mermaid
-graph TB
-    subgraph "Valtio Stores"
-        FS["flowState<br/><small>nodes · edges · viewport<br/>selectedNodeIds</small>"]
-        ES["editorState<br/><small>mode · selection<br/>panels · toolbar config</small>"]
-        HS["historyState<br/><small>undo stack<br/>redo stack</small>"]
-    end
+![Store architecture: flow and composite actions write to three Valtio stores, which feed the canvas, toolbar, and sidebar](./diagrams/mfe-store-architecture.drawio.svg)
 
-    subgraph "Actions"
-        FA["Flow Actions<br/><small>addNode · removeNode<br/>updatePosition · setFlowData</small>"]
-        CA["Composite Actions<br/><small>deleteNodeWithHistory<br/>syncFromIframe<br/>startEditMode</small>"]
-    end
-
-    subgraph "Consumers"
-        FC["FlowCanvas<br/><small>useInternalFlow()</small>"]
-        TB["EditorToolbar<br/><small>useEditorToolbar()</small>"]
-        SB["EditorSidebar<br/><small>useEditorSidebar()</small>"]
-    end
-
-    FA --> FS
-    CA --> FS
-    CA --> ES
-    CA --> HS
-    FS --> FC
-    ES --> TB
-    ES --> SB
-```
+> **Editable source:** [`mfe-store-architecture.drawio`](./diagrams/mfe-store-architecture.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ---
 
 ## 7. Security Model
 
-```mermaid
-flowchart LR
-    subgraph "Host Side"
-        H["Host App"]
-        FP["FlowProvider<br/><small>Origin validation</small>"]
-    end
+![Security boundary: messages flow host → provider → postMessage → receiver → editor and back, with origin and Zod validation](./diagrams/mfe-security-boundary.drawio.svg)
 
-    subgraph "Boundary"
-        PM["postMessage<br/><small>Browser-enforced<br/>origin isolation</small>"]
-    end
-
-    subgraph "Iframe Side"
-        MRS["MessageReceiverService<br/><small>Origin validation<br/>+ Zod schema validation</small>"]
-        ED["Editor Runtime"]
-    end
-
-    H --> FP --> PM --> MRS --> ED
-    ED --> PM --> FP --> H
-```
+> **Editable source:** [`mfe-security-boundary.drawio`](./diagrams/mfe-security-boundary.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 | Layer                   | Mechanism                                                                                    |
 | ----------------------- | -------------------------------------------------------------------------------------------- |
@@ -329,20 +168,9 @@ flowchart LR
 
 ## 8. Deployment Architecture
 
-```mermaid
-graph TB
-    subgraph "Production"
-        HostProd["Host Banking App<br/><small>imports com.db.tws.xsight.flow.client<br/>from npm registry</small>"]
-        EditorProd["Editor App<br/><small>Static assets at<br/>/xsight-flow/</small>"]
-        HostProd -- "iframe src='/xsight-flow/'" --> EditorProd
-    end
+![Deployment architecture: production host embeds the static editor at /xsight-flow/; development uses the playground on localhost](./diagrams/mfe-deployment.drawio.svg)
 
-    subgraph "Development"
-        HostDev["Playground<br/><small>localhost:5774</small>"]
-        EditorDev["Editor App<br/><small>localhost:5773</small>"]
-        HostDev -- "iframe src='localhost:5773/xsight-flow/'" --> EditorDev
-    end
-```
+> **Editable source:** [`mfe-deployment.drawio`](./diagrams/mfe-deployment.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 - **Independent deployment** — The editor is a standalone static bundle. Host apps reference it via iframe `src`. Each can be deployed, versioned, and rolled back independently.
 - **URL resolution** — `FlowEditor` component resolves the iframe URL:

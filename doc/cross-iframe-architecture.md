@@ -95,113 +95,15 @@ Communication is **asymmetric**:
 
 ## UML Sequence Diagram — Host → Iframe → Render
 
-```plantuml
-@startuml
-participant "Host App\ncom.db.tws.xsight.flow.client" as Host
-participant "FlowProvider" as Provider
-participant "<iframe>" as Iframe
-participant "MessageReceiverService\ncom.db.tws.xsight.flow.editor" as MRS
-participant "EditorProvider" as EP
-participant "Valtio Store\n(flowState)" as Store
-participant "com.db.tws.xsight.flow.core\nderiveFlowState()" as Core
-participant "FlowCanvas + Editor" as UI
+![Inbound sequence: Host sends FlowData through the iframe to the editor, which validates, syncs the store, derives flow state, and renders.](./diagrams/cross-iframe-inbound.drawio.svg)
 
-note over Host : User triggers sendFlowData()
-
-Host -> Provider : sendFlowData(data, config)
-activate Provider
-Provider -> Iframe : postMessage(FlowMessage, origin)
-activate Iframe
-Iframe -> MRS : message event fires
-activate MRS
-
-MRS -> MRS : Validate origin against allowlist
-MRS -> MRS : Validate FlowMessage with Zod schema
-
-alt Invalid origin or malformed payload
-    MRS --> Iframe : silently dropped
-end
-
-MRS -> EP : onMessage callback(FlowMessage)
-activate EP
-EP -> Store : syncFromIframe(payload.data)
-activate Store
-EP -> EP : Apply config if present
-
-note over Core : com.db.tws.xsight.flow.core derives\nedges, positions, viewport\nfrom node hierarchy
-
-Store -> Core : node hierarchy changed
-activate Core
-Core -> Core : flattenHierarchy() -> Node[] with positions
-Core -> Core : deriveEdges() -> Edge[] from parent->child
-Core -> Core : computeAutoFitViewport()
-
-par Render Canvas
-    Core -> UI : useInternalFlow() -> { nodes, edges, viewport }
-    activate UI
-    UI -> UI : Render node graph, apply viewport
-else Render Editor
-    Core -> UI : useEditor() -> { mode, config, selection }
-    UI -> UI : Render toolbar, panels, node editors
-end
-
-deactivate UI
-deactivate Core
-deactivate Store
-deactivate EP
-deactivate MRS
-deactivate Iframe
-deactivate Provider
-@enduml
-```
+> **Editable source:** [`cross-iframe-inbound.drawio`](./diagrams/cross-iframe-inbound.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ### UML Sequence Diagram — Iframe → Host (Events)
 
-```plantuml
-@startuml
-participant "User" as User
-participant "FlowCanvas / Editor" as UI
-participant "Valtio Store\n(flowState)" as Store
-participant "com.db.tws.xsight.flow.core\nderiveFlowState()" as Core
-participant "MessageReceiverService\ncom.db.tws.xsight.flow.editor" as MRS
-participant "<iframe>" as Iframe
-participant "FlowProvider\ncom.db.tws.xsight.flow.client" as Provider
-participant "Host App" as Host
+![Outbound sequence: a user interaction triggers a store action that re-derives internal state locally and dispatches a FlowEvent through the iframe to the host's FlowProvider.](./diagrams/cross-iframe-outbound.drawio.svg)
 
-User -> UI : Interacts (edit, delete, select, move)
-activate UI
-UI -> Store : Store action (e.g., deleteNodeWithHistory)
-activate Store
-
-note over Core : Internal state (edges, viewport)\nre-derived automatically—\nNOT sent to host
-
-Store -> Core : Re-derive edges, positions, viewport
-activate Core
-Core --> UI : UI re-renders with new derived state
-deactivate Core
-
-Store -> MRS : Action triggers event dispatch
-activate MRS
-MRS -> Iframe : window.parent.postMessage(FlowEvent, origin)
-activate Iframe
-
-Iframe -> Provider : message event fires
-activate Provider
-Provider -> Provider : Validate origin
-Provider -> Provider : Update lastEvent state
-Provider -> Host : useFlow().lastEvent updates
-activate Host
-
-note over Host : Host reacts to event\n(e.g., NODE_SELECTED, FLOW_UPDATED)
-
-deactivate Host
-deactivate Provider
-deactivate Iframe
-deactivate MRS
-deactivate Store
-deactivate UI
-@enduml
-```
+> **Editable source:** [`cross-iframe-outbound.drawio`](./diagrams/cross-iframe-outbound.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ---
 

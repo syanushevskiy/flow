@@ -1,0 +1,50 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Sequence — Interaction" id="mfe-sequence-interaction">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="470" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flow — Interaction &amp; Event Sequence (Iframe → Host)" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="760" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ll_user" style="endArrow=none;html=1;dashed=1;strokeColor=#999999;dashPattern=4 4;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="76" y="76" as="sourcePoint" /><mxPoint x="76" y="450" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_ui" style="endArrow=none;html=1;dashed=1;strokeColor=#999999;dashPattern=4 4;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="206" y="76" as="sourcePoint" /><mxPoint x="206" y="450" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_store" style="endArrow=none;html=1;dashed=1;strokeColor=#999999;dashPattern=4 4;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="336" y="76" as="sourcePoint" /><mxPoint x="336" y="450" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_mrs" style="endArrow=none;html=1;dashed=1;strokeColor=#999999;dashPattern=4 4;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="466" y="76" as="sourcePoint" /><mxPoint x="466" y="450" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_iframe" style="endArrow=none;html=1;dashed=1;strokeColor=#999999;dashPattern=4 4;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="596" y="76" as="sourcePoint" /><mxPoint x="596" y="450" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_prov" style="endArrow=none;html=1;dashed=1;strokeColor=#999999;dashPattern=4 4;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="726" y="76" as="sourcePoint" /><mxPoint x="726" y="450" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_host" style="endArrow=none;html=1;dashed=1;strokeColor=#999999;dashPattern=4 4;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="856" y="76" as="sourcePoint" /><mxPoint x="856" y="450" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="h_user" value="&lt;b&gt;User&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=10;" vertex="1" parent="1"><mxGeometry x="20" y="40" width="112" height="36" as="geometry" /></mxCell>
+        <mxCell id="h_ui" value="&lt;b&gt;FlowCanvas&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1"><mxGeometry x="150" y="40" width="112" height="36" as="geometry" /></mxCell>
+        <mxCell id="h_store" value="&lt;b&gt;Valtio Store&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1"><mxGeometry x="280" y="40" width="112" height="36" as="geometry" /></mxCell>
+        <mxCell id="h_mrs" value="&lt;b&gt;MessageReceiverService&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;" vertex="1" parent="1"><mxGeometry x="410" y="40" width="112" height="36" as="geometry" /></mxCell>
+        <mxCell id="h_iframe" value="&lt;b&gt;iframe&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;" vertex="1" parent="1"><mxGeometry x="540" y="40" width="112" height="36" as="geometry" /></mxCell>
+        <mxCell id="h_prov" value="&lt;b&gt;FlowProvider&lt;/b&gt;&lt;br&gt;flow.client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1"><mxGeometry x="670" y="40" width="112" height="36" as="geometry" /></mxCell>
+        <mxCell id="h_host" value="&lt;b&gt;Host App&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1"><mxGeometry x="800" y="40" width="112" height="36" as="geometry" /></mxCell>
+
+        <mxCell id="m1" value="Interact (select, delete, move)" style="html=1;endArrow=block;fontSize=10;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="76" y="120" as="sourcePoint" /><mxPoint x="206" y="120" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m2" value="Store action" style="html=1;endArrow=block;fontSize=10;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="206" y="150" as="sourcePoint" /><mxPoint x="336" y="150" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="par_box" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;fontSize=10;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="160" y="166" width="752" height="250" as="geometry" /></mxCell>
+        <mxCell id="par_tab" value="par  Internal update" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=9;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="160" y="166" width="150" height="16" as="geometry" /></mxCell>
+
+        <mxCell id="self1" value="Re-derive state via flow.core" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;fontSize=9;" vertex="1" parent="1"><mxGeometry x="336" y="196" width="170" height="22" as="geometry" /></mxCell>
+        <mxCell id="m3" value="Re-render" style="html=1;endArrow=open;fontSize=10;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="336" y="244" as="sourcePoint" /><mxPoint x="206" y="244" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="par_div" style="endArrow=none;html=1;dashed=1;strokeColor=#9673a6;dashPattern=6 4;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="160" y="266" as="sourcePoint" /><mxPoint x="912" y="266" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="par_else" value="External event" style="text;html=1;fontSize=9;fontStyle=1;fontColor=#9673a6;align=left;" vertex="1" parent="1"><mxGeometry x="166" y="268" width="120" height="14" as="geometry" /></mxCell>
+
+        <mxCell id="m4" value="sendEvent(FlowEvent)" style="html=1;endArrow=block;fontSize=10;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="336" y="298" as="sourcePoint" /><mxPoint x="466" y="298" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m5" value="parent.postMessage(FlowEvent)" style="html=1;endArrow=block;fontSize=10;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="466" y="328" as="sourcePoint" /><mxPoint x="596" y="328" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m6" value="message event" style="html=1;endArrow=block;fontSize=10;endFill=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="596" y="358" as="sourcePoint" /><mxPoint x="726" y="358" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="self2" value="Validate origin" style="rounded=1;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;fontSize=9;" vertex="1" parent="1"><mxGeometry x="726" y="368" width="120" height="22" as="geometry" /></mxCell>
+        <mxCell id="m7" value="useFlow().lastEvent updates" style="html=1;endArrow=open;fontSize=10;dashed=1;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="726" y="406" as="sourcePoint" /><mxPoint x="856" y="406" as="targetPoint" /></mxGeometry></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,50 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Transformation Pipeline" id="mfe-transformation-pipeline">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1020" pageHeight="430" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flow — Data Transformation Pipeline (com.db.tws.xsight.flow.core)" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="800" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_ab" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="A" target="B"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_ac" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="A" target="C"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_bd" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="B" target="D"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_ce" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="C" target="E"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_df" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="D" target="F"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_fg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="F" target="G"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_dh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="D" target="H"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_eh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="E" target="H"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_gh" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="G" target="H"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="A" value="&lt;b&gt;HierarchyNode[]&lt;/b&gt;&lt;br&gt;Tree of business entities sent by host" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="30" y="160" width="170" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="B" value="&lt;b&gt;flattenHierarchy()&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="260" y="80" width="170" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="C" value="&lt;b&gt;deriveEdges()&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="260" y="256" width="170" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="D" value="&lt;b&gt;FlowNode[]&lt;/b&gt;&lt;br&gt;Positioned nodes with x,y" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="490" y="72" width="170" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="E" value="&lt;b&gt;FlowEdge[]&lt;/b&gt;&lt;br&gt;Connections parent→child" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="490" y="248" width="170" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="F" value="&lt;b&gt;computeAutoFitViewport()&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="720" y="72" width="170" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="G" value="&lt;b&gt;Viewport&lt;/b&gt;&lt;br&gt;x, y, zoom" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="720" y="160" width="170" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="H" value="&lt;b&gt;React Flow renders graph&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="720" y="320" width="170" height="56" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

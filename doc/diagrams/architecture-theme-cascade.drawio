@@ -1,0 +1,32 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Theme Cascade" id="flow-theme-cascade">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="860" pageHeight="360" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Theming Architecture — CSS Custom Property Cascade" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="14" width="700" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_ab" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="A" target="B"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_bc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="B" target="C"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_da" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#d79b00;" edge="1" parent="1" source="D" target="A"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="A" value="&lt;b&gt;globals.css&lt;/b&gt;&lt;br&gt;&lt;i&gt;:root { --background, --primary, … }&lt;br&gt;.dark { … }&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="230" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="B" value="&lt;b&gt;Tailwind @theme&lt;/b&gt;&lt;br&gt;&lt;i&gt;--color-background:&lt;br&gt;hsl(var(--background))&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="330" y="100" width="200" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="C" value="&lt;b&gt;Components&lt;/b&gt;&lt;br&gt;&lt;i&gt;className='bg-background text-primary'&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="590" y="100" width="230" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="D" value="&lt;b&gt;ThemeProvider&lt;/b&gt;&lt;br&gt;&lt;i&gt;Toggles .dark on &amp;lt;html&amp;gt;&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="250" width="230" height="60" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

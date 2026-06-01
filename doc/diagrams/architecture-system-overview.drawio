@@ -1,0 +1,61 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="System Overview" id="flow-system-overview">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flow — High-Level System Overview" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="20" y="14" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="c_host" value="Host Application (Parent Window)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f8f8f8;strokeColor=#cccccc;fontSize=11;fontStyle=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="70" width="300" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="c_boundary" value="Iframe Boundary (postMessage)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f8f8f8;strokeColor=#cccccc;fontSize=11;fontStyle=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="380" y="70" width="220" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="c_iframe" value="Editor Microfrontend (Iframe)" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f8f8f8;strokeColor=#cccccc;fontSize=11;fontStyle=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="630" y="70" width="240" height="470" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_host_client" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="n_host" target="n_client"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_client_iframe" value="FlowMessage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#9673a6;fontSize=10;" edge="1" parent="1" source="n_client" target="n_iframesrc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_iframe_mrs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#9673a6;" edge="1" parent="1" source="n_iframesrc" target="n_mrs"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_mrs_ep" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="n_mrs" target="n_ep"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_ep_stores" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="n_ep" target="n_stores"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_stores_core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="n_stores" target="n_core"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_core_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="n_core" target="n_ui"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_ui_client" value="FlowEvent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;strokeColor=#9673a6;fontSize=10;" edge="1" parent="1" source="n_ui" target="n_client"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="n_host" value="&lt;b&gt;3rd-Party Banking App&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="70" y="110" width="240" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="n_client" value="&lt;b&gt;com.db.tws.xsight.flow.client&lt;/b&gt;&lt;br&gt;&lt;i&gt;FlowProvider · FlowEditor · useFlow()&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="70" y="200" width="240" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n_iframesrc" value="&lt;b&gt;&amp;lt;iframe src='/xsight-flow/'&amp;gt;&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="410" y="155" width="160" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n_mrs" value="&lt;b&gt;MessageReceiverService&lt;/b&gt;&lt;br&gt;&lt;i&gt;Origin + Zod validation&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="660" y="110" width="180" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="n_ep" value="&lt;b&gt;EditorProvider&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="660" y="185" width="180" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="n_stores" value="&lt;b&gt;Valtio Stores&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="660" y="250" width="180" height="45" as="geometry" />
+        </mxCell>
+        <mxCell id="n_core" value="&lt;b&gt;com.db.tws.xsight.flow.core&lt;/b&gt;&lt;br&gt;&lt;i&gt;Transformations&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="660" y="315" width="180" height="55" as="geometry" />
+        </mxCell>
+        <mxCell id="n_ui" value="&lt;b&gt;FlowCanvas + Toolbar + Sidebar&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="660" y="390" width="180" height="55" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
