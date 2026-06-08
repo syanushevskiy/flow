@@ -2,6 +2,7 @@ import { memo } from "react";
 import type { EdgeProps } from "@xyflow/react";
 import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { WaveDot } from "./wave-dot";
+import { EdgeLabel } from "./edge-label";
 import { useStatusEdge } from "./hooks/use-status-edge";
 import { useProgressWaveContext } from "../progress-wave-context";
 
@@ -33,9 +34,10 @@ export function createStatusEdge(config: StatusEdgeConfig) {
     sourcePosition,
     targetPosition,
     markerEnd,
+    label,
     data,
   }: EdgeProps) {
-    const { edgePath } = useStatusEdge({
+    const { edgePath, labelX, labelY } = useStatusEdge({
       sourceX,
       sourceY,
       sourcePosition,
@@ -67,6 +69,12 @@ export function createStatusEdge(config: StatusEdgeConfig) {
             tailCount={wave.tailCount}
           />
         )}
+        <EdgeLabel
+          id={id}
+          label={typeof label === "string" ? label : undefined}
+          x={labelX}
+          y={labelY}
+        />
       </g>
     );
   });

@@ -2,6 +2,7 @@ import { memo } from "react";
 import { BaseEdge, type EdgeProps } from "@xyflow/react";
 import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { useElkRoutedPath } from "./hooks/use-elk-routed-path";
+import { EdgeLabel } from "./edge-label";
 import { useFlowRenderPrefs } from "../flow-render-prefs-context";
 
 // Dash + marching-ants animation as Tailwind arbitrary utilities (the
@@ -24,10 +25,11 @@ export const AnimatedEdge = memo(function AnimatedEdge({
   targetPosition,
   style,
   markerEnd,
+  label,
   data,
 }: EdgeProps) {
   const { cometAnimation } = useFlowRenderPrefs();
-  const { edgePath } = useElkRoutedPath({
+  const { edgePath, labelX, labelY } = useElkRoutedPath({
     sourceX,
     sourceY,
     sourcePosition,
@@ -38,12 +40,20 @@ export const AnimatedEdge = memo(function AnimatedEdge({
   });
 
   return (
-    <BaseEdge
-      id={id}
-      path={edgePath}
-      markerEnd={markerEnd}
-      className={cometAnimation ? ANIMATED_EDGE_CLASS : STATIC_EDGE_CLASS}
-      style={style}
-    />
+    <>
+      <BaseEdge
+        id={id}
+        path={edgePath}
+        markerEnd={markerEnd}
+        className={cometAnimation ? ANIMATED_EDGE_CLASS : STATIC_EDGE_CLASS}
+        style={style}
+      />
+      <EdgeLabel
+        id={id}
+        label={typeof label === "string" ? label : undefined}
+        x={labelX}
+        y={labelY}
+      />
+    </>
   );
 });

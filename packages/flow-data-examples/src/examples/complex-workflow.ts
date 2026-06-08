@@ -1,3 +1,4 @@
+import type { EdgeCondition } from "com.db.tws.xsight.flow.api";
 import type { FlowDataExample } from "../types";
 
 // Progress wave parameters (ringWaveOffset / waveOffset etc.) are NOT
@@ -337,20 +338,93 @@ export const complexWorkflow: FlowDataExample = {
       { id: "e1", source: "trigger", target: "validate", type: "success" },
       { id: "e2", source: "validate", target: "auth", type: "success" },
       { id: "e3", source: "auth", target: "auth-fail", type: "failed" },
-      { id: "e4", source: "auth", target: "route", type: "success" },
+      // Edges carry a structured `data.condition` AST (the `condition.json`
+      // shape: single-key operator objects). The editor compiles it to a CEL
+      // string and shows it as a read-only "Condition" field in the Properties
+      // panel; the server evaluates the same AST to pick the branch.
+      {
+        id: "e4",
+        source: "auth",
+        target: "route",
+        type: "success",
+        label: "Authorized",
+        // CEL: status == "approved" && role == "admin"
+        data: {
+          condition: {
+            expression: {
+              and: [{ equals: ["approved", "status"] }, { equals: ["admin", "role"] }],
+            },
+          } satisfies EdgeCondition,
+        },
+      },
       // Branch A — ends at running `inventory`.
-      { id: "e5", source: "route", target: "order-start", type: "success" },
+      {
+        id: "e5",
+        source: "route",
+        target: "order-start",
+        type: "success",
+        label: "Order",
+        // CEL: type == "order"
+        data: {
+          condition: {
+            expression: { equals: ["order", "type"] },
+          } satisfies EdgeCondition,
+        },
+      },
       { id: "e7", source: "order-start", target: "inventory", type: "success" },
       { id: "e8", source: "inventory", target: "payment", type: "animated" },
       { id: "e9", source: "payment", target: "payment-fail", type: "failed" },
-      { id: "e10", source: "payment", target: "ship", type: "animated" },
+      {
+        id: "e10",
+        source: "payment",
+        target: "ship",
+        type: "animated",
+        label: "Paid",
+        // CEL: amount >= 100  — plus a plain `retries` data field, to show a
+        // structured condition and free-form data coexisting.
+        data: {
+          condition: {
+            expression: { greaterThanOrEquals: [100, "amount"] },
+          } satisfies EdgeCondition,
+          retries: 2,
+        },
+      },
       { id: "e11", source: "ship", target: "order-done", type: "animated" },
       // Branch B — ends at running subflow `resolve`.
       { id: "e6", source: "route", target: "ticket-start", type: "success" },
       { id: "e12", source: "ticket-start", target: "classify", type: "success" },
-      { id: "e13", source: "classify", target: "assign", type: "success" },
+      {
+        id: "e13",
+        source: "classify",
+        target: "assign",
+        type: "success",
+        label: "Needs agent",
+        // CEL: confidence < 0.8
+        data: {
+          condition: {
+            expression: { lessThan: [0.8, "confidence"] },
+          } satisfies EdgeCondition,
+        },
+      },
       { id: "e13.1", source: "classify", target: "ticket-done", type: "animated" },
-      { id: "e14", source: "assign", target: "resolve", type: "running" },
+      {
+        id: "e14",
+        source: "assign",
+        target: "resolve",
+        type: "running",
+        label: "Assigned",
+        // CEL: priority >= 1 && priority <= 3
+        data: {
+          condition: {
+            expression: {
+              and: [
+                { greaterThanOrEquals: [1, "priority"] },
+                { lessThanOrEquals: [3, "priority"] },
+              ],
+            },
+          } satisfies EdgeCondition,
+        },
+      },
       { id: "e15", source: "assign", target: "escalate", type: "failed" },
       { id: "e16", source: "resolve", target: "ticket-done", type: "animated" },
       // Merge

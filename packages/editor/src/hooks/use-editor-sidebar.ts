@@ -1,17 +1,19 @@
 import { useEditor } from "./use-editor";
 import { useInternalFlow } from "./use-flow";
+import { resetSelection } from "../stores/selection.store";
 
 export function useEditorSidebar() {
-  const { selectedNodeId, expandedPanels, mode, togglePanel } = useEditor();
-  const { nodes } = useInternalFlow();
+  const { selectedNodeId, selectedEdgeId, mode } = useEditor();
+  const { nodes, edges } = useInternalFlow();
 
   const selectedNode = selectedNodeId ? (nodes.find((n) => n.id === selectedNodeId) ?? null) : null;
-  const isPropertiesOpen = expandedPanels.includes("properties");
+  const selectedEdge = selectedEdgeId ? (edges.find((e) => e.id === selectedEdgeId) ?? null) : null;
 
   return {
     selectedNode,
-    isPropertiesOpen,
+    selectedEdge,
     mode,
-    togglePanel,
+    /** Clears the panel's selection — closes the drawer. */
+    clearSelection: resetSelection,
   };
 }

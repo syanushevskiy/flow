@@ -1195,6 +1195,37 @@ export function useFlowActions() {
 
 ---
 
+### Editing nodes & edges through the Properties panel
+
+The right-hand Properties panel reuses one render layer (`PropertyRow` / `PropertyEntry` / the shared form body in `properties-form.tsx`) for both nodes and edges. To add an editable field:
+
+- **Node field** → extend `usePropertiesForm` (`top:*` for first-class node fields; the shared `data:*` rows cover anything under `node.data`).
+- **Edge field** → extend `useEdgePropertiesForm` (an edge has a single first-class field today, `label`). Never fork `PropertyRow`.
+
+Round-trip every edit through a single store write function (`updateNodeProperties` / `updateEdgeLabel`) that emits the matching host event (`NODE_UPDATED` / `EDGE_UPDATED`). Selection is mutually exclusive via the `selectNode` / `selectEdge` setters in `selection.store.ts`; the sidebar only reads. To render a value _on the canvas edge_, use the shared `<EdgeLabel>` — it is mounted in every edge render path (`AnimatedEdge`, `FailedEdge`, and the `createStatusEdge` factory), so all edge types inherit it; never paste rendering into a single edge component.
+
+#### Gotcha — return a plain copy for host events
+
+valtio **deep-proxies any object you store, mutating its nested objects into proxies in place.** If a store write returns the same object it stored, the returned value's nested fields (e.g. `edge.data.routing`) are now proxies, and `postMessage` / `structuredClone` throws `"could not be cloned"` when the editor posts the event to the host. Always return a **separate deep-plain clone**, not the stored object:
+
+```ts
+// GOOD — the stored object and the returned/posted object are independent
+flowState.edges = flowState.edges.map((e) => {
+  if (e.id !== edgeId) return e;
+  const next = { ...e, label: label || undefined };
+  updated = clone(next); // separate plain copy; valtio can't re-proxy it
+  return next; // stored — valtio deep-proxies this one
+});
+return updated;
+
+// BAD — returns the object valtio re-proxies in place → postMessage throws
+const next = clone({ ...e, label });
+updated = next;
+return next; // ❌ `updated.data` becomes a proxy after the store assignment
+```
+
+---
+
 ### Consuming Stores in React
 
 #### GOOD — `useSnapshot()` in hooks, hooks in components

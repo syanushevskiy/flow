@@ -71,3 +71,11 @@ export type { HistoryEntry } from "./history.types";
 
 // Edge-routing types (mode + ELK sections attached to FlowEdge.data.routing)
 export type { EdgeRouting, EdgeRoutingData, ElkEdgeSection, ElkPoint } from "./edge-routing.types";
+
+// Edge-condition AST (stored at FlowEdge.data.condition; compiled to CEL by core)
+export type {
+  EdgeCondition,
+  ConditionExpression,
+  ConditionComparand,
+  ConditionOperand,
+} from "./edge-condition.types";

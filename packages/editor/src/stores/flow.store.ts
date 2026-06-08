@@ -255,8 +255,16 @@ export function updateNodeProperties(
   let updated: FixedLayoutNode | null = null;
   flowState.nodes = flowState.nodes.map((n) => {
     if (n.id !== nodeId) return n;
-    const next: FixedLayoutNode = {
+    const next = {
       ...n,
+      // Drop React Flow's `selected` flag: a Save closes the drawer (the form
+      // calls `onSaved`→`resetSelection`). If we kept `selected:true`, React
+      // Flow would receive a *new* still-selected node object and re-emit
+      // `onSelectionChange` for it, re-populating the selection store right
+      // after `resetSelection` cleared it — so the drawer would never close.
+      // Emitting it deselected makes the deselect stick. (Edges, selected via
+      // the interaction path, don't trigger this re-emit — hence node-only bug.)
+      selected: false,
       title: props.title,
       subTitle: props.subTitle,
       description: props.description,
@@ -266,8 +274,45 @@ export function updateNodeProperties(
         ...(props.subTitle !== undefined && { subTitle: props.subTitle }),
         ...(props.description !== undefined && { description: props.description }),
       },
-    };
+    } as FixedLayoutNode;
     updated = next;
+    return next;
+  });
+  return updated;
+}
+
+/**
+ * Replaces an edge's label and editable `data` — the write performed by the
+ * edge Properties panel's Save button. Returns the updated edge, or `null`
+ * if no edge matches.
+ *
+ * `label` is stored top-level on the {@link FlowEdge} (React Flow reads it
+ * natively and passes it to the custom edge component); an empty string
+ * clears it so the canvas chip disappears. `data` is the full editable bag
+ * the form maintains, with reserved keys (e.g. ELK's `data.routing`)
+ * preserved by the form — so they survive the round-trip untouched.
+ */
+export function updateEdgeProperties(
+  edgeId: string,
+  props: { label?: string; data: Record<string, unknown> },
+): FlowEdge | null {
+  let updated: FlowEdge | null = null;
+  flowState.edges = flowState.edges.map((e) => {
+    if (e.id !== edgeId) return e;
+    // `selected: false` for the same reason as nodes (see updateNodeProperties):
+    // Save closes the drawer, so the saved element must come out deselected.
+    const next = {
+      ...e,
+      selected: false,
+      label: props.label || undefined,
+      data: props.data,
+    } as FlowEdge;
+    // Return a deep-plain clone that is a SEPARATE object from the one we
+    // store: valtio deep-proxies the stored edge in place (re-wrapping
+    // `data.routing` as a proxy), and the editor posts the return value to
+    // the host in EDGE_UPDATED — structuredClone/postMessage choke on
+    // proxies, so the posted copy must stay plain.
+    updated = clone(next) as FlowEdge;
     return next;
   });
   return updated;
@@ -286,6 +331,27 @@ export function removeEdge(edgeId: string) {
 
 export function selectNodes(nodeIds: string[]) {
   flowState.selectedNodeIds = nodeIds;
+}
+
+/**
+ * Clears the `selected` flag React Flow writes onto nodes/edges (via
+ * `applyNodeChanges`). Called when the Properties drawer closes so the canvas
+ * highlight clears AND clicking the *same* element again is a fresh selection
+ * (React Flow re-fires `onSelectionChange`, which reopens the drawer).
+ *
+ * Only reassigns when something was selected, to avoid a render loop.
+ */
+export function clearElementSelection() {
+  if (flowState.nodes.some((n) => (n as { selected?: boolean }).selected)) {
+    flowState.nodes = flowState.nodes.map((n) =>
+      (n as { selected?: boolean }).selected ? { ...n, selected: false } : n,
+    );
+  }
+  if (flowState.edges.some((e) => (e as { selected?: boolean }).selected)) {
+    flowState.edges = flowState.edges.map((e) =>
+      (e as { selected?: boolean }).selected ? { ...e, selected: false } : e,
+    );
+  }
 }
 
 export function setViewport(viewport: Viewport) {

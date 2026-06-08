@@ -27,6 +27,12 @@ Feature: Edit Mode
   Scenario: Save edited flow
     When I click the "Edit mode" button in the editor toolbar
     And I click the "Add node" button in the editor toolbar
-    And I click the "Save" button in the editor toolbar
+    # Assert the node landed BEFORE saving: the post-add ELK relayout can move
+    # the new node off-screen, and `onlyRenderVisibleElements` then unmounts it
+    # — so a DOM node-count *after* save is viewport-dependent and flaky. The
+    # node is still saved (saveEditMode snapshots flow state synchronously); we
+    # verify that via the emitted FLOW_DATA_SAVED event below.
     Then the editor should display 4 nodes
+    When I click the "Save" button in the editor toolbar
+    Then the host should receive a "FLOW_DATA_SAVED" event
     And the editor should not be in edit mode

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Position } from "@xyflow/react";
-import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
-import { useElkRoutedPath } from "../use-elk-routed-path";
+import type { EdgeRoutingData, ElkEdgeSection } from "com.db.tws.xsight.flow.api";
+import { useElkRoutedPath, routedMidpoint } from "../use-elk-routed-path";
 
 // React Flow handle coords are slightly different from ELK port coords
 // (handle DOM has width; centre sits a few pixels inside the port). These
@@ -163,5 +163,49 @@ describe("useElkRoutedPath", () => {
     const routing: EdgeRoutingData = { mode: "ORTHOGONAL", sections: [] };
     const { edgePath } = useElkRoutedPath({ ...bezierParams, routing });
     expect(edgePath).toMatch(/C/);
+  });
+
+  it("returns a routed label anchor when routing is present", () => {
+    const routing: EdgeRoutingData = {
+      mode: "ORTHOGONAL",
+      sections: [{ startPoint: { x: 0, y: 0 }, endPoint: { x: 100, y: 0 }, bendPoints: [] }],
+    };
+    const { labelX, labelY } = useElkRoutedPath({ ...bezierParams, routing });
+    expect({ x: labelX, y: labelY }).toEqual({ x: 50, y: 0 });
+  });
+});
+
+const section = (
+  startPoint: { x: number; y: number },
+  bendPoints: { x: number; y: number }[],
+  endPoint: { x: number; y: number },
+): ElkEdgeSection => ({ startPoint, bendPoints, endPoint }) as ElkEdgeSection;
+
+describe("routedMidpoint", () => {
+  it("returns the midpoint of a single straight section", () => {
+    expect(routedMidpoint([section({ x: 0, y: 0 }, [], { x: 100, y: 0 })])).toEqual({
+      x: 50,
+      y: 0,
+    });
+  });
+
+  it("lands on the corner of an L-shaped route at half its arc length", () => {
+    // two legs of length 100 → half-length (100) falls exactly on the bend
+    expect(
+      routedMidpoint([section({ x: 0, y: 0 }, [{ x: 100, y: 0 }], { x: 100, y: 100 })]),
+    ).toEqual({ x: 100, y: 0 });
+  });
+
+  it("walks across multiple sections as one continuous polyline", () => {
+    expect(
+      routedMidpoint([
+        section({ x: 0, y: 0 }, [], { x: 100, y: 0 }),
+        section({ x: 100, y: 0 }, [], { x: 200, y: 0 }),
+      ]),
+    ).toEqual({ x: 100, y: 0 });
+  });
+
+  it("is robust to a zero-length route", () => {
+    expect(routedMidpoint([section({ x: 5, y: 5 }, [], { x: 5, y: 5 })])).toEqual({ x: 5, y: 5 });
   });
 });

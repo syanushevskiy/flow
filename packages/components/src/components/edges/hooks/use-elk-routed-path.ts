@@ -25,10 +25,58 @@ interface UseElkRoutedPathParams extends GetBezierPathParams {
  * because only the first section emits `M`; the rest emit `L`.
  */
 export function useElkRoutedPath({ routing, ...bezierParams }: UseElkRoutedPathParams) {
-  const path =
+  const routedPath =
     routing && routing.sections.length > 0 ? sectionsToPath(routing.mode, routing.sections) : null;
-  return { edgePath: path ?? getBezierPath(bezierParams)[0] };
+  if (routedPath && routing) {
+    // Anchor the label at the routed midpoint (by arc length over the
+    // section waypoints), not React Flow's straight-line `labelX/labelY`,
+    // which drifts off bent orthogonal/spline routes.
+    const mid = routedMidpoint(routing.sections);
+    return { edgePath: routedPath, labelX: mid.x, labelY: mid.y };
+  }
+  const [path, labelX, labelY] = getBezierPath(bezierParams);
+  return { edgePath: path, labelX, labelY };
 }
+
+/**
+ * Approximate on-path midpoint of a routed edge, used to anchor the edge
+ * label. Walks the section waypoints (`startPoint`, bend points, `endPoint`)
+ * as a polyline and returns the point at half its total length. For SPLINES
+ * the bend points include Bézier control points, so the anchor is an
+ * approximation that can sit slightly off the drawn curve — acceptable for a
+ * label; we deliberately do not measure the live SVG path.
+ */
+export function routedMidpoint(sections: readonly ElkEdgeSection[]): ElkPoint {
+  const points: ElkPoint[] = [];
+  sections.forEach((section, i) => {
+    // Consecutive sections share an endpoint; only the first contributes its start.
+    if (i === 0) points.push(section.startPoint);
+    for (const p of section.bendPoints ?? []) points.push(p);
+    points.push(section.endPoint);
+  });
+  return pointAtPolylineFraction(points, 0.5);
+}
+
+const pointAtPolylineFraction = (points: readonly ElkPoint[], t: number): ElkPoint => {
+  if (points.length === 0) return { x: 0, y: 0 };
+  const segments = points.slice(1).map((p, i) => ({
+    from: points[i],
+    to: p,
+    length: Math.hypot(p.x - points[i].x, p.y - points[i].y),
+  }));
+  const total = segments.reduce((sum, s) => sum + s.length, 0);
+  if (total === 0) return points[0];
+
+  let remaining = total * t;
+  for (const s of segments) {
+    if (remaining <= s.length) {
+      const f = s.length === 0 ? 0 : remaining / s.length;
+      return { x: s.from.x + (s.to.x - s.from.x) * f, y: s.from.y + (s.to.y - s.from.y) * f };
+    }
+    remaining -= s.length;
+  }
+  return points[points.length - 1];
+};
 
 const sectionsToPath = (
   mode: EdgeRoutingData["mode"],

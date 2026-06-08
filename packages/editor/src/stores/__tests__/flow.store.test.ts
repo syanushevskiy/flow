@@ -20,6 +20,7 @@ import {
   addEdge,
   removeEdge,
   selectNodes,
+  clearElementSelection,
   setViewport,
   restoreSnapshot,
   applyNodeChanges,
@@ -437,6 +438,26 @@ describe("flow.store", () => {
       expect(flowState.edges).toEqual([]);
       expect(flowState.selectedNodeIds).toEqual([]);
       expect(flowState.viewport).toEqual({ x: 0, y: 0, zoom: 1 });
+    });
+  });
+
+  describe("clearElementSelection", () => {
+    it("clears the `selected` flag on nodes and edges", () => {
+      flowState.nodes = [{ ...makeNode("a"), selected: true } as FixedLayoutNode, makeNode("b")];
+      flowState.edges = [{ ...makeEdge("e1", "a", "b"), selected: true } as FlowEdge];
+      clearElementSelection();
+      expect((flowState.nodes[0] as { selected?: boolean }).selected).toBe(false);
+      expect((flowState.edges[0] as { selected?: boolean }).selected).toBe(false);
+    });
+
+    it("does not reassign the arrays when nothing is selected (avoids a render loop)", () => {
+      flowState.nodes = [makeNode("a")];
+      flowState.edges = [makeEdge("e1", "a", "b")];
+      const nodesRef = flowState.nodes;
+      const edgesRef = flowState.edges;
+      clearElementSelection();
+      expect(flowState.nodes).toBe(nodesRef);
+      expect(flowState.edges).toBe(edgesRef);
     });
   });
 });

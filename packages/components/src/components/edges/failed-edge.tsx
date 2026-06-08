@@ -2,6 +2,7 @@ import { memo } from "react";
 import { BaseEdge, type EdgeProps } from "@xyflow/react";
 import type { EdgeRoutingData } from "com.db.tws.xsight.flow.api";
 import { useElkRoutedPath } from "./hooks/use-elk-routed-path";
+import { EdgeLabel } from "./edge-label";
 
 // Failed-edge styling as Tailwind arbitrary utilities (the `flowFailedDash`
 // keyframes live in globals.css). `style` below stays as the React Flow
@@ -20,9 +21,10 @@ export const FailedEdge = memo(function FailedEdge({
   targetPosition,
   style,
   markerEnd,
+  label,
   data,
 }: EdgeProps) {
-  const { edgePath } = useElkRoutedPath({
+  const { edgePath, labelX, labelY } = useElkRoutedPath({
     sourceX,
     sourceY,
     sourcePosition,
@@ -33,12 +35,20 @@ export const FailedEdge = memo(function FailedEdge({
   });
 
   return (
-    <BaseEdge
-      id={id}
-      path={edgePath}
-      markerEnd={markerEnd}
-      className={FAILED_EDGE_CLASS}
-      style={style}
-    />
+    <>
+      <BaseEdge
+        id={id}
+        path={edgePath}
+        markerEnd={markerEnd}
+        className={FAILED_EDGE_CLASS}
+        style={style}
+      />
+      <EdgeLabel
+        id={id}
+        label={typeof label === "string" ? label : undefined}
+        x={labelX}
+        y={labelY}
+      />
+    </>
   );
 });

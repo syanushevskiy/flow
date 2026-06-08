@@ -56,6 +56,8 @@ export interface FlowEdge {
   source: string;
   target: string;
   type?: string;
+  /** Optional text rendered on the edge and editable in the Properties panel. */
+  label?: string;
   data?: Record<string, unknown>;
 }
 

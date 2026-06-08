@@ -179,6 +179,21 @@ describe("PropertiesForm — edit mode", () => {
     expect(event.payload.node.data).toMatchObject({ count: 42 });
   });
 
+  it("pins Save outside the scrollable rows region so it stays visible", () => {
+    renderForm(makeNode());
+    const save = screen.getByRole("button", { name: "Save" });
+    // The property rows live in a scrollable region; Save is a sibling footer
+    // OUTSIDE it, so a long property list scrolls while Save stays pinned and
+    // reachable. If Save were inside the scroll region it would drop below the
+    // fold when the list overflows.
+    const scrollRegion = document.querySelector(".overflow-y-auto");
+    expect(scrollRegion).not.toBeNull();
+    expect(scrollRegion!.contains(save)).toBe(false);
+    // ...and the rows ARE inside the scroll region.
+    const row = screen.getAllByTestId("property-row")[0];
+    expect(scrollRegion!.contains(row)).toBe(true);
+  });
+
   it("does not emit when no node matches the id (defensive)", () => {
     const sendEvent = vi.fn();
     const node = makeNode({ id: "ghost" });

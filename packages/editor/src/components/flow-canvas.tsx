@@ -24,6 +24,7 @@ import {
   useNodeSearchDialog,
 } from "com.db.tws.xsight.flow.components";
 import { useFlowCanvas } from "../hooks/use-flow-canvas";
+import { useClearRfSelectionOnDeselect } from "../hooks/use-clear-rf-selection";
 import { useLayoutControls } from "../hooks/use-layout-controls";
 import { usePreventNodeCollision } from "../hooks/use-prevent-node-collision";
 import { useAppendixToggle } from "../hooks/use-appendix-toggle";
@@ -55,6 +56,7 @@ function FlowCanvasInner() {
     onEdgesChange,
     onConnect,
   } = useFlowCanvas();
+  useClearRfSelectionOnDeselect();
   const search = useNodeSearchDialog();
   const layout = useLayoutControls();
   const collision = usePreventNodeCollision();
@@ -98,8 +100,11 @@ function FlowCanvasInner() {
                   defaultEdgeOptions={{ type: "animated" }}
                   onSelectionChange={onSelectionChange}
                   onViewportChange={onViewportChange}
-                  onNodesChange={isEditMode ? onNodesChange : undefined}
-                  onEdgesChange={isEditMode ? onEdgesChange : undefined}
+                  // Always wired so selection works in read mode too; the
+                  // handlers themselves drop edit-only changes when not in
+                  // edit mode (see use-flow-canvas).
+                  onNodesChange={onNodesChange}
+                  onEdgesChange={onEdgesChange}
                   onConnect={isEditMode ? onConnect : undefined}
                   onNodeDragStart={isEditMode ? collision.onNodeDragStart : undefined}
                   onNodeDragStop={isEditMode ? collision.onNodeDragStop : undefined}

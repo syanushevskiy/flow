@@ -1,4 +1,10 @@
-import type { FixedLayoutNode, FlowMode, HierarchyNode, Viewport } from "./flow-node.types";
+import type {
+  FixedLayoutNode,
+  FlowEdge,
+  FlowMode,
+  HierarchyNode,
+  Viewport,
+} from "./flow-node.types";
 import type { HistoryEntry } from "./history.types";
 import type { FlowData } from "./flow-data.types";
 
@@ -11,6 +17,7 @@ export type FlowEventType =
   | "NODE_ADDED"
   | "NODE_MOVED"
   | "NODE_UPDATED"
+  | "EDGE_UPDATED"
   | "NODE_SETTINGS_CLICK"
   | "NODE_LINK_STAGE_CLICK"
   | "NODE_DISPLAY_CLICK"
@@ -72,6 +79,15 @@ export interface NodeMovedPayload {
 export interface NodeUpdatedPayload {
   nodeId: string;
   node: FixedLayoutNode;
+}
+
+/**
+ * Emitted when the user edits an edge's label through the editor's
+ * Properties panel and clicks Save. Mirrors {@link NodeUpdatedPayload}.
+ */
+export interface EdgeUpdatedPayload {
+  edgeId: string;
+  edge: FlowEdge;
 }
 
 export interface ViewportChangedPayload {
@@ -146,6 +162,7 @@ export interface FlowEventPayloadMap {
   NODE_ADDED: NodeAddedPayload;
   NODE_MOVED: NodeMovedPayload;
   NODE_UPDATED: NodeUpdatedPayload;
+  EDGE_UPDATED: EdgeUpdatedPayload;
   NODE_SETTINGS_CLICK: NodeClickPayload;
   NODE_LINK_STAGE_CLICK: NodeClickPayload;
   NODE_DISPLAY_CLICK: NodeClickPayload;

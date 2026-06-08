@@ -1,5 +1,6 @@
 export { RING_TYPES } from "./types";
 export {
+  conditionToCel,
   flattenHierarchy,
   computeAutoFitViewport,
   deriveFlowState,

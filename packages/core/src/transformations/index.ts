@@ -1,3 +1,4 @@
+export { conditionToCel } from "./condition-to-cel";
 export { flattenHierarchy } from "./flatten-hierarchy";
 export { computeAutoFitViewport } from "./compute-viewport";
 export { deriveFlowState } from "./derive-flow-state";

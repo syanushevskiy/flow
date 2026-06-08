@@ -84,7 +84,8 @@ describe("useFlowCanvas", () => {
     expect(flowState.viewport).toEqual({ x: 5, y: 6, zoom: 2 });
   });
 
-  it("onNodesChange applies remove changes", () => {
+  it("onNodesChange applies remove changes in edit mode", () => {
+    setMode("edit");
     flowState.nodes = [
       { id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} },
       { id: "b", type: "regular", position: { x: 0, y: 0 }, data: {} },
@@ -94,7 +95,8 @@ describe("useFlowCanvas", () => {
     expect(flowState.nodes.map((n) => n.id)).toEqual(["b"]);
   });
 
-  it("onEdgesChange applies remove changes", () => {
+  it("onEdgesChange applies remove changes in edit mode", () => {
+    setMode("edit");
     flowState.edges = [
       { id: "e1", source: "a", target: "b" },
       { id: "e2", source: "b", target: "c" },
@@ -102,6 +104,35 @@ describe("useFlowCanvas", () => {
     const { result } = renderHook(() => useFlowCanvas());
     act(() => result.current.onEdgesChange([{ id: "e1", type: "remove" }]));
     expect(flowState.edges.map((e) => e.id)).toEqual(["e2"]);
+  });
+
+  it("in read mode, onNodesChange ignores remove but still applies selection", () => {
+    flowState.nodes = [
+      { id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} },
+      { id: "b", type: "regular", position: { x: 0, y: 0 }, data: {} },
+    ];
+    const { result } = renderHook(() => useFlowCanvas()); // default read mode
+    act(() =>
+      result.current.onNodesChange([
+        { id: "a", type: "remove" },
+        { id: "a", type: "select", selected: true },
+      ]),
+    );
+    // remove dropped (still 2 nodes) but the select change applied
+    expect(flowState.nodes.map((n) => n.id)).toEqual(["a", "b"]);
+    expect((flowState.nodes.find((n) => n.id === "a") as { selected?: boolean }).selected).toBe(
+      true,
+    );
+  });
+
+  it("in read mode, onEdgesChange ignores remove changes", () => {
+    flowState.edges = [
+      { id: "e1", source: "a", target: "b" },
+      { id: "e2", source: "b", target: "c" },
+    ];
+    const { result } = renderHook(() => useFlowCanvas());
+    act(() => result.current.onEdgesChange([{ id: "e1", type: "remove" }]));
+    expect(flowState.edges.map((e) => e.id)).toEqual(["e1", "e2"]);
   });
 
   it("onConnect adds an edge for distinct source/target", () => {

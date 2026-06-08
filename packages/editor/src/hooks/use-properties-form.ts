@@ -19,14 +19,18 @@ export type EntryType = "text" | "pre" | "sql" | "number" | "boolean";
  * `top:*` rows mirror top-level fields on the node (title/subTitle/
  * description). `data:struct` rows wrap an AppendixEntry shape in
  * `node.data` and rewrap on save. `data:raw` rows write back as plain
- * key/value pairs after type coercion.
+ * key/value pairs after type coercion. `edge:label` is the single edge
+ * row, produced by `useEdgePropertiesForm` (the node builders never emit
+ * it; it shares the row renderer only).
  */
 export type EntrySource =
   | "top:title"
   | "top:subTitle"
   | "top:description"
   | "data:struct"
-  | "data:raw";
+  | "data:raw"
+  | "edge:label"
+  | "edge:condition";
 
 export interface PropertyEntry {
   /** Stable row key — `data.*` key for entries, special id for top-level fields. */
@@ -38,6 +42,8 @@ export interface PropertyEntry {
   source: EntrySource;
   /** For `data:*` rows — original key in `node.data`. */
   dataKey?: string;
+  /** Forces this row read-only even in edit mode (e.g. a derived value). */
+  readOnly?: boolean;
 }
 
 const RESERVED_DATA_KEYS = new Set(["title", "subTitle", "description", "status", "actions"]);
@@ -73,37 +79,20 @@ const coerceRawValue = (value: string, type: EntryType): unknown => {
   }
 };
 
-const buildEntries = (
-  node: FixedLayoutNode,
-): { entries: PropertyEntry[]; hidden: Record<string, unknown> } => {
-  const top: PropertyEntry[] = [
-    {
-      rowId: "top:title",
-      source: "top:title",
-      label: "Title",
-      type: "text",
-      value: node.title ?? "",
-    },
-    {
-      rowId: "top:subTitle",
-      source: "top:subTitle",
-      label: "Subtitle",
-      type: "text",
-      value: node.subTitle ?? "",
-    },
-    {
-      rowId: "top:description",
-      source: "top:description",
-      label: "Description",
-      type: "pre",
-      value: node.description ?? "",
-    },
-  ];
-
+/**
+ * Turns a `data` bag into editable `data:struct` / `data:raw` rows. Shared
+ * by the node and edge property forms (the only difference is which keys
+ * each treats as reserved/hidden). Reserved keys are stashed in `hidden`
+ * and re-applied verbatim by {@link applyDataEntries} on save.
+ */
+export function buildDataEntries(
+  data: Record<string, unknown> | undefined,
+  isReserved: (key: string) => boolean,
+): { entries: PropertyEntry[]; hidden: Record<string, unknown> } {
   const hidden: Record<string, unknown> = {};
-  const data: PropertyEntry[] = Object.entries(node.data ?? {}).flatMap(
+  const entries: PropertyEntry[] = Object.entries(data ?? {}).flatMap(
     ([key, value]): PropertyEntry[] => {
-      if (RESERVED_DATA_KEYS.has(key) || key.startsWith("ringWave")) {
+      if (isReserved(key)) {
         hidden[key] = value;
         return [];
       }
@@ -131,7 +120,59 @@ const buildEntries = (
       ];
     },
   );
+  return { entries, hidden };
+}
 
+/**
+ * Folds edited `data:*` rows back into a plain `data` object, re-applying
+ * the `hidden` (reserved) keys untouched. Inverse of {@link buildDataEntries}.
+ */
+export function applyDataEntries(
+  entries: readonly PropertyEntry[],
+  hidden: Record<string, unknown>,
+): Record<string, unknown> {
+  const data: Record<string, unknown> = { ...hidden };
+  for (const e of entries) {
+    if (e.source === "data:struct" && e.dataKey) {
+      data[e.dataKey] = { label: e.label, value: e.value, type: e.type };
+    } else if (e.source === "data:raw" && e.dataKey) {
+      data[e.dataKey] = coerceRawValue(e.value, e.type);
+    }
+  }
+  return data;
+}
+
+const isReservedNodeDataKey = (key: string): boolean =>
+  RESERVED_DATA_KEYS.has(key) || key.startsWith("ringWave");
+
+const buildEntries = (
+  node: FixedLayoutNode,
+): { entries: PropertyEntry[]; hidden: Record<string, unknown> } => {
+  const top: PropertyEntry[] = [
+    {
+      rowId: "top:title",
+      source: "top:title",
+      label: "Title",
+      type: "text",
+      value: node.title ?? "",
+    },
+    {
+      rowId: "top:subTitle",
+      source: "top:subTitle",
+      label: "Subtitle",
+      type: "text",
+      value: node.subTitle ?? "",
+    },
+    {
+      rowId: "top:description",
+      source: "top:description",
+      label: "Description",
+      type: "pre",
+      value: node.description ?? "",
+    },
+  ];
+
+  const { entries: data, hidden } = buildDataEntries(node.data, isReservedNodeDataKey);
   return { entries: [...top, ...data], hidden };
 };
 
@@ -184,14 +225,7 @@ export function usePropertiesForm({
       entries.filter((e) => e.source.startsWith("top:")).map((e) => [e.source.slice(4), e.value]),
     ) as { title?: string; subTitle?: string; description?: string };
 
-    const data: Record<string, unknown> = { ...hidden };
-    for (const e of entries) {
-      if (e.source === "data:struct" && e.dataKey) {
-        data[e.dataKey] = { label: e.label, value: e.value, type: e.type };
-      } else if (e.source === "data:raw" && e.dataKey) {
-        data[e.dataKey] = coerceRawValue(e.value, e.type);
-      }
-    }
+    const data = applyDataEntries(entries, hidden);
 
     const updated = updateNodeProperties(node.id, {
       title: top.title ?? "",
