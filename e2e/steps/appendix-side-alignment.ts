@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { getEditorFrame } from "../helpers/iframe";
+import { getEditorFrame, waitForLayoutSettled } from "../helpers/iframe";
 
 const { Then: then } = createBdd();
 
@@ -24,9 +24,7 @@ async function nodeAndAppendixBoxes(
   const iframe = getEditorFrame(page as Parameters<typeof getEditorFrame>[0]);
   // Gate on the direction-change re-layout settling — ELK runs in a Web
   // Worker, so the vertical re-layout finishes asynchronously.
-  await expect(iframe.locator('[data-layout-pending="false"]').first()).toBeAttached({
-    timeout: 10000,
-  });
+  await waitForLayoutSettled(page as Parameters<typeof getEditorFrame>[0]);
   const nodeLocator = iframe.locator(`.react-flow__node[data-id="${nodeId}"]`).first();
   await nodeLocator.locator(".node-appendix").first().waitFor({ state: "visible", timeout: 5000 });
   // Read both rects in ONE synchronous DOM pass: fitView animates the

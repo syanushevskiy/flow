@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import type { Frame, Page } from "@playwright/test";
-import { getEditorFrame } from "../helpers/iframe";
+import { waitForLayoutSettled } from "../helpers/iframe";
 
 const { When: when, Then: then } = createBdd();
 
@@ -55,12 +55,9 @@ when("I start recording node geometry changes", async ({ page }) => {
 });
 
 then("every node should have committed exactly one geometry", async ({ page }) => {
-  // Let the layout settle (the deterministic signal) plus a beat for any
-  // trailing commit before reading the recorded geometries.
-  const iframe = getEditorFrame(page);
-  await expect(iframe.locator('[data-layout-pending="false"]').first()).toBeAttached({
-    timeout: 10000,
-  });
+  // Let the layout settle (the deterministic signal) before reading the
+  // recorded geometries.
+  await waitForLayoutSettled(page);
 
   const counts = await editorFrame(page).evaluate(() => {
     const w = window as unknown as { __geo: Map<string, Set<string>> };

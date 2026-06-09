@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { getEditorFrame } from "../helpers/iframe";
+import { getEditorFrame, waitForLayoutSettled } from "../helpers/iframe";
 
 const { Then: then } = createBdd();
 
@@ -63,9 +63,7 @@ then(
     // Gate on the direction-change re-layout actually settling, not just on
     // the (immediately-visible) appendix — ELK runs in a Web Worker, so the
     // vertical re-layout completes asynchronously.
-    await expect(iframe.locator('[data-layout-pending="false"]').first()).toBeAttached({
-      timeout: 10000,
-    });
+    await waitForLayoutSettled(page);
     await iframe
       .locator(`.react-flow__node[data-id="${nodeId}"] .node-appendix`)
       .first()
@@ -117,9 +115,7 @@ then(
     // Gate on the direction-change re-layout actually settling — ELK runs in
     // a Web Worker, so the vertical re-layout finishes asynchronously and the
     // (immediately-visible) appendix toggle isn't a reliable settle signal.
-    await expect(iframe.locator('[data-layout-pending="false"]').first()).toBeAttached({
-      timeout: 10000,
-    });
+    await waitForLayoutSettled(page);
     await iframe
       .locator(`.react-flow__node[data-id="${nodeId}"] .node-appendix`)
       .first()

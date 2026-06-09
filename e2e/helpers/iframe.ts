@@ -36,6 +36,33 @@ export async function waitForFlowLoaded(page: Page): Promise<void> {
 }
 
 /**
+ * Barrier for "the ELK layout has settled." The editor's canvas root carries
+ * `data-layout-pending` (`flow-canvas.tsx`), flipped `"true"` for the duration
+ * of an in-flight layout pass and back to `"false"` when it commits. This waits
+ * for the single, always-mounted root to read `"false"`.
+ *
+ * This is the ONE canonical spelling. Do NOT inline
+ * `locator('[data-layout-pending="false"]').first().toBeAttached()` in steps:
+ * `.first()` matches any element reporting settled (ambiguous), and matching the
+ * value-scoped selector by attachment is brittle. Target the root attribute and
+ * assert its value — deterministic and refactor-safe.
+ *
+ * Caveat (closed by the P1 `data-flow-rev` work in doc/bdd-stability.md): if a
+ * relayout has not *started* yet, the attribute is already `"false"` and this
+ * returns immediately. Steps that trigger a layout-causing action rely on the
+ * app flipping `data-layout-pending` to `"true"` synchronously on that action
+ * (it does for direction/structural changes), or on an upstream
+ * {@link waitForFlowLoaded}, so the window is already-open in practice. A
+ * monotonic layout epoch will make this airtight without per-step care.
+ */
+export async function waitForLayoutSettled(page: Page): Promise<void> {
+  await expect(getEditorFrame(page).locator("[data-layout-pending]")).toHaveAttribute(
+    "data-layout-pending",
+    "false",
+  );
+}
+
+/**
  * Reads the JSON blob rendered in the playground's "Last event" panel.
  * The panel renders as `Last event: { ... }`, so we strip the prefix and
  * parse the remainder. Returns null if no event has been emitted yet.

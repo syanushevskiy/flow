@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
-import { getEditorFrame } from "../helpers/iframe";
+import { getEditorFrame, waitForLayoutSettled } from "../helpers/iframe";
 
 const { When: when, Then: then } = createBdd();
 
@@ -20,22 +20,6 @@ function pageBucket(page: object): Map<string, string> {
   const fresh = new Map<string, string>();
   beforeByPage.set(page, fresh);
   return fresh;
-}
-
-/**
- * Block until ELK has committed node positions. The canvas root carries
- * `data-layout-pending="true"` for the duration of an in-flight layout
- * pass and flips it to `"false"` once `setNodePositions` lands — a
- * deterministic, event-based settle signal. Gating on it means we sample
- * the *final* position, never a pre-ELK transient (which is what made an
- * earlier wall-clock heuristic flake under heavy parallel load).
- */
-async function waitForLayoutSettled(page: object): Promise<void> {
-  const iframe = getEditorFrame(page as Parameters<typeof getEditorFrame>[0]);
-  await expect(iframe.locator("[data-layout-pending]")).toHaveAttribute(
-    "data-layout-pending",
-    "false",
-  );
 }
 
 async function readNodeTransform(page: object, nodeId: string): Promise<string> {

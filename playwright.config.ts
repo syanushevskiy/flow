@@ -31,6 +31,12 @@ const NAVIGATION_TIMEOUT = num(process.env.E2E_NAVIGATION_TIMEOUT, 30_000);
 // default.
 const WORKERS = process.env.E2E_WORKERS ? num(process.env.E2E_WORKERS, 1) : undefined;
 
+// Locally, reuse an already-running dev server for speed. But a stale server
+// (an old `pnpm dev` on 5773/5774) silently tests old code — the stale-build
+// flake class. CI never reuses (fresh checkout), and `pnpm test:e2e:fresh`
+// sets E2E_FRESH=1 to force fresh, self-owned servers off a current build.
+const REUSE_SERVER = !process.env.CI && !process.env.E2E_FRESH;
+
 export default defineConfig({
   testDir,
   fullyParallel: true,
@@ -56,13 +62,13 @@ export default defineConfig({
     {
       command: "pnpm --filter com.db.tws.xsight.flow.main dev",
       port: 5773,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: REUSE_SERVER,
       timeout: 120_000,
     },
     {
       command: "pnpm --filter com.db.tws.xsight.flow.playground dev",
       port: 5774,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: REUSE_SERVER,
       timeout: 120_000,
     },
   ],

@@ -30,6 +30,7 @@
     "typecheck": "pnpm -r run typecheck",
     "storybook": "pnpm --filter com.db.tws.xsight.flow.components storybook",
     "test:e2e": "npx bddgen && npx playwright test",
+    "test:e2e:fresh": "bash scripts/e2e-fresh.sh",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "pnpm build && changeset publish",
