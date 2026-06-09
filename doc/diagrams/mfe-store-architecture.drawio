@@ -1,0 +1,60 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Store Architecture" id="mfe-store-architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="980" pageHeight="540" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flow — Valtio Store Architecture" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="grp_actions" value="Actions" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8f8f8;strokeColor=#cccccc;dashed=1;verticalAlign=top;align=left;fontSize=11;fontStyle=1;spacingLeft=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="30" y="70" width="290" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_stores" value="Valtio Stores" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8f8f8;strokeColor=#cccccc;dashed=1;verticalAlign=top;align=left;fontSize=11;fontStyle=1;spacingLeft=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="370" y="70" width="290" height="380" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_consumers" value="Consumers" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8f8f8;strokeColor=#cccccc;dashed=1;verticalAlign=top;align=left;fontSize=11;fontStyle=1;spacingLeft=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="710" y="70" width="240" height="380" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_fa_fs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="FA" target="FS"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_ca_fs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="CA" target="FS"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_ca_es" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="CA" target="ES"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_ca_hs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="CA" target="HS"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_fs_fc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="FS" target="FC"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_es_tb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="ES" target="TB"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_es_sb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;" edge="1" parent="1" source="ES" target="SB"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="FA" value="&lt;b&gt;Flow Actions&lt;/b&gt;&lt;br&gt;addNode · removeNode · updatePosition · setFlowData" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="104" width="250" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="CA" value="&lt;b&gt;Composite Actions&lt;/b&gt;&lt;br&gt;deleteNodeWithHistory · syncFromIframe · startEditMode" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="210" width="250" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="FS" value="&lt;b&gt;flowState&lt;/b&gt;&lt;br&gt;nodes · edges · viewport · selectedNodeIds" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="390" y="104" width="250" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="ES" value="&lt;b&gt;editorState&lt;/b&gt;&lt;br&gt;mode · selection · panels · toolbar config" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="390" y="226" width="250" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="HS" value="&lt;b&gt;historyState&lt;/b&gt;&lt;br&gt;undo stack · redo stack" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="390" y="348" width="250" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="FC" value="&lt;b&gt;FlowCanvas&lt;/b&gt;&lt;br&gt;useInternalFlow()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="730" y="104" width="200" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="TB" value="&lt;b&gt;EditorToolbar&lt;/b&gt;&lt;br&gt;useEditorToolbar()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="730" y="226" width="200" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="SB" value="&lt;b&gt;EditorSidebar&lt;/b&gt;&lt;br&gt;useEditorSidebar()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="730" y="320" width="200" height="56" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

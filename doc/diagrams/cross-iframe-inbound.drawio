@@ -1,0 +1,104 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Cross-Iframe Inbound" id="cross-iframe-inbound">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1150" pageHeight="800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Cross-Iframe — Host → Iframe → Render (inbound)" style="text;html=1;fontSize=15;fontStyle=1;align=left;verticalAlign=middle;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="20" y="10" width="700" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Actor header boxes ===== -->
+        <mxCell id="a_host" value="&lt;b&gt;Host App&lt;/b&gt;&lt;br&gt;com.db.tws.xsight.flow.client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="15" y="50" width="130" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_provider" value="&lt;b&gt;FlowProvider&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="155" y="50" width="130" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_iframe" value="&lt;b&gt;&amp;lt;iframe&amp;gt;&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="295" y="50" width="130" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_mrs" value="&lt;b&gt;MessageReceiverService&lt;/b&gt;&lt;br&gt;com.db.tws.xsight.flow.editor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=9;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="435" y="50" width="130" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_ep" value="&lt;b&gt;EditorProvider&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="575" y="50" width="130" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_store" value="&lt;b&gt;Valtio Store&lt;/b&gt;&lt;br&gt;(flowState)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="715" y="50" width="130" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_core" value="&lt;b&gt;com.db.tws.xsight.flow.core&lt;/b&gt;&lt;br&gt;deriveFlowState()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="855" y="50" width="130" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="a_ui" value="&lt;b&gt;FlowCanvas + Editor&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=10;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="995" y="50" width="130" height="38" as="geometry" />
+        </mxCell>
+
+        <!-- ===== Lifelines ===== -->
+        <mxCell id="ll_host" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#999999;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="80" y="88" as="sourcePoint" /><mxPoint x="80" y="770" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_provider" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#999999;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="220" y="88" as="sourcePoint" /><mxPoint x="220" y="770" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_iframe" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#999999;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="360" y="88" as="sourcePoint" /><mxPoint x="360" y="770" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_mrs" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#999999;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="500" y="88" as="sourcePoint" /><mxPoint x="500" y="770" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_ep" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#999999;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="640" y="88" as="sourcePoint" /><mxPoint x="640" y="770" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_store" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#999999;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="780" y="88" as="sourcePoint" /><mxPoint x="780" y="770" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_core" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#999999;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="920" y="88" as="sourcePoint" /><mxPoint x="920" y="770" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="ll_ui" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#999999;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1060" y="88" as="sourcePoint" /><mxPoint x="1060" y="770" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- ===== Activation bars ===== -->
+        <mxCell id="act_provider" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1"><mxGeometry x="215" y="140" width="10" height="618" as="geometry" /></mxCell>
+        <mxCell id="act_iframe" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1"><mxGeometry x="355" y="162" width="10" height="596" as="geometry" /></mxCell>
+        <mxCell id="act_mrs" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1"><mxGeometry x="495" y="204" width="10" height="554" as="geometry" /></mxCell>
+        <mxCell id="act_ep" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1"><mxGeometry x="635" y="372" width="10" height="386" as="geometry" /></mxCell>
+        <mxCell id="act_store" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1"><mxGeometry x="775" y="414" width="10" height="344" as="geometry" /></mxCell>
+        <mxCell id="act_core" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1"><mxGeometry x="915" y="540" width="10" height="218" as="geometry" /></mxCell>
+        <mxCell id="act_ui" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#888888;" vertex="1" parent="1"><mxGeometry x="1055" y="686" width="10" height="72" as="geometry" /></mxCell>
+
+        <!-- ===== Notes ===== -->
+        <mxCell id="note_host" value="User triggers sendFlowData()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="15" y="94" width="130" height="26" as="geometry" /></mxCell>
+        <mxCell id="note_core" value="com.db.tws.xsight.flow.core derives edges, positions, viewport from node hierarchy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;fontFamily=Helvetica;" vertex="1" parent="1"><mxGeometry x="850" y="492" width="140" height="44" as="geometry" /></mxCell>
+
+        <!-- ===== Messages ===== -->
+        <mxCell id="m1" value="sendFlowData(data, config)" style="html=1;endArrow=block;elbow=horizontal;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="80" y="140" as="sourcePoint" /><mxPoint x="215" y="140" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m2" value="postMessage(FlowMessage, origin)" style="html=1;endArrow=block;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="225" y="162" as="sourcePoint" /><mxPoint x="355" y="162" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m3" value="message event fires" style="html=1;endArrow=block;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="365" y="204" as="sourcePoint" /><mxPoint x="495" y="204" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- self messages on MRS -->
+        <mxCell id="m4" value="Validate origin against allowlist" style="html=1;endArrow=block;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="505" y="236" as="sourcePoint" /><mxPoint x="505" y="252" as="targetPoint" /><Array as="points"><mxPoint x="540" y="236" /><mxPoint x="540" y="252" /></Array></mxGeometry></mxCell>
+        <mxCell id="m5" value="Validate FlowMessage with Zod schema" style="html=1;endArrow=block;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="505" y="278" as="sourcePoint" /><mxPoint x="505" y="294" as="targetPoint" /><Array as="points"><mxPoint x="540" y="278" /><mxPoint x="540" y="294" /></Array></mxGeometry></mxCell>
+
+        <!-- alt return -->
+        <mxCell id="m6" value="silently dropped" style="html=1;endArrow=open;dashed=1;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="495" y="338" as="sourcePoint" /><mxPoint x="365" y="338" as="targetPoint" /></mxGeometry></mxCell>
+
+        <mxCell id="m7" value="onMessage callback(FlowMessage)" style="html=1;endArrow=block;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="505" y="372" as="sourcePoint" /><mxPoint x="635" y="372" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m8" value="syncFromIframe(payload.data)" style="html=1;endArrow=block;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="645" y="414" as="sourcePoint" /><mxPoint x="775" y="414" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m9" value="Apply config if present" style="html=1;endArrow=block;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="645" y="446" as="sourcePoint" /><mxPoint x="645" y="462" as="targetPoint" /><Array as="points"><mxPoint x="680" y="446" /><mxPoint x="680" y="462" /></Array></mxGeometry></mxCell>
+
+        <mxCell id="m10" value="node hierarchy changed" style="html=1;endArrow=block;fontSize=10;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="785" y="540" as="sourcePoint" /><mxPoint x="915" y="540" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- self messages on Core -->
+        <mxCell id="m11" value="flattenHierarchy() -&gt; Node[] with positions" style="html=1;endArrow=block;fontSize=9;fontFamily=Helvetica;startArrow=none;rounded=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="925" y="566" as="sourcePoint" /><mxPoint x="925" y="582" as="targetPoint" /><Array as="points"><mxPoint x="960" y="566" /><mxPoint x="960" y="582" /></Array></mxGeometry></mxCell>
+        <mxCell id="m12" value="deriveEdges() -&gt; Edge[] from parent-&gt;child" style="html=1;endArrow=block;fontSize=9;fontFamily=Helvetica;startArrow=none;rounded=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="925" y="596" as="sourcePoint" /><mxPoint x="925" y="612" as="targetPoint" /><Array as="points"><mxPoint x="960" y="596" /><mxPoint x="960" y="612" /></Array></mxGeometry></mxCell>
+        <mxCell id="m12b" value="computeAutoFitViewport()" style="html=1;endArrow=block;fontSize=9;fontFamily=Helvetica;startArrow=none;rounded=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="925" y="626" as="sourcePoint" /><mxPoint x="925" y="642" as="targetPoint" /><Array as="points"><mxPoint x="960" y="626" /><mxPoint x="960" y="642" /></Array></mxGeometry></mxCell>
+
+        <!-- par: render canvas -->
+        <mxCell id="m13" value="useInternalFlow() -&gt; { nodes, edges, viewport }" style="html=1;endArrow=block;fontSize=9;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="925" y="686" as="sourcePoint" /><mxPoint x="1055" y="686" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="m14" value="Render node graph, apply viewport" style="html=1;endArrow=block;fontSize=9;fontFamily=Helvetica;startArrow=none;rounded=1;strokeColor=#333333;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="1065" y="700" as="sourcePoint" /><mxPoint x="1065" y="712" as="targetPoint" /><Array as="points"><mxPoint x="1100" y="700" /><mxPoint x="1100" y="712" /></Array></mxGeometry></mxCell>
+        <!-- par: render editor -->
+        <mxCell id="m15" value="useEditor() -&gt; { mode, config, selection }" style="html=1;endArrow=block;fontSize=9;fontFamily=Helvetica;startArrow=none;rounded=0;strokeColor=#333333;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="925" y="742" as="sourcePoint" /><mxPoint x="1055" y="742" as="targetPoint" /></mxGeometry></mxCell>
+
+        <!-- ===== alt frame ===== -->
+        <mxCell id="alt_frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="340" y="318" width="190" height="40" as="geometry" /></mxCell>
+        <mxCell id="alt_tab" value="alt  Invalid origin or malformed payload" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=8;fontFamily=Helvetica;align=left;spacing=2;" vertex="1" parent="1"><mxGeometry x="340" y="318" width="170" height="14" as="geometry" /></mxCell>
+
+        <!-- ===== par frame ===== -->
+        <mxCell id="par_frame" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#9673a6;verticalAlign=top;" vertex="1" parent="1"><mxGeometry x="900" y="654" width="240" height="104" as="geometry" /></mxCell>
+        <mxCell id="par_tab" value="par  Render Canvas / Render Editor" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=8;fontFamily=Helvetica;align=left;spacing=2;" vertex="1" parent="1"><mxGeometry x="900" y="654" width="180" height="14" as="geometry" /></mxCell>
+        <mxCell id="par_divider" style="endArrow=none;html=1;dashed=1;dashPattern=4 4;strokeColor=#9673a6;" edge="1" parent="1"><mxGeometry relative="1" as="geometry"><mxPoint x="900" y="722" as="sourcePoint" /><mxPoint x="1140" y="722" as="targetPoint" /></mxGeometry></mxCell>
+        <mxCell id="par_lbl1" value="Render Canvas" style="text;html=1;fontSize=8;fontStyle=2;fontFamily=Helvetica;align=left;" vertex="1" parent="1"><mxGeometry x="905" y="668" width="100" height="12" as="geometry" /></mxCell>
+        <mxCell id="par_lbl2" value="Render Editor" style="text;html=1;fontSize=8;fontStyle=2;fontFamily=Helvetica;align=left;" vertex="1" parent="1"><mxGeometry x="905" y="726" width="100" height="12" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

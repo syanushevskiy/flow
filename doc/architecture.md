@@ -8,39 +8,9 @@
 
 ### High-Level System Diagram
 
-```plantuml
-@startuml
-skinparam rectangle {
-    RoundCorner 10
-}
+![System overview: host app, iframe boundary, and editor microfrontend](./diagrams/architecture-system-overview.drawio.svg)
 
-rectangle "Host Application (Parent Window)" {
-    [3rd-Party Banking App] as HostApp
-    [com.db.tws.xsight.flow.client\n//FlowProvider · FlowEditor · useFlow()//] as ClientLib
-    HostApp --> ClientLib
-}
-
-rectangle "Iframe Boundary (postMessage)" {
-    [<iframe src='/xsight-flow/'>] as IFrame
-}
-
-rectangle "Editor Microfrontend (Iframe)" {
-    [MessageReceiverService\n//Origin + Zod validation//] as MRS
-    [EditorProvider] as EditorProv
-    [Valtio Stores] as Stores
-    [com.db.tws.xsight.flow.core Transformations] as CoreTrans
-    [FlowCanvas + Toolbar + Sidebar] as UI
-    MRS --> EditorProv
-    EditorProv --> Stores
-    Stores --> CoreTrans
-    CoreTrans --> UI
-}
-
-ClientLib -down-> IFrame : FlowMessage
-IFrame -down-> MRS
-UI -up-> ClientLib : FlowEvent
-@enduml
-```
+> **Editable source:** [`architecture-system-overview.drawio`](./diagrams/architecture-system-overview.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ---
 
@@ -56,6 +26,9 @@ flow/
 │   ├── core/                  # Core domain models, types, pure transformation functions
 │   ├── components/            # Shared UI component library (shadcn/ui + Tailwind)
 │   ├── editor/                # Editor internals — stores, services, providers, UI components
+│   ├── flow-schema/           # Zod schemas — runtime validation of FlowData/FlowDocument
+│   ├── flow-fetch/            # HTTP loader — fetches + validates FlowData from a URL
+│   ├── valtio-logger/         # Dev-only logging utilities for valtio stores
 │   ├── flow-data-examples/       # Hardcoded FlowData examples for testing and playground
 │   └── playground/            # 3rd-party host app simulator
 ├── doc/
@@ -84,13 +57,13 @@ Pure TypeScript types and interfaces defining the communication contract between
 - **`FlowEventType`** — discriminated union of all event types.
 - **`HistoryEntry`** — shared type for undo/redo entries.
 - **`IFlowClient`** / **`IFlowEditorProps`** — contract interfaces for client implementations.
-- Depends only on `core` for type re-exports (`HierarchyNode`, `Viewport`, `FlowConfig`).
+- **Leaf package — depends on no other internal package.** It is the canonical home of the shared contract types (`HierarchyNode`, `Viewport`, `FlowConfig`, etc.); `core` and every other package import these types _from_ `api`, not the other way around.
 
 ### `packages/core` — Domain Logic (framework-agnostic)
 
-Framework-agnostic shared logic. Has **zero** React or UI dependencies.
+Framework-agnostic shared logic. Has **zero** React or UI dependencies. Depends on `api` for the shared contract types (`HierarchyNode`, `FlowConfig`, etc.).
 
-- Domain models and TypeScript types/interfaces (`HierarchyNode`, `FlowConfig`, etc.).
+- Pure transformation functions over the domain types defined in `api`.
 - **Node-to-Flow transformation** — pure functions that derive React Flow state from the node hierarchy:
   - `deriveEdges(hierarchy)` — generates `Edge[]` from parent→child relationships.
   - `flattenHierarchy(hierarchy)` — flattens the tree into `Node[]` with computed positions.
@@ -132,7 +105,7 @@ function Controls() {
 
 ### `packages/editor` — Editor Internals (iframe-side)
 
-The full editor runtime that runs inside the iframe. Depends on `api`, `core`, `components`, valtio, and zod.
+The full editor runtime that runs inside the iframe. Depends on `api`, `core`, `components`, `flow-schema`, `valtio-logger`, and valtio.
 
 - **Valtio stores** — domain-specific proxy state:
   - `flow.store.ts` — node hierarchy, derived React Flow state (nodes, edges, viewport).
@@ -179,6 +152,25 @@ Hardcoded `FlowData` examples for testing and playground use. Depends on `api` a
 - `minimalSingleNode` — 1 "regular" node (simplest possible flow).
 - `allExamples` — array of all examples with `name`, `description`, and `data: FlowData`.
 
+### `packages/flow-schema` — Runtime Validation Schemas
+
+Zod schemas that validate `FlowData` / `FlowDocument` shapes at runtime — the single source of truth shared by the postMessage transport (`editor`) and the HTTP loader (`flow-fetch`). Depends on `core` and `api`.
+
+- `flowDocumentSchema` / related schemas — runtime guards mirroring the `api` type contract.
+- Consumed by `editor`'s `ValidationService` and by `flow-fetch`.
+
+### `packages/flow-fetch` — HTTP FlowData Loader
+
+A small host-side helper that fetches `FlowData` from a URL and validates it with `flow-schema` before handing it to the editor. Depends on `api` and `flow-schema`.
+
+- Used by the `playground` to demonstrate server-side flow loading (`server-fetch` feature).
+
+### `packages/valtio-logger` — Store Logging Utilities
+
+Dev-only logging utilities for valtio stores (per-store toggles, microtask-batched change logging, a `window` console API). Has no internal package dependencies (depends on `valtio`; `valtio-plugin` is an optional peer). Depends on no other internal package.
+
+- Wired into the `editor` stores for debugging; not part of the runtime data path.
+
 ### `apps/main` — Iframe Editor App
 
 The editor application that runs inside the iframe. Composes `com.db.tws.xsight.flow.editor` and `com.db.tws.xsight.flow.components`.
@@ -200,41 +192,18 @@ Simulates a 3rd-party host application embedding the flow editor.
 
 ## Dependency Graph
 
-```plantuml
-@startuml
-skinparam package {
-    RoundCorner 10
-}
+![Flow package dependency graph](./diagrams/flow-dependency-graph.drawio.svg)
 
-rectangle "com.db.tws.xsight.flow.core\n//leaf — no deps//" as Core
-rectangle "com.db.tws.xsight.flow.api\n//types only//" as API
-rectangle "com.db.tws.xsight.flow.client\n//host-side library//" as Client
-rectangle "com.db.tws.xsight.flow.editor\n//iframe-side internals//" as Editor
-rectangle "com.db.tws.xsight.flow.components\n//UI library//" as Components
-rectangle "com.db.tws.xsight.flow.data-examples\n//example payloads//" as Examples
-rectangle "com.db.tws.xsight.flow.playground\n//host simulator//" as Playground
-rectangle "apps/main\n//iframe editor app//" as Main
-
-Core <-- API
-Core <-- Components
-API <-- Client
-API <-- Editor
-API <-- Examples
-Components <-- Editor
-Client <-- Playground
-Examples <-- Playground
-Editor <-- Main
-Components <-- Main
-@enduml
-```
+> **Editable source:** [`flow-dependency-graph.drawio`](./diagrams/flow-dependency-graph.drawio) — open in [diagrams.net](https://app.diagrams.net) / the VS Code draw.io extension, or paste into a Confluence **draw.io** macro via **Extras → Edit Diagram…**. The `.drawio.svg` above renders inline _and_ is itself editable in draw.io. Arrow `A → B` reads "A depends on B".
 
 Key rules:
 
-- `core` is a leaf dependency — it depends on no other internal packages.
-- `api` depends only on `core` and has zero runtime code.
+- `api` is the leaf dependency — it has zero runtime code and depends on no other internal package. It is the canonical home of the shared contract types.
+- `core` depends only on `api` (for the contract types) and has zero React/UI dependencies.
 - `client` is the host-side library — depends on `api` and `core` only.
-- `editor` is the iframe-side runtime — absorbs stores, services, and internal hooks.
-- `components` depends only on `core`.
+- `editor` is the iframe-side runtime — depends on `api`, `core`, `components`, `flow-schema`, and `valtio-logger`.
+- `components` depends on `api` and `core`.
+- `flow-schema` depends on `core` and `api`; `flow-fetch` depends on `api` and `flow-schema`; `valtio-logger` has no internal dependencies.
 - **Circular dependencies are prohibited.**
 - `client` and `editor` never depend on each other — this is the microfrontend boundary.
 
@@ -282,50 +251,15 @@ type FlowEventType =
 
 ### Host App → Iframe Editor
 
-```plantuml
-@startuml
-participant "Host App" as Host
-participant "FlowProvider" as FP
-participant "MessageReceiverService" as MRS
-participant "EditorProvider" as EP
-participant "Valtio Stores" as Store
-participant "com.db.tws.xsight.flow.core" as Core
-participant "FlowCanvas + Editor" as UI
+![Sequence: host app sends FlowData through to the editor stores and canvas](./diagrams/architecture-sequence-data-load.drawio.svg)
 
-Host -> FP : sendFlowData(data, config)
-FP -> MRS : postMessage(FlowMessage)
-MRS -> MRS : Validate origin + Zod schema
-MRS -> EP : onMessage(FlowMessage)
-EP -> Store : setFlowData(data)
-Store -> Core : deriveFlowState(hierarchy)
-Core --> Store : { nodes, edges, viewport }
-Store --> UI : Reactive render
-@enduml
-```
+> **Editable source:** [`architecture-sequence-data-load.drawio`](./diagrams/architecture-sequence-data-load.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ### Iframe Editor → Host App
 
-```plantuml
-@startuml
-participant "User" as User
-participant "FlowCanvas" as UI
-participant "Valtio Store" as Store
-participant "MessageReceiverService" as MRS
-participant "FlowProvider" as FP
-participant "Host App" as Host
+![Sequence: user interaction fans out to internal re-render and external host event](./diagrams/architecture-event-flow.drawio.svg)
 
-User -> UI : Interact (select, delete, move)
-UI -> Store : Store action
-
-par Internal
-    Store --> UI : Re-derive & re-render
-else External
-    Store -> MRS : sendEvent(FlowEvent)
-    MRS -> FP : parent.postMessage(FlowEvent)
-    FP --> Host : useFlow().lastEvent updates
-end
-@enduml
-```
+> **Editable source:** [`architecture-event-flow.drawio`](./diagrams/architecture-event-flow.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 ---
 
@@ -365,22 +299,9 @@ The single sync action `syncFromIframe` reads `getActiveFlowConfigDefaults()` pe
 
 Theming uses **CSS custom properties** consumed by Tailwind CSS v4, following the shadcn/ui convention.
 
-```plantuml
-@startuml
-skinparam rectangle {
-    RoundCorner 10
-}
+![Theme cascade: globals.css to Tailwind theme to components, with ThemeProvider toggling dark mode](./diagrams/architecture-theme-cascade.drawio.svg)
 
-rectangle "globals.css\n//:root { --background, --primary, ... }\n.dark { --background, --primary, ... }//" as A
-rectangle "Tailwind @theme\n//--color-background: hsl(var(--background))//" as B
-rectangle "Components\n//className='bg-background text-primary'//" as C
-rectangle "ThemeProvider\n//Toggles .dark class on <html>//" as D
-
-A --> B
-B --> C
-D --> A
-@enduml
-```
+> **Editable source:** [`architecture-theme-cascade.drawio`](./diagrams/architecture-theme-cascade.drawio) — open in draw.io / paste into a Confluence **draw.io** macro (Extras → Edit Diagram…).
 
 `ThemeProvider` manages theme switching via CSS classes on `<html>`.
 

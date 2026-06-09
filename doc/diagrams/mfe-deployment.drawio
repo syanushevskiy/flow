@@ -1,0 +1,39 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Deployment" id="mfe-deployment">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="430" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flow — Deployment Architecture" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="grp_prod" value="Production" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8f8f8;strokeColor=#cccccc;dashed=1;verticalAlign=top;align=left;fontSize=11;fontStyle=1;spacingLeft=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="64" width="820" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_dev" value="Development" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8f8f8;strokeColor=#cccccc;dashed=1;verticalAlign=top;align=left;fontSize=11;fontStyle=1;spacingLeft=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="240" width="820" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_prod" value="iframe src='/xsight-flow/'" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="HostProd" target="EditorProd"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_dev" value="iframe src='localhost:5773/xsight-flow/'" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;fontSize=10;" edge="1" parent="1" source="HostDev" target="EditorDev"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="HostProd" value="&lt;b&gt;Host Banking App&lt;/b&gt;&lt;br&gt;imports com.db.tws.xsight.flow.client from npm registry" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="90" y="104" width="280" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="EditorProd" value="&lt;b&gt;Editor App&lt;/b&gt;&lt;br&gt;Static assets at /xsight-flow/" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="530" y="104" width="280" height="72" as="geometry" />
+        </mxCell>
+
+        <mxCell id="HostDev" value="&lt;b&gt;Playground&lt;/b&gt;&lt;br&gt;localhost:5774" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="90" y="284" width="280" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="EditorDev" value="&lt;b&gt;Editor App&lt;/b&gt;&lt;br&gt;localhost:5773" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="530" y="284" width="280" height="64" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

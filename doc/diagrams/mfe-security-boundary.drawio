@@ -1,0 +1,50 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="Security Boundary" id="mfe-security-boundary">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1060" pageHeight="320" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="Flow — Security Boundary" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="30" y="16" width="600" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="grp_host" value="Host Side" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8f8f8;strokeColor=#cccccc;dashed=1;verticalAlign=top;align=left;fontSize=11;fontStyle=1;spacingLeft=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="30" y="70" width="320" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_boundary" value="Boundary" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8f8f8;strokeColor=#cccccc;dashed=1;verticalAlign=top;align=left;fontSize=11;fontStyle=1;spacingLeft=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="390" y="70" width="240" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="grp_iframe" value="Iframe Side" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8f8f8;strokeColor=#cccccc;dashed=1;verticalAlign=top;align=left;fontSize=11;fontStyle=1;spacingLeft=8;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="670" y="70" width="360" height="220" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e_h_fp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="1" source="H" target="FP"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_fp_pm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="1" source="FP" target="PM"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_pm_mrs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="1" source="PM" target="MRS"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_mrs_ed" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;exitX=1;exitY=0.35;entryX=0;entryY=0.35;" edge="1" parent="1" source="MRS" target="ED"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_ed_pm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.7;entryX=1;entryY=0.7;" edge="1" parent="1" source="ED" target="PM"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_pm_fp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.7;entryX=1;entryY=0.7;" edge="1" parent="1" source="PM" target="FP"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_fp_h" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;dashed=1;exitX=0;exitY=0.7;entryX=1;entryY=0.7;" edge="1" parent="1" source="FP" target="H"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="H" value="&lt;b&gt;Host App&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="50" y="130" width="130" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="FP" value="&lt;b&gt;FlowProvider&lt;/b&gt;&lt;br&gt;Origin validation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="200" y="130" width="130" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="PM" value="&lt;b&gt;postMessage&lt;/b&gt;&lt;br&gt;Browser-enforced origin isolation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="410" y="130" width="200" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="MRS" value="&lt;b&gt;MessageReceiverService&lt;/b&gt;&lt;br&gt;Origin validation + Zod schema validation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="690" y="130" width="170" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="ED" value="&lt;b&gt;Editor Runtime&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="880" y="130" width="130" height="100" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
