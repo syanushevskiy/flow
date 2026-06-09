@@ -16,8 +16,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-echo "› freeing ports 5773 / 5774…"
-lsof -ti:5773,5774 2>/dev/null | xargs kill -9 2>/dev/null || true
+echo "› freeing ports 5773 / 5774 (dev servers) and 9323 (HTML report)…"
+# 5773/5774: a wedged or stale dev server. 9323: a leftover Playwright HTML
+# report server from a prior run — it lingers at 0% CPU holding the port and,
+# overlapping a new run, clutters the machine into a wedge.
+lsof -ti:5773,5774,9323 2>/dev/null | xargs kill -9 2>/dev/null || true
 
 echo "› clearing Vite caches…"
 find . -type d -name ".vite" -path "*/node_modules/*" -prune -exec rm -rf {} + 2>/dev/null || true
