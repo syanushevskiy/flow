@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   FlowEdge,
   FixedLayoutNode,
@@ -105,7 +105,7 @@ describe("flow.store", () => {
     it("uses layout nodes as-is when kind=layout", () => {
       const data: FlowData = {
         kind: "layout",
-        nodes: [makeNode("a", { position: { x: 10, y: 20 } })],
+        nodes: [makeNode("a", { position: { x: 10, y: 20 } }), makeNode("b")],
         edges: [makeEdge("e1", "a", "b")],
         viewport: { x: 5, y: 5, zoom: 2 },
       };
@@ -115,6 +115,37 @@ describe("flow.store", () => {
       expect(flowState.nodes[0].position).toEqual({ x: 10, y: 20 });
       expect(flowState.edges).toEqual([makeEdge("e1", "a", "b")]);
       expect(flowState.viewport).toEqual({ x: 5, y: 5, zoom: 2 });
+    });
+
+    it("drops edges referencing a missing node and warns (both layout and hierarchy)", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      try {
+        // hierarchy kind: valid edge kept, dangling edge (target "Stop") dropped
+        setFlowData({
+          kind: "hierarchy",
+          nodes: [
+            { id: "a", type: "regular", title: "A", data: {} },
+            { id: "b", type: "regular", title: "B", data: {} },
+          ],
+          edges: [makeEdge("good", "a", "b"), makeEdge("bad", "b", "Stop")],
+        });
+        expect(flowState.edges.map((e) => e.id)).toEqual(["good"]);
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(warn.mock.calls[0][0]).toContain("bad");
+        expect(warn.mock.calls[0][0]).toContain("Stop");
+
+        // layout kind: dangling source is dropped too
+        warn.mockClear();
+        setFlowData({
+          kind: "layout",
+          nodes: [makeNode("a")],
+          edges: [makeEdge("ghost", "missing", "a")],
+        });
+        expect(flowState.edges).toEqual([]);
+        expect(warn).toHaveBeenCalledTimes(1);
+      } finally {
+        warn.mockRestore();
+      }
     });
 
     it("layout: defaults edges to [] and viewport to identity when omitted", () => {

@@ -7,6 +7,7 @@ import { fullRestore } from "./examples/full-restore";
 import { minimalSingleNode } from "./examples/minimal-single-node";
 import { runningWorkflow } from "./examples/running-workflow";
 import { complexWorkflow } from "./examples/complex-workflow";
+import { reflector } from "./examples/reflector";
 import { complexSubflow } from "./examples/complex-subflow";
 import { stressTest } from "./examples/stress-test";
 import { stressTestOrgChart } from "./examples/stress-test-org-chart";
@@ -26,6 +27,7 @@ export {
   minimalSingleNode,
   runningWorkflow,
   complexWorkflow,
+  reflector,
   complexSubflow,
   stressTest,
   stressTestOrgChart,
@@ -41,6 +43,7 @@ export {
 
 export const allExamples = [
   complexWorkflow,
+  reflector,
   orgChart,
   workflowWithEdges,
   fullRestore,

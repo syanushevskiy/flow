@@ -9,7 +9,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import {
-  nodeTypes,
+  nodeTypesWithFallback,
   edgeTypes,
   NodeActionContext,
   HandleOrientationContext,
@@ -95,7 +95,7 @@ function FlowCanvasInner() {
                   nodes={nodes}
                   edges={edges}
                   defaultViewport={viewport}
-                  nodeTypes={nodeTypes}
+                  nodeTypes={nodeTypesWithFallback}
                   edgeTypes={edgeTypes}
                   defaultEdgeOptions={{ type: "animated" }}
                   onSelectionChange={onSelectionChange}

@@ -7,7 +7,12 @@ import type {
   HierarchyNode,
   FlowData,
 } from "com.db.tws.xsight.flow.api";
-import { deriveFlowState, enrichNodeData, type EdgeRoutingData } from "com.db.tws.xsight.flow.core";
+import {
+  deriveFlowState,
+  enrichNodeData,
+  pruneDanglingEdges,
+  type EdgeRoutingData,
+} from "com.db.tws.xsight.flow.core";
 import {
   applyNodeChanges as rfApplyNodeChanges,
   applyEdgeChanges as rfApplyEdgeChanges,
@@ -136,10 +141,33 @@ export function setHierarchy(hierarchy: HierarchyNode[]) {
 }
 
 /**
+ * Drops edges whose `source` or `target` references a node that does not
+ * exist in `nodes`, warning once per dropped edge. A dangling edge is a data
+ * error in the incoming payload — ELK throws when an edge names a missing
+ * node — so we keep the layout alive by ignoring it and make the bad data
+ * visible in the console rather than failing silently. Returns the kept edges.
+ */
+function acceptEdges(nodes: readonly { id: string }[], edges: readonly FlowEdge[]): FlowEdge[] {
+  const { valid, dropped } = pruneDanglingEdges(nodes, edges);
+  for (const { edge, missing } of dropped) {
+    const detail = missing
+      .map((endpoint) => `${endpoint} "${endpoint === "source" ? edge.source : edge.target}"`)
+      .join(" and ");
+    console.warn(
+      `[Flow] Ignoring edge "${edge.id}": ${detail} references a node that does not exist.`,
+    );
+  }
+  return valid;
+}
+
+/**
  * Sets flow state from a FlowData payload.
  * - `layout` kind: positioned nodes are used as-is.
  * - `hierarchy` kind: positions, edges, and viewport are derived from the tree
  *   (explicit `edges` / `viewport` override the derived values).
+ *
+ * Edges referencing a missing node are pruned (and warned about) so a bad
+ * edge can't take down the layout — see {@link acceptEdges}.
  */
 export function setFlowData(flowData: FlowData) {
   if (flowData.kind === "layout") {
@@ -147,7 +175,7 @@ export function setFlowData(flowData: FlowData) {
       ...n,
       data: enrichNodeData(n),
     }));
-    flowState.edges = flowData.edges ?? [];
+    flowState.edges = acceptEdges(flowState.nodes, flowData.edges ?? []);
     flowState.viewport = flowData.viewport ?? { x: 0, y: 0, zoom: 1 };
     capturePristine();
     return;
@@ -155,7 +183,7 @@ export function setFlowData(flowData: FlowData) {
 
   const derived = deriveFlowState(flowData.nodes);
   flowState.nodes = derived.nodes;
-  flowState.edges = flowData.edges ?? derived.edges;
+  flowState.edges = acceptEdges(flowState.nodes, flowData.edges ?? derived.edges);
   flowState.viewport = flowData.viewport ?? derived.viewport;
   capturePristine();
 }

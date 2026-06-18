@@ -112,3 +112,28 @@ export const nodeTypes = {
   "failed-inset": FailedInsetNode,
   subflow: SubflowNode,
 } as const;
+
+/**
+ * `nodeTypes` for `<ReactFlow nodeTypes={…}>` with a graceful fallback: any
+ * node whose `type` has no registered renderer — a host-specific type like
+ * `"jdbc-data-pump"`, or a node with no `type` at all (React Flow looks that
+ * up as `"default"`) — resolves to {@link RegularNode} instead of React
+ * Flow's bare, unstyled default box (which would also log error 003).
+ *
+ * Implemented as a Proxy because React Flow resolves the renderer per node
+ * via a direct `nodeTypes[node.type]` index at render time (see
+ * `NodeWrapper` in @xyflow/react). The `get` trap only intercepts that
+ * lookup; it does NOT enumerate keys, so React Flow's dev-mode
+ * type-change warning (`Object.keys(nodeTypes)`) still sees only the real
+ * registered types. Crucially, `node.type` itself is left untouched in the
+ * store, so the original host type round-trips back unchanged in
+ * `NODE_UPDATED` and keeps its `react-flow__node-<type>` wrapper class.
+ */
+export const nodeTypesWithFallback: typeof nodeTypes = new Proxy(nodeTypes, {
+  get(target, key: string | symbol) {
+    if (key in target) return Reflect.get(target, key);
+    // Unregistered string type (or React Flow's "default") → regular node.
+    // Non-string keys (symbols React internals may probe) pass through.
+    return typeof key === "string" ? RegularNode : undefined;
+  },
+}) as typeof nodeTypes;

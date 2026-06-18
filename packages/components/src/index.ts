@@ -168,6 +168,7 @@ export {
   computeRingBounds,
   createFlowNode,
   nodeTypes,
+  nodeTypesWithFallback,
 } from "./components/flow-nodes";
 export type {
   BaseNodeProps,

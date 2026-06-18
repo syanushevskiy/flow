@@ -4,6 +4,12 @@ export { computeAutoFitViewport } from "./compute-viewport";
 export { deriveFlowState } from "./derive-flow-state";
 export { enrichNodeData } from "./enrich-node-data";
 export {
+  pruneDanglingEdges,
+  type PrunedEdges,
+  type DroppedEdge,
+  type DanglingEndpoint,
+} from "./prune-dangling-edges";
+export {
   applyElkLayout,
   setElkWorkerFactory,
   MIN_NODE_SPACING,
