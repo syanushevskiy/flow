@@ -158,6 +158,9 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
         nodeId={nodeId}
         variant={variant}
         className={cn(
+          // `group/node` lets the per-node appendix toggle reveal on node
+          // hover via `group-hover/node:` without affecting any other group.
+          "group/node",
           className,
           // A side appendix or an outer (non-inset) ring renders beyond the
           // node box, so it must not be clipped.
@@ -181,11 +184,17 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
 
         <NodeFold onClose={onClose} />
 
-        {/* Per-node appendix toggle in the top-left corner (opposite the NodeFold close).
-            Renders nothing when AppendixContext.onToggle is undefined (read-only contexts). */}
-        <div className="absolute left-1 top-1 z-10">
-          <NodeAppendixToggle nodeId={nodeId} />
-        </div>
+        {/* Per-node appendix toggle in the top-left corner (opposite the NodeFold
+            close). Rendered only when the node actually has appendix content to
+            reveal — no point offering a toggle that would show nothing — and
+            nothing at all in read-only contexts (AppendixContext without
+            onToggle). It stays dim until the node is hovered/focused or
+            selected. */}
+        {appendixContent !== null && (
+          <div className="absolute left-1 top-1 z-10">
+            <NodeAppendixToggle nodeId={nodeId} className={selected ? "opacity-100" : undefined} />
+          </div>
+        )}
 
         {title && (
           <NodeHeader

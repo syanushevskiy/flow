@@ -15,7 +15,23 @@ describe("NodeAppendixToggle", () => {
         <NodeAppendixToggle nodeId="n1" />
       </AppendixContext.Provider>,
     );
-    expect(screen.getByRole("button", { name: "Toggle appendix" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show this node's details" })).toBeInTheDocument();
+  });
+
+  it("uses a plain-language, state-aware label", () => {
+    const { rerender } = render(
+      <AppendixContext.Provider value={{ enabledFor: () => false, onToggle: vi.fn() }}>
+        <NodeAppendixToggle nodeId="n1" />
+      </AppendixContext.Provider>,
+    );
+    // Off → invites showing; on → invites hiding. No internal "appendix" jargon.
+    expect(screen.getByRole("button", { name: "Show this node's details" })).toBeInTheDocument();
+    rerender(
+      <AppendixContext.Provider value={{ enabledFor: () => true, onToggle: vi.fn() }}>
+        <NodeAppendixToggle nodeId="n1" />
+      </AppendixContext.Provider>,
+    );
+    expect(screen.getByRole("button", { name: "Hide this node's details" })).toBeInTheDocument();
   });
 
   it("aria-pressed reflects enabledFor result", () => {
@@ -36,6 +52,22 @@ describe("NodeAppendixToggle", () => {
     );
     fireEvent.click(screen.getByRole("button"));
     expect(onToggle).toHaveBeenCalledWith("n1");
+  });
+
+  it("stops the click from bubbling to the node (so it never selects it)", () => {
+    // React Flow selects a node from a click that reaches the node element;
+    // selection opens the Properties drawer. The toggle must swallow its own
+    // click so only the appendix flips.
+    const nodeClick = vi.fn();
+    render(
+      <div onClick={nodeClick}>
+        <AppendixContext.Provider value={{ enabledFor: () => false, onToggle: vi.fn() }}>
+          <NodeAppendixToggle nodeId="n1" />
+        </AppendixContext.Provider>
+      </div>,
+    );
+    fireEvent.click(screen.getByTestId("node-appendix-toggle-n1"));
+    expect(nodeClick).not.toHaveBeenCalled();
   });
 
   it("data-testid lets e2e find a specific node's toggle", () => {

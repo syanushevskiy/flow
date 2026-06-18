@@ -16,6 +16,13 @@ Feature: Per-node appendix toggle and structured-data rows
     When I click the per-node appendix toggle for node "start"
     Then exactly 1 node appendix should be visible
 
+  Scenario: The appendix toggle shows the appendix without opening the Properties drawer
+    When I select the "Workflow with Edges" example from the dropdown
+    And I click the "Send" button
+    And I click the per-node appendix toggle for node "start"
+    Then exactly 1 node appendix should be visible
+    And the properties drawer should be closed
+
   Scenario: Per-node override beats the global toggle (override hide)
     When I select the "Workflow with Edges" example from the dropdown
     And I click the "Send" button
