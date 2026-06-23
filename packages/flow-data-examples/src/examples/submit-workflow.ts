@@ -11,7 +11,6 @@ export const submitWorkflow: FlowDataExample = {
   description:
     "3-stage pipeline shown in submit mode. Each node exposes Submit and Monitor buttons for execution-time control.",
   data: {
-    kind: "hierarchy",
     mode: "submit",
     nodes: [
       {

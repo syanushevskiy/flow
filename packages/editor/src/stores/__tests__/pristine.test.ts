@@ -17,16 +17,15 @@ beforeEach(() => {
 });
 
 const seed: FlowData = {
-  kind: "layout",
   nodes: [
-    { id: "a", type: "regular", title: "A", position: { x: 0, y: 0 }, data: { title: "A" } },
-    { id: "b", type: "regular", title: "B", position: { x: 100, y: 0 }, data: { title: "B" } },
+    { id: "a", type: "regular", title: "A", data: { title: "A" } },
+    { id: "b", type: "regular", title: "B", data: { title: "B" } },
   ],
   edges: [{ id: "a->b", source: "a", target: "b" }],
 };
 
 describe("pristine snapshot + restorePristine", () => {
-  it("captures pristine on setFlowData (layout kind)", () => {
+  it("captures pristine on setFlowData", () => {
     setFlowData(seed);
     expect(flowState.pristine).not.toBeNull();
     expect(flowState.pristine?.nodes).toHaveLength(2);
@@ -42,10 +41,10 @@ describe("pristine snapshot + restorePristine", () => {
     expect(flowState.pristine?.nodes).toHaveLength(2);
   });
 
-  it("captures pristine on setFlowData (hierarchy kind)", () => {
+  it("captures pristine on setFlowData with a single node and no edges", () => {
     setFlowData({
-      kind: "hierarchy",
       nodes: [{ id: "h1", type: "regular", title: "H1", data: {} }],
+      edges: [],
     });
     expect(flowState.pristine).not.toBeNull();
   });
@@ -88,7 +87,9 @@ describe("pristine snapshot + restorePristine", () => {
     restorePristine();
 
     expect(flowState.nodes).toHaveLength(2);
-    expect(flowState.nodes.find((n) => n.id === "a")?.position).toEqual({ x: 0, y: 0 });
+    // Positions are derived by the layout engine, not carried in the payload,
+    // so we assert the restored node has a position rather than a fixed value.
+    expect(flowState.nodes.find((n) => n.id === "a")?.position).toBeDefined();
     expect(flowState.edges).toHaveLength(1);
     expect(getIsDirty(flowState)).toBe(false);
   });

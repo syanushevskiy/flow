@@ -5,8 +5,8 @@ import { fetchFlow, FlowFetchError, basicAuth } from "../index";
 /** Minimal valid envelope used across happy-path tests. */
 const validDoc: FlowDocument = {
   data: {
-    kind: "hierarchy",
     nodes: [{ id: "root", type: "regular", title: "Root", data: {} }],
+    edges: [],
   },
 };
 
@@ -27,7 +27,6 @@ describe("fetchFlow", () => {
   it("returns the parsed FlowDocument on a 200 response with a valid body", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse(validDoc));
     const doc = await fetchFlow({ url: "https://example.test/flow", fetch: fetchImpl });
-    expect(doc.data.kind).toBe("hierarchy");
     expect(doc.data.nodes[0].id).toBe("root");
   });
 
@@ -92,9 +91,7 @@ describe("fetchFlow", () => {
   });
 
   it("throws FlowFetchError(validation) when the response does not match the FlowDocument schema", async () => {
-    const fetchImpl = vi
-      .fn()
-      .mockResolvedValue(jsonResponse({ data: { kind: "bogus", nodes: [] } }));
+    const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({ data: { nodes: [{ id: "x" }] } }));
     const err = await fetchFlow({ url: "https://x", fetch: fetchImpl }).catch((e) => e);
     expect(err).toBeInstanceOf(FlowFetchError);
     expect((err as FlowFetchError).kind).toBe("validation");

@@ -6,39 +6,28 @@ import { flowDocumentSchema } from "../flow-document.schema";
  * positive sweep ("every shipped example is a valid FlowDocument")
  * lives in `flow-data-examples` so this package keeps zero workspace
  * deps beyond `core`.
+ *
+ * Each negative case supplies a valid `edges: []` so the asserted defect
+ * is the *only* reason the document is rejected — `edges` is required, so
+ * omitting it would mask the field under test.
  */
 describe("flowDocumentSchema (negative cases)", () => {
-  it("accepts a minimal hierarchy document", () => {
+  it("accepts a minimal flow document", () => {
     expect(
       flowDocumentSchema.safeParse({
-        data: { kind: "hierarchy", nodes: [{ id: "a", type: "regular", title: "A", data: {} }] },
+        data: { nodes: [{ id: "a", type: "regular", title: "A", data: {} }], edges: [] },
       }).success,
     ).toBe(true);
   });
 
-  it("accepts a minimal layout document", () => {
-    expect(
-      flowDocumentSchema.safeParse({
-        data: {
-          kind: "layout",
-          nodes: [
-            {
-              id: "a",
-              type: "regular",
-              title: "A",
-              position: { x: 0, y: 0 },
-              data: {},
-            },
-          ],
-        },
-      }).success,
-    ).toBe(true);
+  it("rejects data missing the required edges array", () => {
+    expect(flowDocumentSchema.safeParse({ data: { nodes: [] } }).success).toBe(false);
   });
 
   it("rejects a non-string title", () => {
     expect(
       flowDocumentSchema.safeParse({
-        data: { kind: "hierarchy", nodes: [{ id: "a", type: "regular", title: 123, data: {} }] },
+        data: { nodes: [{ id: "a", type: "regular", title: 123, data: {} }], edges: [] },
       }).success,
     ).toBe(false);
   });
@@ -47,8 +36,8 @@ describe("flowDocumentSchema (negative cases)", () => {
     expect(
       flowDocumentSchema.safeParse({
         data: {
-          kind: "hierarchy",
           nodes: [{ id: "a", type: "regular", title: "A", status: 1, data: {} }],
+          edges: [],
         },
       }).success,
     ).toBe(false);
@@ -58,41 +47,35 @@ describe("flowDocumentSchema (negative cases)", () => {
     expect(
       flowDocumentSchema.safeParse({
         data: {
-          kind: "hierarchy",
           nodes: [{ id: "a", type: "regular", title: "A", subTitle: 1, data: {} }],
+          edges: [],
         },
       }).success,
     ).toBe(false);
     expect(
       flowDocumentSchema.safeParse({
         data: {
-          kind: "hierarchy",
           nodes: [{ id: "a", type: "regular", title: "A", description: 1, data: {} }],
+          edges: [],
         },
       }).success,
     ).toBe(false);
-  });
-
-  it("rejects an unknown kind", () => {
-    expect(flowDocumentSchema.safeParse({ data: { kind: "bogus", nodes: [] } }).success).toBe(
-      false,
-    );
   });
 
   it("rejects a non-record data field", () => {
     expect(
       flowDocumentSchema.safeParse({
-        data: { kind: "hierarchy", nodes: [{ id: "a", type: "regular", title: "A", data: 5 }] },
+        data: { nodes: [{ id: "a", type: "regular", title: "A", data: 5 }], edges: [] },
       }).success,
     ).toBe(false);
   });
 
-  it("rejects a malformed hierarchy node (missing title)", () => {
+  it("rejects a malformed node (missing title)", () => {
     expect(
       flowDocumentSchema.safeParse({
         data: {
-          kind: "hierarchy",
           nodes: [{ id: "b", type: "regular" /* missing title */, data: {} }],
+          edges: [],
         },
       }).success,
     ).toBe(false);
@@ -102,8 +85,8 @@ describe("flowDocumentSchema (negative cases)", () => {
     expect(
       flowDocumentSchema.safeParse({
         data: {
-          kind: "hierarchy",
           nodes: [],
+          edges: [],
           viewport: { x: "0", y: 0, zoom: 1 },
         },
       }).success,

@@ -79,7 +79,6 @@ describe("useFlowMessaging", () => {
     const { result } = renderHook(() => useFlowMessaging());
     expect(() =>
       result.current.sendFlowData({
-        kind: "layout",
         nodes: [],
         edges: [],
         viewport: { x: 0, y: 0, zoom: 1 },
@@ -96,7 +95,6 @@ describe("useFlowMessaging", () => {
       fakeIframe;
 
     result.current.sendFlowData({
-      kind: "layout",
       nodes: [],
       edges: [],
       viewport: { x: 0, y: 0, zoom: 1 },
@@ -115,7 +113,6 @@ describe("useFlowMessaging", () => {
       fakeIframe;
 
     result.current.sendFlowData({
-      kind: "layout",
       nodes: [],
       edges: [],
       viewport: { x: 0, y: 0, zoom: 1 },

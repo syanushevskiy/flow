@@ -26,10 +26,8 @@ green.
 ```
 src/main/kotlin/com/db/tws/xsight/flow/api/
   FlowDocument.kt        — { data, config? } envelope
-  FlowData.kt            — sealed interface with `kind` discriminator
-  HierarchyFlowData.kt   — kind="hierarchy" subtype
-  LayoutFlowData.kt      — kind="layout" subtype
-  FlowNode.kt            — FlowNodeBase interface, NodePosition, HierarchyNode, FixedLayoutNode
+  FlowData.kt            — flat graph: nodes + edges (+ optional viewport, mode)
+  FlowNode.kt            — FlowNodeBase interface, FlowNode
   FlowNodeStatus.kt      — value class wrapping the status string
   FlowEdge.kt            — FlowEdge
   FlowNodeAction.kt      — FlowNodeAction
@@ -85,8 +83,6 @@ The TypeScript client relies on three Json options being set:
 - `explicitNulls = false` — required so `config = null` is omitted, not emitted as `"config":null`.
 - `ignoreUnknownKeys = true` — strongly recommended so the server tolerates schema additions made by the editor in newer versions.
 
-The `kind` discriminator is set per-type via `@JsonClassDiscriminator("kind")` on `FlowData`, so the global `classDiscriminator` doesn't need to be touched.
-
 ```kotlin
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -121,10 +117,11 @@ fun Application.flowRoutes() {
         get("/api/flow") {
             call.respond(
                 FlowDocument(
-                    data = HierarchyFlowData(
+                    data = FlowData(
                         nodes = listOf(
-                            HierarchyNode(id = "a", type = "regular", title = "Start"),
+                            FlowNode(id = "a", type = "regular", title = "Start"),
                         ),
+                        edges = emptyList(),
                     ),
                 ),
             )
@@ -138,33 +135,34 @@ The response body is exactly:
 ```json
 {
   "data": {
-    "kind": "hierarchy",
-    "nodes": [{ "id": "a", "type": "regular", "title": "Start", "data": {} }]
+    "nodes": [{ "id": "a", "type": "regular", "title": "Start", "data": {} }],
+    "edges": []
   }
 }
 ```
 
-### 5. Realistic handler — hierarchy with mode + config
+### 5. Realistic handler — nodes + edges with mode + config
 
 ```kotlin
 get("/api/flow") {
     call.respond(
         FlowDocument(
-            data = HierarchyFlowData(
+            data = FlowData(
                 nodes = listOf(
-                    HierarchyNode(
+                    FlowNode(
                         id = "start",
                         type = "initiation",
                         title = "Trigger",
                         status = FlowNodeStatus.SUCCESS,
-                        children = listOf(
-                            HierarchyNode(
-                                id = "validate",
-                                type = "regular",
-                                title = "Validate",
-                            ),
-                        ),
                     ),
+                    FlowNode(
+                        id = "validate",
+                        type = "regular",
+                        title = "Validate",
+                    ),
+                ),
+                edges = listOf(
+                    FlowEdge(id = "start-validate", source = "start", target = "validate"),
                 ),
                 mode = FlowMode.EDIT,
             ),
@@ -174,20 +172,8 @@ get("/api/flow") {
 }
 ```
 
-### 6. Layout variant — explicit positions and edges
-
-```kotlin
-FlowDocument(
-    data = LayoutFlowData(
-        nodes = listOf(
-            FixedLayoutNode(id = "a", type = "regular", title = "A", position = NodePosition(0.0, 0.0)),
-            FixedLayoutNode(id = "b", type = "regular", title = "B", position = NodePosition(250.0, 0.0)),
-        ),
-        edges = listOf(FlowEdge(id = "a-b", source = "a", target = "b")),
-        viewport = Viewport(0.0, 0.0, 1.0),
-    ),
-)
-```
+The editor lays the nodes out from the `edges` — the host never supplies
+coordinates.
 
 ## Drift detection
 
@@ -212,8 +198,8 @@ folder.**
 - **`x`, `y`, `zoom` are `Double`.** TypeScript `number` is IEEE-754 double; `Double` round-trips safely. Use `0.0` literals — `Int` does not implicitly coerce.
 - **`FlowNodeBaseStatus` is `FlowNodeStatus` value class.** Wraps a plain `String` with zero runtime cost; companion exposes `SUCCESS`/`RUNNING`/`FAILED`. Wire shape is the raw string.
 - **`@EncodeDefault(EncodeDefault.Mode.ALWAYS)` on `data`.** Forces `"data":{}` to appear on the wire even if a server overrides `encodeDefaults = false`.
-- **`HierarchyNode` and `FixedLayoutNode` implement `FlowNodeBase` interface.** No open inheritance — kotlinx.serialization works with closed data classes, the interface only contributes shared property declarations.
-- **`@JsonClassDiscriminator("kind")` requires `@OptIn(ExperimentalSerializationApi::class)`.** Stable in practice since 1.4.x but still flagged experimental. Pinning kotlinx-serialization-json to **1.9.0** removes the surprise risk; if you bump, re-run the round-trip suite.
+- **`FlowNode` implements the `FlowNodeBase` interface.** No open inheritance — kotlinx.serialization works with closed data classes, the interface only contributes shared property declarations.
+- **`@EncodeDefault(EncodeDefault.Mode.ALWAYS)` requires `@OptIn(ExperimentalSerializationApi::class)`.** That single opt-in (on `FlowNode.data`) is the only experimental surface. Pin kotlinx-serialization-json to **1.9.0** for reproducibility; if you bump, re-run the round-trip suite.
 
 ## Production checklist
 

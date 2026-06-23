@@ -26,8 +26,8 @@ when("the host posts a malformed FLOW_DATA message to the editor", async ({ page
     iframe?.contentWindow?.postMessage(
       {
         type: "FLOW_DATA",
-        // `data` must be a HierarchyFlowData or LayoutFlowData — an
-        // arbitrary object without `kind` should be rejected by zod.
+        // `data` must be a FlowData object (a `nodes` + `edges` graph) — an
+        // arbitrary object with neither should be rejected by zod.
         payload: { data: { not: "a valid flow" } },
       },
       "*",

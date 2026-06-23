@@ -5,8 +5,7 @@ import { useDiscardChanges } from "../use-discard-changes";
 import { flowState, setFlowData, addNode, removeNode, resetFlow } from "../../stores/flow.store";
 
 const seed: FlowData = {
-  kind: "layout",
-  nodes: [{ id: "a", type: "regular", title: "A", position: { x: 0, y: 0 }, data: { title: "A" } }],
+  nodes: [{ id: "a", type: "regular", title: "A", data: { title: "A" } }],
   edges: [],
 };
 

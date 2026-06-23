@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import type { FlowData } from "com.db.tws.xsight.flow.api";
 import { useEditMode } from "../use-edit-mode";
 import { resetEditor } from "../../stores/reset-editor";
 import { resetFlow, flowState } from "../../stores/flow.store";
@@ -46,15 +47,20 @@ describe("useEditMode", () => {
     expect(toolState.mode).not.toBe("edit");
   });
 
-  it("saveEditMode returns LayoutFlowData and exits edit mode", () => {
+  it("saveEditMode returns position-free FlowData (no kind, no viewport) and exits edit mode", () => {
     flowState.nodes = [{ id: "a", type: "regular", title: "", position: { x: 0, y: 0 }, data: {} }];
     const { result } = renderHook(() => useEditMode());
     act(() => result.current.enterEditMode());
-    let data;
+    let data: FlowData | undefined;
     act(() => {
       data = result.current.saveEditMode();
     });
-    expect(data).toMatchObject({ kind: "layout" });
+    expect(data).toBeDefined();
+    expect(data).not.toHaveProperty("kind");
+    expect(data).not.toHaveProperty("viewport");
+    expect(data!.nodes).toHaveLength(1);
+    // Derived geometry must never leave the editor.
+    expect(data!.nodes[0]).not.toHaveProperty("position");
     expect(toolState.mode).not.toBe("edit");
   });
 

@@ -15,8 +15,8 @@ const baseMessage = (overrides: Partial<FlowMessage["payload"]> = {}): FlowMessa
   type: "FLOW_DATA",
   payload: {
     data: {
-      kind: "layout",
-      nodes: [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }],
+      nodes: [{ id: "a", type: "regular", title: "A", data: {} }],
+      edges: [],
     },
     ...overrides,
   },
@@ -40,8 +40,8 @@ describe("syncFromIframe", () => {
     syncFromIframe(
       baseMessage({
         data: {
-          kind: "layout",
           nodes: [],
+          edges: [],
           mode: "edit",
         },
       }),

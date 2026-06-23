@@ -23,7 +23,6 @@ export const tallAppendixVertical: FlowDataExample = {
     "Vertical layout with a node whose appendix is taller than the node body (7 rows + multi-line SQL). Exercises edge-start and thought-line positioning when the appendix overhangs below the node. Toggle Appendix to compare shown vs hidden.",
   config: { direction: "vertical" },
   data: {
-    kind: "hierarchy",
     nodes: [
       {
         id: "ingest",

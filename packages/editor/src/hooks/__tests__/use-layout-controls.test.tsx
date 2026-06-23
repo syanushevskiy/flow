@@ -407,8 +407,8 @@ describe("useLayoutControls", () => {
       // the prefs effect (also reactive to the same render) skips.
       act(() => {
         setFlowData({
-          kind: "layout",
-          nodes: [{ id: "z", type: "regular", position: { x: 0, y: 0 }, data: {} }],
+          nodes: [{ id: "z", type: "regular", title: "Z", data: {} }],
+          edges: [],
         });
         flowEvents.emit("document-loaded");
       });
@@ -432,8 +432,8 @@ describe("useLayoutControls", () => {
       // keyed by the new ids — the old "old" key must NOT appear.
       act(() => {
         setFlowData({
-          kind: "layout",
-          nodes: [{ id: "fresh-1", type: "running", position: { x: 0, y: 0 }, data: {} }],
+          nodes: [{ id: "fresh-1", type: "running", title: "Fresh 1", data: {} }],
+          edges: [],
         });
         flowEvents.emit("document-loaded");
       });
@@ -475,8 +475,8 @@ describe("useLayoutControls", () => {
       // (fast) with a newer token while the slow one is still awaiting.
       act(() => {
         setFlowData({
-          kind: "layout",
-          nodes: [{ id: "a", type: "regular", position: { x: 0, y: 0 }, data: {} }],
+          nodes: [{ id: "a", type: "regular", title: "A", data: {} }],
+          edges: [],
         });
         flowEvents.emit("document-loaded");
       });

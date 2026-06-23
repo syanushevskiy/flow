@@ -159,7 +159,7 @@ describe("cancelEditMode", () => {
 });
 
 describe("saveEditMode", () => {
-  it("returns the current flow as layout data", () => {
+  it("returns the current flow as authoring FlowData (no kind/viewport, position stripped)", () => {
     flowState.nodes = [node("a", 10, 20)];
     flowState.edges = [edge("e", "a", "b")];
     flowState.viewport = { x: 1, y: 2, zoom: 3 };
@@ -167,10 +167,11 @@ describe("saveEditMode", () => {
     startEditMode();
     const data = saveEditMode();
 
-    expect(data.kind).toBe("layout");
+    expect(data).not.toHaveProperty("kind");
+    expect(data).not.toHaveProperty("viewport");
     expect(data.nodes.map((n) => n.id)).toEqual(["a"]);
+    expect(data.nodes[0]).not.toHaveProperty("position");
     expect(data.edges).toEqual([edge("e", "a", "b")]);
-    expect(data.viewport).toEqual({ x: 1, y: 2, zoom: 3 });
   });
 
   it("returns a deep copy detached from live flowState", () => {
@@ -178,9 +179,9 @@ describe("saveEditMode", () => {
     startEditMode();
 
     const data = saveEditMode();
-    flowState.nodes[0].position.x = 999;
+    flowState.nodes[0].data.mutated = true;
 
-    expect(data.nodes[0].position.x).toBe(10);
+    expect(data.nodes[0].data).not.toHaveProperty("mutated");
   });
 
   it("exits edit mode after returning", () => {

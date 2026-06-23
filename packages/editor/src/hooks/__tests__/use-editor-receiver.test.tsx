@@ -21,8 +21,8 @@ async function flushMessage(result: { current: ReturnType<typeof useEditorReceiv
           type: "FLOW_DATA",
           payload: {
             data: {
-              kind: "layout",
-              nodes: [{ id: "a", type: "regular", title: "A", position: { x: 0, y: 0 }, data: {} }],
+              nodes: [{ id: "a", type: "regular", title: "A", data: {} }],
+              edges: [],
             },
           },
         },

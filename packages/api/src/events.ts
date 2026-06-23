@@ -1,10 +1,4 @@
-import type {
-  FixedLayoutNode,
-  FlowEdge,
-  FlowMode,
-  HierarchyNode,
-  Viewport,
-} from "./flow-node.types";
+import type { FixedLayoutNode, FlowEdge, FlowMode, FlowNode, Viewport } from "./flow-node.types";
 import type { HistoryEntry } from "./history.types";
 import type { FlowData } from "./flow-data.types";
 
@@ -50,12 +44,12 @@ export interface FlowLoadedPayload {
 export type FlowDataLoadedPayload = Record<string, never>;
 
 export interface FlowUpdatedPayload {
-  nodes: HierarchyNode[];
+  nodes: FlowNode[];
 }
 
 export interface NodeSelectedPayload {
   nodeId: string;
-  node: HierarchyNode;
+  node: FlowNode;
 }
 
 export interface NodeDeletedPayload {
@@ -63,7 +57,7 @@ export interface NodeDeletedPayload {
 }
 
 export interface NodeAddedPayload {
-  node: HierarchyNode;
+  node: FlowNode;
   parentId?: string;
 }
 

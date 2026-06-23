@@ -78,7 +78,10 @@ describe("useEditorToolbar", () => {
     expect(ctx.sendEvent).toHaveBeenCalledWith({
       type: "FLOW_DATA_SAVED",
       payload: expect.objectContaining({
-        data: expect.objectContaining({ kind: "layout" }),
+        data: expect.objectContaining({
+          nodes: expect.any(Array),
+          edges: expect.any(Array),
+        }),
       }),
     });
   });

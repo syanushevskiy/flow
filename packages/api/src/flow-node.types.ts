@@ -40,13 +40,18 @@ export interface FlowNodeBase {
 }
 
 /**
- * Hierarchy node — a flat node whose position is derived by the layout
- * engine (ELK). Edges are declared explicitly on the `edges` array of the
- * hierarchy `FlowData`; there is no nesting.
+ * Flow node — a flat authoring node with no position. The editor derives
+ * every node's geometry from the explicit `edges` via the layout engine
+ * (ELK) on load; there is no nesting and no `children`. This is the only
+ * node shape a host puts on the wire (see {@link FlowData}).
  */
-export type HierarchyNode = FlowNodeBase;
+export type FlowNode = FlowNodeBase;
 
-/** Layout node — explicit position. */
+/**
+ * Positioned node used internally by the editor at runtime (the live store,
+ * ELK output, and {@link DerivedFlowState}). Not part of the `FlowData`
+ * authoring input — hosts never supply positions; the editor computes them.
+ */
 export interface FixedLayoutNode extends FlowNodeBase {
   position: { x: number; y: number };
 }

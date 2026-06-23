@@ -13,27 +13,23 @@ const { Given: given, When: when, Then: then } = createBdd();
 const SERVER_FIXTURES: Record<string, unknown> = {
   "Three Node Flow": {
     data: {
-      kind: "layout",
       nodes: [
         {
           id: "a",
           type: "regular",
           title: "Node A",
-          position: { x: 0, y: 0 },
           data: {},
         },
         {
           id: "b",
           type: "regular",
           title: "Node B",
-          position: { x: 250, y: 0 },
           data: {},
         },
         {
           id: "c",
           type: "regular",
           title: "Node C",
-          position: { x: 500, y: 0 },
           data: {},
         },
       ],

@@ -1,4 +1,4 @@
-import type { FlowEdge, HierarchyNode } from "com.db.tws.xsight.flow.api";
+import type { FlowEdge, FlowNode } from "com.db.tws.xsight.flow.api";
 import type { FlowDataExample } from "../types";
 import { complexWorkflow } from "./complex-workflow";
 
@@ -10,7 +10,7 @@ const COPIES = 50;
  * (titles, status, data) is deep-cloned by value through
  * `structuredClone` so each copy stays independent.
  */
-function cloneNode(node: HierarchyNode, suffix: string): HierarchyNode {
+function cloneNode(node: FlowNode, suffix: string): FlowNode {
   const next = structuredClone(node);
   next.id = `${node.id}-${suffix}`;
   return next;
@@ -24,11 +24,10 @@ function cloneEdge(edge: FlowEdge, suffix: string): FlowEdge {
   return next;
 }
 
-const baseNodes = complexWorkflow.data.kind === "hierarchy" ? complexWorkflow.data.nodes : [];
-const baseEdges =
-  (complexWorkflow.data.kind === "hierarchy" ? complexWorkflow.data.edges : []) ?? [];
+const baseNodes = complexWorkflow.data.nodes;
+const baseEdges = complexWorkflow.data.edges;
 
-const nodes: HierarchyNode[] = [];
+const nodes: FlowNode[] = [];
 const edges: FlowEdge[] = [];
 
 for (let i = 0; i < COPIES; i++) {
@@ -55,7 +54,6 @@ export const stressTest: FlowDataExample = {
   description: `Complex Workflow replicated ${COPIES} times and stitched end-to-trigger into one giant connected flow (${nodes.length} nodes, ${edges.length} edges). Exercises ELK layout, appendix reservation, ring/comet rendering, and React Flow virtualisation at scale — expect a multi-second initial layout. Use to spot perf regressions; not intended as a realistic example.`,
   config: complexWorkflow.config,
   data: {
-    kind: "hierarchy",
     nodes,
     edges,
   },

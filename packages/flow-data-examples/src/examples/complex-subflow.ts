@@ -11,7 +11,6 @@ export const complexSubflow: FlowDataExample = {
   description:
     "Nested flow representing the inside of a ticket-detail step. Loaded automatically when the `ticket-detail` subflow node in the Complex Workflow is clicked. The editor renders a back-to-parent pill (top-left) driven by the `parent` field the playground attaches when sending this document.",
   data: {
-    kind: "hierarchy",
     nodes: [
       {
         id: "sf-start",

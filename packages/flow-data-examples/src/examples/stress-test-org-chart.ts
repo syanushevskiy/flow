@@ -1,12 +1,11 @@
-import type { HierarchyNode, FlowEdge } from "com.db.tws.xsight.flow.api";
+import type { FlowNode, FlowEdge } from "com.db.tws.xsight.flow.api";
 import type { FlowDataExample } from "../types";
 import { orgChart } from "./org-chart";
 
 const COPIES = 100;
 
-const base = orgChart.data.kind === "hierarchy" ? orgChart.data : { nodes: [], edges: [] };
-const baseNodes = base.nodes;
-const baseEdges = base.edges ?? [];
+const baseNodes = orgChart.data.nodes;
+const baseEdges = orgChart.data.edges;
 // Each cloned org chart connects to the synthetic root via its own root —
 // the first node in the flat list.
 const baseRootId = baseNodes[0]?.id ?? "";
@@ -17,7 +16,7 @@ const baseRootId = baseNodes[0]?.id ?? "";
  * the worst case for tree-style layout. Built as flat nodes + explicit
  * edges (ids suffixed per copy so clones never collide).
  */
-const nodes: HierarchyNode[] = [
+const nodes: FlowNode[] = [
   {
     id: "mega-root",
     type: "initiation",
@@ -63,7 +62,6 @@ export const stressTestOrgChart: FlowDataExample = {
   description: `Org Chart replicated ${COPIES} times under a synthetic root (${totalNodes} nodes total). Flat hierarchy nodes with explicit edges; positions are derived. Compare side-by-side with the Complex Workflow stress test to see how tree-heavy vs DAG-heavy flows behave under the same node count.`,
   config: orgChart.config,
   data: {
-    kind: "hierarchy",
     nodes,
     edges,
   },

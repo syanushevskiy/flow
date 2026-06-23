@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
  * — equals the parsed contents of `test-fixtures/flow-document.golden.json`.
  *
  * The same golden file is read by a vitest test in the TypeScript
- * monorepo (`packages/flow-schema/src/__tests__/golden-kotlin.test.ts`)
+ * monorepo (`packages/flow-schema/src/__tests__/kotlin-golden.test.ts`)
  * which parses it through `flowDocumentSchema`. If either side drifts,
  * exactly one of the two tests fails — the test that fails tells you
  * which side is wrong.
@@ -29,18 +29,17 @@ class GoldenFixtureTest {
     @Test
     fun `kotlin emits the golden fixture`() {
         val document = FlowDocument(
-            data = HierarchyFlowData(
+            data = FlowData(
                 nodes = listOf(
-                    HierarchyNode(
+                    FlowNode(
                         id = "root",
                         type = "regular",
                         title = "Root",
                         status = FlowNodeStatus.SUCCESS,
-                        children = listOf(
-                            HierarchyNode(id = "child", type = "regular", title = "Child"),
-                        ),
                     ),
+                    FlowNode(id = "child", type = "regular", title = "Child"),
                 ),
+                edges = listOf(FlowEdge(id = "root-child", source = "root", target = "child")),
                 mode = FlowMode.EDIT,
             ),
             config = FlowConfig(darkMode = true, ringType = RingType.OUTER),

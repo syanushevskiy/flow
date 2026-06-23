@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { FlowContext, type FlowContextValue } from "com.db.tws.xsight.flow.client";
-import { progressWaveWorkflow } from "com.db.tws.xsight.flow.data-examples";
+import { progressWaveHierarchy } from "com.db.tws.xsight.flow.data-examples";
 import { useServerControls, isAuthHeaderKey } from "../use-server-controls";
 
 function makeWrapper(sendFlowData = vi.fn()) {
@@ -90,8 +90,8 @@ describe("useServerControls", () => {
   it("handleLoad happy path: loads, sends, sets success and lastLoaded", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(
       envelopeResponse({
-        data: progressWaveWorkflow.data,
-        config: progressWaveWorkflow.config,
+        data: progressWaveHierarchy.data,
+        config: progressWaveHierarchy.config,
       }),
     );
     const { Wrapper, sendFlowData } = makeWrapper();
@@ -101,17 +101,17 @@ describe("useServerControls", () => {
       await result.current.handleLoad();
     });
     expect(sendFlowData).toHaveBeenCalledWith(
-      progressWaveWorkflow.data,
-      progressWaveWorkflow.config,
+      progressWaveHierarchy.data,
+      progressWaveHierarchy.config,
     );
-    expect(result.current.lastLoaded).toStrictEqual(progressWaveWorkflow.data);
+    expect(result.current.lastLoaded).toStrictEqual(progressWaveHierarchy.data);
     expect(result.current.status).toMatchObject({ kind: "success" });
   });
 
   it("forwards non-empty header rows and trims whitespace from keys", async () => {
     const fetchImpl = vi
       .fn()
-      .mockResolvedValue(envelopeResponse({ data: progressWaveWorkflow.data }));
+      .mockResolvedValue(envelopeResponse({ data: progressWaveHierarchy.data }));
     const { Wrapper } = makeWrapper();
     const { result } = renderHook(() => useServerControls(fetchImpl), { wrapper: Wrapper });
     act(() => result.current.setUrl("https://x"));

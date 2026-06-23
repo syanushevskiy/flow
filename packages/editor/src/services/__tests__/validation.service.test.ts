@@ -2,25 +2,24 @@ import { describe, expect, it } from "vitest";
 import { flowMessageSchema } from "../validation.service";
 
 describe("flowMessageSchema", () => {
-  it("accepts a minimal layout FlowMessage", () => {
+  it("accepts a minimal FlowMessage", () => {
     const result = flowMessageSchema.safeParse({
       type: "FLOW_DATA",
       payload: {
         data: {
-          kind: "layout",
           nodes: [],
+          edges: [],
         },
       },
     });
     expect(result.success).toBe(true);
   });
 
-  it("accepts a hierarchy FlowMessage with flat nodes + explicit edges", () => {
+  it("accepts a FlowMessage with flat nodes + explicit edges", () => {
     const result = flowMessageSchema.safeParse({
       type: "FLOW_DATA",
       payload: {
         data: {
-          kind: "hierarchy",
           nodes: [
             { id: "root", type: "regular", title: "Root", data: {} },
             { id: "child", type: "regular", title: "Child", data: {} },
@@ -37,7 +36,7 @@ describe("flowMessageSchema", () => {
     const result = flowMessageSchema.safeParse({
       type: "FLOW_DATA",
       payload: {
-        data: { kind: "layout", nodes: [] },
+        data: { nodes: [], edges: [] },
         config: { ringType: "inset", darkMode: true, readOnly: false },
       },
     });
@@ -47,15 +46,15 @@ describe("flowMessageSchema", () => {
   it("rejects the wrong message type", () => {
     const result = flowMessageSchema.safeParse({
       type: "SOMETHING_ELSE",
-      payload: { data: { kind: "layout", nodes: [] } },
+      payload: { data: { nodes: [], edges: [] } },
     });
     expect(result.success).toBe(false);
   });
 
-  it("rejects an unknown data.kind", () => {
+  it("rejects data missing the required edges array", () => {
     const result = flowMessageSchema.safeParse({
       type: "FLOW_DATA",
-      payload: { data: { kind: "bogus", nodes: [] } },
+      payload: { data: { nodes: [] } },
     });
     expect(result.success).toBe(false);
   });
@@ -63,7 +62,7 @@ describe("flowMessageSchema", () => {
   it("rejects an invalid mode value", () => {
     const result = flowMessageSchema.safeParse({
       type: "FLOW_DATA",
-      payload: { data: { kind: "layout", nodes: [], mode: "nope" } },
+      payload: { data: { nodes: [], edges: [], mode: "nope" } },
     });
     expect(result.success).toBe(false);
   });
@@ -72,7 +71,7 @@ describe("flowMessageSchema", () => {
     const result = flowMessageSchema.safeParse({
       type: "FLOW_DATA",
       payload: {
-        data: { kind: "layout", nodes: [] },
+        data: { nodes: [], edges: [] },
         config: { ringType: "bogus-ring" },
       },
     });

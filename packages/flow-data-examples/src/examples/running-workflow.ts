@@ -5,7 +5,6 @@ export const runningWorkflow: FlowDataExample = {
   description:
     "4-node workflow demonstrating running state. Shows success (completed), running (active), and animated (pending) edge types.",
   data: {
-    kind: "hierarchy",
     nodes: [
       {
         id: "start",

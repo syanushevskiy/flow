@@ -18,7 +18,6 @@ export const actionsExample: FlowDataExample = {
   description:
     "3-node workflow demonstrating custom action buttons: single action, two actions, and an overflow dropdown with four actions.",
   data: {
-    kind: "hierarchy",
     nodes: [
       {
         id: "single",

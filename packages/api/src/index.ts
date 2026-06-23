@@ -8,7 +8,7 @@ export type {
   FlowNodeAction,
   FlowNodeBaseStatus,
   FlowNodeBase,
-  HierarchyNode,
+  FlowNode,
   FixedLayoutNode,
   FlowEdge,
   Viewport,
@@ -31,7 +31,7 @@ export type { FlowParent } from "./flow-document.types";
 export type { RingStatus, RingWaveData } from "./ring.types";
 
 // Flow data type
-export type { FlowData, HierarchyFlowData, LayoutFlowData } from "./flow-data.types";
+export type { FlowData } from "./flow-data.types";
 
 // Flow document — `{ data, config? }` envelope shared between HTTP and postMessage
 export type { FlowDocument } from "./flow-document.types";

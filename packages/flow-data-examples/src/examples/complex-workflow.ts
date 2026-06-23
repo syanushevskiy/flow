@@ -24,7 +24,6 @@ export const complexWorkflow: FlowDataExample = {
   // per-type defaults; even `*-inset` node types obey the global value.
   config: {},
   data: {
-    kind: "hierarchy",
     nodes: [
       // Entry
       {

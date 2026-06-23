@@ -1,5 +1,5 @@
 import { snapshot } from "valtio";
-import type { LayoutFlowData } from "com.db.tws.xsight.flow.api";
+import type { FlowData, FlowNode } from "com.db.tws.xsight.flow.api";
 import { flowState, restoreSnapshot } from "../flow.store";
 import { toolState } from "../tool.store";
 import {
@@ -52,14 +52,29 @@ export function cancelEditMode() {
   exitEditMode();
 }
 
-export function saveEditMode(): LayoutFlowData {
+/**
+ * Returns the edited flow as authoring {@link FlowData}: a flat node list and
+ * the edges between them. Derived geometry never leaves the editor — each
+ * node is projected down to its wire {@link FlowNode} shape, dropping
+ * `position` and any React Flow internals — and no `viewport` is emitted.
+ */
+export function saveEditMode(): FlowData {
   const snap = snapshot(flowState);
-  const data: LayoutFlowData = {
-    kind: "layout",
-    nodes: cloneSnapshot(snap.nodes),
+  const flowData: FlowData = {
+    nodes: cloneSnapshot(snap.nodes).map(
+      ({ id, type, title, status, subTitle, description, data, actions }): FlowNode => ({
+        id,
+        type,
+        title,
+        status,
+        subTitle,
+        description,
+        data,
+        actions,
+      }),
+    ),
     edges: cloneSnapshot(snap.edges),
-    viewport: { ...snap.viewport },
   };
   exitEditMode();
-  return data;
+  return flowData;
 }

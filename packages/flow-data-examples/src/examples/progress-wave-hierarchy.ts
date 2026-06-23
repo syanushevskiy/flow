@@ -1,9 +1,9 @@
 import type { FlowDataExample } from "../types";
 
 /**
- * Hierarchy variant of {@link progressWaveWorkflow}.
+ * Progress-wave flow.
  *
- * A `hierarchy`-kind flow with explicit `edges`. Both branches converge on
+ * A flat flow with explicit `edges`. Both branches converge on
  * the single `sending` running node (`enrich → sending` and
  * `audit → sending`), so it has two predecessors — the DAG the old nested
  * form faked by repeating the `sending` id under two parents.
@@ -19,7 +19,6 @@ export const progressWaveHierarchy: FlowDataExample = {
   description:
     "Hierarchy form of the progress wave workflow. Explicit edges; both branches converge on the single running `sending` node, so positions are derived and the wave traces back from it.",
   data: {
-    kind: "hierarchy",
     nodes: [
       { id: "start", type: "initiation", title: "Trigger", data: { trigger: "webhook" } },
       { id: "validate", type: "success", title: "Validate Input", data: { action: "validate" } },

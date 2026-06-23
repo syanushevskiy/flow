@@ -18,10 +18,11 @@ import kotlinx.serialization.Serializable
  *     get("/api/flow") {
  *         call.respond(
  *             FlowDocument(
- *                 data = FlowData.Hierarchy(
+ *                 data = FlowData(
  *                     nodes = listOf(
- *                         HierarchyNode(id = "a", type = "regular", title = "Start"),
+ *                         FlowNode(id = "a", type = "regular", title = "Start"),
  *                     ),
+ *                     edges = emptyList(),
  *                 ),
  *                 config = FlowConfig(darkMode = true),
  *             )

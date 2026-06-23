@@ -5,7 +5,6 @@ export const reflector: FlowDataExample = {
   description:
     'Two nodes whose `type`s (`jdbc-data-pump`, `sftp-file-download`) are host-specific and have no bespoke renderer registered — they exercise the unknown-type fallback, rendering as regular nodes instead of React Flow\'s bare default box. Also carries a deliberately dangling edge (target `"Stop"` does not exist) to exercise edge validation: the editor ignores it and warns in the console while the rest of the layout loads.',
   data: {
-    kind: "hierarchy",
     nodes: [
       {
         id: "Extract Audit Logs",

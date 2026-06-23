@@ -8,7 +8,7 @@ afterEach(() => {
 
 const validMessage: FlowMessage = {
   type: "FLOW_DATA",
-  payload: { data: { kind: "layout", nodes: [] } },
+  payload: { data: { nodes: [], edges: [] } },
 };
 
 describe("MessageReceiverService.onMessage", () => {
@@ -68,7 +68,7 @@ describe("MessageReceiverService.onMessage", () => {
 
     window.dispatchEvent(
       new MessageEvent("message", {
-        data: { type: "FLOW_DATA", payload: { data: { kind: "bogus", nodes: [] } } },
+        data: { type: "FLOW_DATA", payload: { data: { nodes: [] } } },
         origin: window.location.origin,
       }),
     );

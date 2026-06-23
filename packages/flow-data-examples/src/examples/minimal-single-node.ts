@@ -5,7 +5,6 @@ export const minimalSingleNode: FlowDataExample = {
   description:
     "The simplest possible flow: a single regular node with no children, edges, or viewport.",
   data: {
-    kind: "hierarchy",
     nodes: [
       {
         id: "solo",
@@ -14,5 +13,6 @@ export const minimalSingleNode: FlowDataExample = {
         data: {},
       },
     ],
+    edges: [],
   },
 };

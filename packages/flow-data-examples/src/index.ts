@@ -3,7 +3,6 @@ export type { FlowDataExample };
 
 import { orgChart } from "./examples/org-chart";
 import { workflowWithEdges } from "./examples/workflow-with-edges";
-import { fullRestore } from "./examples/full-restore";
 import { minimalSingleNode } from "./examples/minimal-single-node";
 import { runningWorkflow } from "./examples/running-workflow";
 import { complexWorkflow } from "./examples/complex-workflow";
@@ -11,11 +10,9 @@ import { reflector } from "./examples/reflector";
 import { complexSubflow } from "./examples/complex-subflow";
 import { stressTest } from "./examples/stress-test";
 import { stressTestOrgChart } from "./examples/stress-test-org-chart";
-import { progressWaveWorkflow } from "./examples/progress-wave-workflow";
 import { progressWaveHierarchy } from "./examples/progress-wave-hierarchy";
 import { submitWorkflow } from "./examples/submit-workflow";
 import { actionsExample } from "./examples/actions-example";
-import { insetRingWorkflow } from "./examples/inset-ring-workflow";
 import { darkModeWaveWorkflow } from "./examples/dark-mode-wave-workflow";
 import { wideAppendixVertical } from "./examples/wide-appendix-vertical";
 import { tallAppendixVertical } from "./examples/tall-appendix-vertical";
@@ -23,7 +20,6 @@ import { tallAppendixVertical } from "./examples/tall-appendix-vertical";
 export {
   orgChart,
   workflowWithEdges,
-  fullRestore,
   minimalSingleNode,
   runningWorkflow,
   complexWorkflow,
@@ -31,9 +27,7 @@ export {
   complexSubflow,
   stressTest,
   stressTestOrgChart,
-  progressWaveWorkflow,
   progressWaveHierarchy,
-  insetRingWorkflow,
   darkModeWaveWorkflow,
   submitWorkflow,
   actionsExample,
@@ -46,12 +40,9 @@ export const allExamples = [
   reflector,
   orgChart,
   workflowWithEdges,
-  fullRestore,
   minimalSingleNode,
   runningWorkflow,
-  progressWaveWorkflow,
   progressWaveHierarchy,
-  insetRingWorkflow,
   darkModeWaveWorkflow,
   submitWorkflow,
   actionsExample,

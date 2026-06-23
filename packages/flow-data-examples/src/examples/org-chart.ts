@@ -5,7 +5,6 @@ export const orgChart: FlowDataExample = {
   description:
     "5-node organizational chart with departments and teams. Explicit parent→child edges; positions and viewport are derived by the layout engine.",
   data: {
-    kind: "hierarchy",
     nodes: [
       { id: "org-acme", type: "regular", title: "Acme Corp", data: { role: "organization" } },
       {

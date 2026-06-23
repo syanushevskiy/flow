@@ -18,7 +18,6 @@ export const wideAppendixVertical: FlowDataExample = {
     "Vertical layout where side appendices size to content (1×–3× node width). The 'Build Report' node has a long single-line SQL query that stretches its appendix toward the 3× cap, while 'Tag Records' keeps a node-width appendix. Toggle the Appendix toolbar button to compare.",
   config: { direction: "vertical" },
   data: {
-    kind: "hierarchy",
     nodes: [
       {
         id: "ingest",

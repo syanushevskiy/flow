@@ -4,12 +4,11 @@ import type {
   FlowEdge,
   FlowParent,
   Viewport,
-  HierarchyNode,
+  FlowNode,
   FlowData,
 } from "com.db.tws.xsight.flow.api";
 import {
   deriveFlowState,
-  enrichNodeData,
   pruneDanglingEdges,
   type EdgeRoutingData,
 } from "com.db.tws.xsight.flow.core";
@@ -132,8 +131,8 @@ export function getSelectedNodes(state: FlowState): FixedLayoutNode[] {
   return state.nodes.filter((n) => selected.has(n.id));
 }
 
-export function setHierarchy(hierarchy: HierarchyNode[]) {
-  const derived = deriveFlowState(hierarchy);
+export function setHierarchy(nodes: FlowNode[]) {
+  const derived = deriveFlowState(nodes);
   flowState.nodes = derived.nodes;
   flowState.edges = derived.edges;
   flowState.viewport = derived.viewport;
@@ -161,29 +160,18 @@ function acceptEdges(nodes: readonly { id: string }[], edges: readonly FlowEdge[
 }
 
 /**
- * Sets flow state from a FlowData payload.
- * - `layout` kind: positioned nodes are used as-is.
- * - `hierarchy` kind: positions, edges, and viewport are derived from the tree
- *   (explicit `edges` / `viewport` override the derived values).
+ * Sets flow state from a FlowData payload. Node positions are always derived
+ * by the layout engine (ELK seed); the payload never carries coordinates.
+ * Explicit `edges` are kept as declared and `viewport` overrides the
+ * auto-fit camera when present.
  *
  * Edges referencing a missing node are pruned (and warned about) so a bad
  * edge can't take down the layout — see {@link acceptEdges}.
  */
 export function setFlowData(flowData: FlowData) {
-  if (flowData.kind === "layout") {
-    flowState.nodes = flowData.nodes.map((n) => ({
-      ...n,
-      data: enrichNodeData(n),
-    }));
-    flowState.edges = acceptEdges(flowState.nodes, flowData.edges ?? []);
-    flowState.viewport = flowData.viewport ?? { x: 0, y: 0, zoom: 1 };
-    capturePristine();
-    return;
-  }
-
   const derived = deriveFlowState(flowData.nodes);
   flowState.nodes = derived.nodes;
-  flowState.edges = acceptEdges(flowState.nodes, flowData.edges ?? derived.edges);
+  flowState.edges = acceptEdges(flowState.nodes, flowData.edges);
   flowState.viewport = flowData.viewport ?? derived.viewport;
   capturePristine();
 }

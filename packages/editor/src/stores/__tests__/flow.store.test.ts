@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   FlowEdge,
   FixedLayoutNode,
-  HierarchyNode,
+  FlowNode,
   Viewport,
   FlowData,
 } from "com.db.tws.xsight.flow.api";
@@ -79,7 +79,7 @@ describe("flow.store", () => {
 
   describe("setHierarchy", () => {
     it("derives positioned nodes + viewport from a flat hierarchy (edges are explicit, not derived)", () => {
-      const hierarchy: HierarchyNode[] = [
+      const hierarchy: FlowNode[] = [
         { id: "root", type: "regular", title: "Root", data: {} },
         { id: "child", type: "regular", title: "Child", data: {} },
       ];
@@ -102,27 +102,25 @@ describe("flow.store", () => {
   });
 
   describe("setFlowData", () => {
-    it("uses layout nodes as-is when kind=layout", () => {
+    it("derives node positions via the layout engine (the payload carries none)", () => {
       const data: FlowData = {
-        kind: "layout",
-        nodes: [makeNode("a", { position: { x: 10, y: 20 } }), makeNode("b")],
+        nodes: [
+          { id: "a", type: "regular", title: "A", data: {} },
+          { id: "b", type: "regular", title: "B", data: {} },
+        ],
         edges: [makeEdge("e1", "a", "b")],
-        viewport: { x: 5, y: 5, zoom: 2 },
       };
       setFlowData(data);
 
-      expect(flowState.nodes[0].id).toBe("a");
-      expect(flowState.nodes[0].position).toEqual({ x: 10, y: 20 });
+      expect(flowState.nodes.map((n) => n.id)).toEqual(["a", "b"]);
+      expect(flowState.nodes.every((n) => n.position !== undefined)).toBe(true);
       expect(flowState.edges).toEqual([makeEdge("e1", "a", "b")]);
-      expect(flowState.viewport).toEqual({ x: 5, y: 5, zoom: 2 });
     });
 
-    it("drops edges referencing a missing node and warns (both layout and hierarchy)", () => {
+    it("drops edges referencing a missing node and warns", () => {
       const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
       try {
-        // hierarchy kind: valid edge kept, dangling edge (target "Stop") dropped
         setFlowData({
-          kind: "hierarchy",
           nodes: [
             { id: "a", type: "regular", title: "A", data: {} },
             { id: "b", type: "regular", title: "B", data: {} },
@@ -133,46 +131,26 @@ describe("flow.store", () => {
         expect(warn).toHaveBeenCalledTimes(1);
         expect(warn.mock.calls[0][0]).toContain("bad");
         expect(warn.mock.calls[0][0]).toContain("Stop");
-
-        // layout kind: dangling source is dropped too
-        warn.mockClear();
-        setFlowData({
-          kind: "layout",
-          nodes: [makeNode("a")],
-          edges: [makeEdge("ghost", "missing", "a")],
-        });
-        expect(flowState.edges).toEqual([]);
-        expect(warn).toHaveBeenCalledTimes(1);
       } finally {
         warn.mockRestore();
       }
     });
 
-    it("layout: defaults edges to [] and viewport to identity when omitted", () => {
+    it("mirrors top-level node fields and actions into data", () => {
       const data: FlowData = {
-        kind: "layout",
-        nodes: [makeNode("a")],
-      };
-      setFlowData(data);
-
-      expect(flowState.edges).toEqual([]);
-      expect(flowState.viewport).toEqual({ x: 0, y: 0, zoom: 1 });
-    });
-
-    it("layout: mirrors top-level Node fields and actions into data", () => {
-      const data: FlowData = {
-        kind: "layout",
         nodes: [
           {
-            ...makeNode("a", {
-              title: "Node A",
-              subTitle: "subtitle A",
-              description: "desc A",
-              status: "done",
-            }),
+            id: "a",
+            type: "regular",
+            title: "Node A",
+            subTitle: "subtitle A",
+            description: "desc A",
+            status: "done",
+            data: {},
             actions: [{ actionId: "run", label: "Run" }],
           },
         ],
+        edges: [],
       };
       setFlowData(data);
 
@@ -185,24 +163,9 @@ describe("flow.store", () => {
       });
     });
 
-    it("applies positioned nodes when kind=hierarchy (no edge derivation)", () => {
-      const data: FlowData = {
-        kind: "hierarchy",
-        nodes: [
-          { id: "root", type: "regular", title: "Root", data: {} },
-          { id: "child", type: "regular", title: "Child", data: {} },
-        ],
-      };
-      setFlowData(data);
-
-      expect(flowState.nodes.map((n) => n.title)).toEqual(["Root", "Child"]);
-      expect(flowState.edges).toEqual([]);
-    });
-
-    it("hierarchy: uses the explicit edges", () => {
+    it("uses the explicit edges (edges are never derived)", () => {
       const explicit = [makeEdge("custom", "root", "child")];
       const data: FlowData = {
-        kind: "hierarchy",
         nodes: [
           { id: "root", type: "regular", title: "Root", data: {} },
           { id: "child", type: "regular", title: "Child", data: {} },
@@ -214,10 +177,10 @@ describe("flow.store", () => {
       expect(flowState.edges).toEqual(explicit);
     });
 
-    it("hierarchy: explicit viewport overrides derived viewport", () => {
+    it("explicit viewport overrides the derived auto-fit viewport", () => {
       const data: FlowData = {
-        kind: "hierarchy",
         nodes: [{ id: "a", type: "regular", title: "A", data: {} }],
+        edges: [],
         viewport: { x: 100, y: 200, zoom: 0.5 },
       };
       setFlowData(data);

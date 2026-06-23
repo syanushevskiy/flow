@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { RING_TYPES } from "com.db.tws.xsight.flow.core";
-import type { FlowDocument, HierarchyNode } from "com.db.tws.xsight.flow.api";
+import type { FlowDocument, FlowNode } from "com.db.tws.xsight.flow.api";
 
 /**
  * Canonical zod schema for a Flow Document — the wire shape used by both
@@ -10,9 +10,9 @@ import type { FlowDocument, HierarchyNode } from "com.db.tws.xsight.flow.api";
  * flow-fetch, integrators) must agree on. Editor's `flowMessageSchema`
  * composes from it; the HTTP fetcher parses against it directly.
  *
- * The recursive `hierarchyNodeSchema` is annotated as
- * `z.ZodType<HierarchyNode>` so `flowDocumentSchema.parse(...)` returns
- * `FlowDocument` directly — no `as FlowDocument` cast at the boundary.
+ * `flowNodeSchema` is annotated as `z.ZodType<FlowNode>` so
+ * `flowDocumentSchema.parse(...)` returns `FlowDocument` directly — no
+ * `as FlowDocument` cast at the boundary.
  */
 
 const flowNodeActionSchema = z.object({
@@ -21,7 +21,7 @@ const flowNodeActionSchema = z.object({
   icon: z.string().optional(),
 });
 
-const hierarchyNodeSchema: z.ZodType<HierarchyNode> = z.object({
+const flowNodeSchema: z.ZodType<FlowNode> = z.object({
   id: z.string(),
   type: z.string(),
   title: z.string(),
@@ -47,40 +47,19 @@ const viewportSchema = z.object({
   zoom: z.number(),
 });
 
-const fixedLayoutNodeSchema = z.object({
-  id: z.string(),
-  type: z.string(),
-  title: z.string(),
-  status: z.string().optional(),
-  subTitle: z.string().optional(),
-  description: z.string().optional(),
-  position: z.object({ x: z.number(), y: z.number() }),
-  data: z.record(z.unknown()),
-  actions: z.array(flowNodeActionSchema).optional(),
-});
-
 const flowModeSchema = z.enum(["read", "edit", "submit"]);
 
-const hierarchyFlowDataSchema = z.object({
-  kind: z.literal("hierarchy"),
-  nodes: z.array(hierarchyNodeSchema),
-  edges: z.array(flowEdgeSchema).optional(),
+/**
+ * A flow is a flat graph — `nodes` plus the `edges` between them. Both are
+ * required (a single-node flow passes `edges: []`); positions are derived
+ * by the editor, never supplied here. `viewport`/`mode` are optional.
+ */
+export const flowDataSchema = z.object({
+  nodes: z.array(flowNodeSchema),
+  edges: z.array(flowEdgeSchema),
   viewport: viewportSchema.optional(),
   mode: flowModeSchema.optional(),
 });
-
-const layoutFlowDataSchema = z.object({
-  kind: z.literal("layout"),
-  nodes: z.array(fixedLayoutNodeSchema),
-  edges: z.array(flowEdgeSchema).optional(),
-  viewport: viewportSchema.optional(),
-  mode: flowModeSchema.optional(),
-});
-
-export const flowDataSchema = z.discriminatedUnion("kind", [
-  hierarchyFlowDataSchema,
-  layoutFlowDataSchema,
-]);
 
 const flowConfigSchema = z
   .object({
