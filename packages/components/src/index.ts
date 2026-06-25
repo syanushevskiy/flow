@@ -155,8 +155,7 @@ export {
   NodeAppendixToggle,
   tokenizeSql,
   SQL_TOKEN_CLASSES,
-  isAppendixEntry,
-  extractAppendixEntries,
+  appendixEntriesFromForm,
   estimateAppendixHeight,
   estimateAppendixWidth,
   computeAppendixHeights,
@@ -167,8 +166,10 @@ export {
   getNodeRingGeometry,
   computeRingBounds,
   createFlowNode,
+  toNodeRenderData,
   nodeTypes,
   nodeTypesWithFallback,
+  NODE_TYPE_NAMES,
 } from "./components/flow-nodes";
 export type {
   BaseNodeProps,
@@ -184,6 +185,7 @@ export type {
   NodeAppendixListProps,
   NodeAppendixToggleProps,
   AppendixEntry,
+  NodeRenderData,
   AppendixBoundsArgs,
   AppendixBounds,
   RingBoundsArgs,

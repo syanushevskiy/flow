@@ -21,6 +21,16 @@ const flowNodeActionSchema = z.object({
   icon: z.string().optional(),
 });
 
+/**
+ * `form` is an rjsf definition (`schema` + optional `uiSchema`). Validated
+ * loosely as plain objects — the JSON Schema / uiSchema internals are the
+ * rjsf contract, not ours to re-validate at the boundary.
+ */
+const nodeFormSchema = z.object({
+  schema: z.record(z.unknown()),
+  uiSchema: z.record(z.unknown()).optional(),
+});
+
 const flowNodeSchema: z.ZodType<FlowNode> = z.object({
   id: z.string(),
   type: z.string(),
@@ -28,7 +38,8 @@ const flowNodeSchema: z.ZodType<FlowNode> = z.object({
   status: z.string().optional(),
   subTitle: z.string().optional(),
   description: z.string().optional(),
-  data: z.record(z.unknown()),
+  subflowId: z.string().optional(),
+  form: nodeFormSchema.optional(),
   actions: z.array(flowNodeActionSchema).optional(),
 });
 

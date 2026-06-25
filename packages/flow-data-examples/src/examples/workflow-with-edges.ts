@@ -10,20 +10,17 @@ export const workflowWithEdges: FlowDataExample = {
         id: "start",
         type: "initiation",
         title: "On Form Submit",
-        data: { trigger: "form_submit" },
       },
       {
         id: "validate",
         type: "regular",
         title: "Validate Identity",
-        data: { action: "identity_check" },
       },
       {
         id: "complete",
         type: "ending",
         title: "Complete",
         status: "done",
-        data: {},
       },
     ],
     edges: [

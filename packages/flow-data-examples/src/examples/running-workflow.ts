@@ -10,13 +10,11 @@ export const runningWorkflow: FlowDataExample = {
         id: "start",
         type: "initiation",
         title: "Trigger",
-        data: { trigger: "webhook" },
       },
       {
         id: "process",
         type: "regular",
         title: "Process Data",
-        data: { action: "transform" },
       },
       {
         id: "running",
@@ -25,14 +23,12 @@ export const runningWorkflow: FlowDataExample = {
         // `status` seeds `deriveProgressWave` — the comet traces back
         // from here through `process` to `start`.
         status: "running",
-        data: { action: "email_send" },
       },
       {
         id: "done",
         type: "ending",
         title: "Complete",
         status: "done",
-        data: {},
       },
     ],
     edges: [

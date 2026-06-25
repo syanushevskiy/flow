@@ -1,9 +1,6 @@
 package com.db.tws.xsight.flow.api
 
-import kotlinx.serialization.EncodeDefault
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonObject
 
 /**
  * Common shape shared by every flow node. The concrete [FlowNode] data
@@ -20,18 +17,24 @@ interface FlowNodeBase {
     val status: FlowNodeStatus?
     val subTitle: String?
     val description: String?
-    val data: JsonObject
+
+    /** Host-recognised id of the subflow this node opens (subflow nodes only). */
+    val subflowId: String?
+
+    /** rjsf form definition for this node's structured properties; the appendix is derived from it. */
+    val form: NodeForm?
+
     val actions: List<FlowNodeAction>?
 }
 
 /**
  * Flow node — a flat authoring node with no position and no children. The
  * editor derives layout (positions) from the explicit edges; the host never
- * supplies coordinates.
+ * supplies coordinates. Display fields come from the top-level properties and
+ * the appendix from [form].
  *
  * Mirrors the TypeScript `FlowNode` from `com.db.tws.xsight.flow.api`.
  */
-@OptIn(ExperimentalSerializationApi::class)
 @Serializable
 data class FlowNode(
     override val id: String,
@@ -40,7 +43,7 @@ data class FlowNode(
     override val status: FlowNodeStatus? = null,
     override val subTitle: String? = null,
     override val description: String? = null,
-    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
-    override val data: JsonObject = JsonObject(emptyMap()),
+    override val subflowId: String? = null,
+    override val form: NodeForm? = null,
     override val actions: List<FlowNodeAction>? = null,
 ) : FlowNodeBase

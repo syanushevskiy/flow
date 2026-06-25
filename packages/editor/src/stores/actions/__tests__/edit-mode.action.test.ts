@@ -174,14 +174,23 @@ describe("saveEditMode", () => {
     expect(data.edges).toEqual([edge("e", "a", "b")]);
   });
 
-  it("returns a deep copy detached from live flowState", () => {
-    flowState.nodes = [node("a", 10, 20)];
+  it("round-trips form and subflowId as a detached deep copy", () => {
+    const form = {
+      schema: { type: "object", properties: { id: { title: "ID", default: "x" } } },
+      uiSchema: { id: { "ui:widget": "textarea" } },
+    };
+    flowState.nodes = [{ ...node("a"), subflowId: "s", form }];
     startEditMode();
 
     const data = saveEditMode();
-    flowState.nodes[0].data.mutated = true;
+    expect(data.nodes[0].form).toEqual(form);
+    expect(data.nodes[0].subflowId).toBe("s");
+    // node `data` was removed from the wire shape — it must never be emitted
+    expect(data.nodes[0]).not.toHaveProperty("data");
 
-    expect(data.nodes[0].data).not.toHaveProperty("mutated");
+    // deep copy: mutating the live node must not touch the saved payload
+    (flowState.nodes[0].form as { schema: { type?: string } }).schema.type = "CHANGED";
+    expect((data.nodes[0].form as { schema: { type?: string } }).schema.type).toBe("object");
   });
 
   it("exits edit mode after returning", () => {

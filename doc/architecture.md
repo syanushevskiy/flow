@@ -52,24 +52,24 @@ flow/
 Pure TypeScript types and interfaces defining the communication contract between host apps and the iframe editor. Has **zero runtime dependencies** — only type exports.
 
 - **`FlowMessage`** — the single message type host apps send to the iframe (`FlowData` + optional config).
-- **`FlowData`** — `{ nodes: HierarchyNode[], edges?: FlowEdge[], viewport?: Viewport }` — the core data structure hosts send to the editor. Edges and viewport are optional; when omitted, they are derived from the node hierarchy by `com.db.tws.xsight.flow.core`.
+- **`FlowData`** — `{ nodes: FlowNode[], edges: FlowEdge[], viewport?: Viewport, mode?: FlowMode }` — the core data structure hosts send to the editor. It is a flat graph: `nodes` and `edges` are both required (a single-node flow passes `edges: []`); node **positions** are derived by `com.db.tws.xsight.flow.core` (ELK), and `viewport` is an optional camera override.
 - **`FlowEvent`** — typed events the iframe sends back to the host (FLOW_LOADED, FLOW_UPDATED, NODE_SELECTED, etc.).
 - **`FlowEventType`** — discriminated union of all event types.
 - **`HistoryEntry`** — shared type for undo/redo entries.
 - **`IFlowClient`** / **`IFlowEditorProps`** — contract interfaces for client implementations.
-- **Leaf package — depends on no other internal package.** It is the canonical home of the shared contract types (`HierarchyNode`, `Viewport`, `FlowConfig`, etc.); `core` and every other package import these types _from_ `api`, not the other way around.
+- **Leaf package — depends on no other internal package.** It is the canonical home of the shared contract types (`FlowNode`, `Viewport`, `FlowConfig`, etc.); `core` and every other package import these types _from_ `api`, not the other way around.
 
 ### `packages/core` — Domain Logic (framework-agnostic)
 
-Framework-agnostic shared logic. Has **zero** React or UI dependencies. Depends on `api` for the shared contract types (`HierarchyNode`, `FlowConfig`, etc.).
+Framework-agnostic shared logic. Has **zero** React or UI dependencies. Depends on `api` for the shared contract types (`FlowNode`, `FlowConfig`, etc.).
 
 - Pure transformation functions over the domain types defined in `api`.
-- **Node-to-Flow transformation** — pure functions that derive React Flow state from the node hierarchy:
-  - `deriveEdges(hierarchy)` — generates `Edge[]` from parent→child relationships.
-  - `flattenHierarchy(hierarchy)` — flattens the tree into `Node[]` with computed positions.
-  - `computeAutoFitViewport(nodes)` — calculates viewport to fit all nodes.
-  - `deriveFlowState(hierarchy)` — orchestrates all transformations, returning `{ nodes, edges, viewport }`.
-- Edges, viewport, and positions are **derived automatically** from the hierarchy. Hosts may optionally provide explicit edges and viewport via `FlowData` to override the derived values.
+- **Node positioning** — `FlowData` is a flat graph: a `FlowNode[]` plus **explicit** `edges` (there is no node tree). Pure functions seed and fit the layout:
+  - `flattenHierarchy(nodes)` — assigns each node a throwaway row position; ELK computes the real ones from the explicit edges.
+  - `computeAutoFitViewport(nodes)` — calculates a viewport that fits all nodes.
+  - `deriveFlowState(nodes)` — orchestrates the above, returning `{ nodes, edges: [], viewport }`. Edges are taken from the `FlowData` payload, never derived.
+- Positions and the auto-fit viewport are **derived**; `edges` are always explicit. Hosts may override the viewport via `FlowData`.
+- **Node display model.** Display comes **only** from top-level fields (`title` / `subTitle` / `description` / `status`); the node's appendix comes from its rjsf `form` (`NodeForm`, via `appendixEntriesFromForm` in `components`). The editor projects a node onto React Flow's `data` bag via `toNodeRenderData` (in `components`, applied at the canvas boundary), reading top-level fields + `form` only. (This replaced the former `enrichNodeData` mirror.) Wire nodes carry no free-form `data` field today — one may be re-added later if a host needs it; `FixedLayoutNode` keeps an internal `data` purely because React Flow requires it.
 - **`applyElkLayout(nodes, edges, direction, options?)`** — async graph layout via `elkjs` (layered algorithm, `"horizontal"` or `"vertical"`). `options.nodeSpacing` controls inter-node spacing (between-layer spacing is `nodeSpacing * 2`); clamped to `MIN_NODE_SPACING` (80 px). `elkjs` is lazy-imported so consumers that never call this function pay no bundle cost. Used by the editor to lay out DAGs cleanly when the host's positions would otherwise overlap.
 - **`deriveProgressWave(nodes, edges, options?)`** — pure derivation of the animated comet's per-segment timing from graph structure + each node's `status`. Walks backward from every `status: "running"` anchor, preferring ring-bearing predecessors so the comet stays on the chain of visible status rings, and emits `nodeWave` / `edgeWave` maps consumed by `ProgressWaveContext` in `components`. **Never modifies node status** — the comet is purely visual; "regular" nodes stay regular. Static-fallback when the anchor count exceeds `maxAnimatedPaths` (default 12) so large flows degrade gracefully to coloured-but-still paths with zero animation cost. Lives next to `applyElkLayout` because both are pure, framework-agnostic graph transformations.
 - Shared error types.
@@ -233,10 +233,10 @@ interface FlowEvent<T extends FlowEventType> {
 
 type FlowEventType =
   | "FLOW_LOADED" // { version: string }
-  | "FLOW_UPDATED" // { nodes: HierarchyNode[] }
-  | "NODE_SELECTED" // { nodeId: string, node: HierarchyNode }
+  | "FLOW_UPDATED" // { nodes: FlowNode[] }
+  | "NODE_SELECTED" // { nodeId: string, node: FlowNode }
   | "NODE_DELETED" // { nodeId: string }
-  | "NODE_ADDED" // { node: HierarchyNode, parentId?: string }
+  | "NODE_ADDED" // { node: FlowNode, parentId?: string }
   | "NODE_MOVED" // { nodeId: string, position: { x, y } }
   | "VIEWPORT_CHANGED" // { viewport: Viewport }
   | "MODE_CHANGED" // { mode: "select" | "pan" | "connect" }

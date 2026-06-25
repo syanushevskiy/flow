@@ -24,8 +24,8 @@ export interface NodeActionCallbacks {
   onActionClick?: (nodeId: string, actionId: string) => void;
   /**
    * Called when the user clicks a `subflow`-type node to drill into the
-   * subflow it represents. `subflowId` mirrors `node.data.subflowId` —
-   * the host-recognised identifier of the target flow.
+   * subflow it represents. `subflowId` mirrors the node's top-level
+   * `subflowId` — the host-recognised identifier of the target flow.
    *
    * `origin` is the screen-space point of the click
    * (`MouseEvent.clientX/Y`, or the focused element's centre for

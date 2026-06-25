@@ -78,8 +78,7 @@ export {
   type AppendixBoundsArgs,
   type AppendixBounds,
   type AppendixMargin,
-  isAppendixEntry,
-  extractAppendixEntries,
+  appendixEntriesFromForm,
   estimateAppendixHeight,
   estimateAppendixWidth,
   computeAppendixHeights,
@@ -87,6 +86,7 @@ export {
   APPENDIX_MAX_WIDTH_MULTIPLIER,
   RING_CLEARANCE_PX,
 } from "./node-appendix.utils";
+export { toNodeRenderData, type NodeRenderData } from "./node-render-data";
 export { NodeAppendixList, type NodeAppendixListProps } from "./node-appendix-list";
 export { NodeAppendixToggle, type NodeAppendixToggleProps } from "./node-appendix-toggle";
 export {
@@ -112,6 +112,13 @@ export const nodeTypes = {
   "failed-inset": FailedInsetNode,
   subflow: SubflowNode,
 } as const;
+
+/**
+ * The node `type` strings that have a registered renderer — the set of
+ * "known" types. Consumers (e.g. `sanitizeFlowData`) use it to detect
+ * unknown/empty types and fall them back to `"regular"`.
+ */
+export const NODE_TYPE_NAMES: readonly string[] = Object.keys(nodeTypes);
 
 /**
  * `nodeTypes` for `<ReactFlow nodeTypes={…}>` with a graceful fallback: any

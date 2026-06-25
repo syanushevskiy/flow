@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "type": "module",
   "author": "Sergey Yanushevskiy",
-  "description": "Type contracts between the host application and the Flow editor iframe — the shared message protocol. Types-only; no runtime code, no dependencies.",
+  "description": "Type contracts between the host application and the Flow editor iframe — the shared message protocol. Types-only; no runtime code. Its sole dependency, @rjsf/utils, is a type-only peer (imported via `import type`, erased at build).",
   "keywords": [
     "flow",
     "react-flow",
@@ -40,7 +40,11 @@
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "pnpm build"
   },
+  "peerDependencies": {
+    "@rjsf/utils": "^6.6.2"
+  },
   "devDependencies": {
+    "@rjsf/utils": "6.6.2",
     "tsup": "8.4.0",
     "typescript": "5.8.3"
   }

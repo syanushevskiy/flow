@@ -174,4 +174,62 @@ describe("useFlowCanvas", () => {
     );
     expect(flowState.edges).toHaveLength(0);
   });
+
+  describe("render projection", () => {
+    it("projects a node to the render shape (display + form + subflowId), dropping host data", () => {
+      flowState.nodes = [
+        {
+          id: "a",
+          type: "subflow",
+          title: "Resolve",
+          status: "running",
+          subflowId: "sub-1",
+          form: { schema: { type: "object", properties: { q: { title: "Q", default: "v" } } } },
+          position: { x: 0, y: 0 },
+          data: { secret: "x" },
+        },
+      ];
+      setLayoutReady(true);
+      const { result } = renderHook(() => useFlowCanvas());
+      const rd = result.current.nodes[0].data as Record<string, unknown>;
+      expect(rd).toMatchObject({
+        title: "Resolve",
+        status: "running",
+        statusLabel: undefined,
+        type: "subflow",
+        subflowId: "sub-1",
+      });
+      expect(rd.form).toBeDefined();
+      // host `data` is never rendered
+      expect(rd).not.toHaveProperty("secret");
+    });
+
+    it("keeps a stable render-node reference when an unrelated store field changes", () => {
+      flowState.nodes = [
+        { id: "a", type: "regular", title: "A", position: { x: 0, y: 0 }, data: {} },
+      ];
+      setLayoutReady(true);
+      const { result, rerender } = renderHook(() => useFlowCanvas());
+      const first = result.current.nodes[0];
+      act(() => {
+        flowState.viewport = { x: 99, y: 99, zoom: 2 };
+      });
+      rerender();
+      // memoised: an unchanged node keeps the same projected object (no re-render churn)
+      expect(result.current.nodes[0]).toBe(first);
+    });
+
+    it("reflects fresh content (no stale cache) when a node changes", () => {
+      flowState.nodes = [
+        { id: "a", type: "regular", title: "Old", position: { x: 0, y: 0 }, data: {} },
+      ];
+      setLayoutReady(true);
+      const { result, rerender } = renderHook(() => useFlowCanvas());
+      act(() => {
+        flowState.nodes[0].title = "New";
+      });
+      rerender();
+      expect((result.current.nodes[0].data as { title?: string }).title).toBe("New");
+    });
+  });
 });

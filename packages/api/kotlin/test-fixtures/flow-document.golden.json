@@ -6,13 +6,23 @@
         "type": "regular",
         "title": "Root",
         "status": "success",
-        "data": {}
+        "form": {
+          "schema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "Action ID",
+                "default": "root"
+              }
+            }
+          }
+        }
       },
       {
         "id": "child",
         "type": "regular",
-        "title": "Child",
-        "data": {}
+        "title": "Child"
       }
     ],
     "edges": [

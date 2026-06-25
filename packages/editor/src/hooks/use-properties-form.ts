@@ -84,6 +84,14 @@ const coerceRawValue = (value: string, type: EntryType): unknown => {
  * by the node and edge property forms (the only difference is which keys
  * each treats as reserved/hidden). Reserved keys are stashed in `hidden`
  * and re-applied verbatim by {@link applyDataEntries} on save.
+ *
+ * ⚠️ STALE for NODE appendix editing: a node's appendix now renders from its
+ * rjsf `form`, not from `data` (see `appendixEntriesFromForm` / the
+ * `toNodeRenderData` projection). So the `data:struct` rows this builds from
+ * `{label,value,type}`-shaped `data` values no longer appear on the canvas,
+ * and editing them writes to `node.data`, which the renderer ignores.
+ * Migrating node property editing to an rjsf form over `node.form` is a
+ * separate follow-up; this path is kept for edge `data` and legacy node `data`.
  */
 export function buildDataEntries(
   data: Record<string, unknown> | undefined,

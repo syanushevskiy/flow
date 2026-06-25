@@ -2,7 +2,7 @@ export { conditionToCel } from "./condition-to-cel";
 export { flattenHierarchy } from "./flatten-hierarchy";
 export { computeAutoFitViewport } from "./compute-viewport";
 export { deriveFlowState } from "./derive-flow-state";
-export { enrichNodeData } from "./enrich-node-data";
+export { sanitizeFlowData, FALLBACK_NODE_TYPE } from "./sanitize-flow-data";
 export {
   pruneDanglingEdges,
   type PrunedEdges,

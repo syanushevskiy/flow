@@ -30,31 +30,44 @@ export const complexWorkflow: FlowDataExample = {
         id: "trigger",
         type: "initiation",
         title: "API Trigger",
-        data: {
-          id: { label: "Action ID", value: "trigger.api", type: "text" },
-          endpoint: { label: "Endpoint", value: "POST /v1/workflow", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "trigger.api" },
+              endpoint: { type: "string", title: "Endpoint", default: "POST /v1/workflow" },
+            },
+          },
         },
       },
       {
         id: "validate",
         type: "success",
         title: "Validate Request",
-        data: {
-          id: { label: "Action ID", value: "validation", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "SELECT u.id, u.email, u.tenant_id,\n" +
-              "       r.role, r.granted_at,\n" +
-              "       q.daily_used, q.daily_limit\n" +
-              "FROM   users u\n" +
-              "JOIN   user_roles r\n" +
-              "  ON   r.user_id = u.id\n" +
-              "JOIN   quotas q\n" +
-              "  ON   q.user_id = u.id\n" +
-              "WHERE  u.email = $1\n" +
-              "  AND  u.active = true;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "validation" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "SELECT u.id, u.email, u.tenant_id,\n" +
+                  "       r.role, r.granted_at,\n" +
+                  "       q.daily_used, q.daily_limit\n" +
+                  "FROM   users u\n" +
+                  "JOIN   user_roles r\n" +
+                  "  ON   r.user_id = u.id\n" +
+                  "JOIN   quotas q\n" +
+                  "  ON   q.user_id = u.id\n" +
+                  "WHERE  u.email = $1\n" +
+                  "  AND  u.active = true;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -62,12 +75,20 @@ export const complexWorkflow: FlowDataExample = {
         id: "auth",
         type: "success",
         title: "Authenticate",
-        data: {
-          id: { label: "Action ID", value: "auth_check", type: "text" },
-          headers: {
-            label: "Required headers",
-            value: "Authorization: Bearer <token>\nX-Tenant-Id: <uuid>\nX-Trace-Id: <uuid>",
-            type: "pre",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "auth_check" },
+              headers: {
+                type: "string",
+                title: "Required headers",
+                default: "Authorization: Bearer <token>\nX-Tenant-Id: <uuid>\nX-Trace-Id: <uuid>",
+              },
+            },
+          },
+          uiSchema: {
+            headers: { "ui:widget": "textarea" },
           },
         },
       },
@@ -75,24 +96,37 @@ export const complexWorkflow: FlowDataExample = {
         id: "auth-fail",
         type: "failed",
         title: "Auth Failed",
-        data: {
-          id: { label: "Action ID", value: "auth_fail", type: "text" },
-          error: { label: "Error", value: "unauthorized", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "auth_fail" },
+              error: { type: "string", title: "Error", default: "unauthorized" },
+            },
+          },
         },
       },
       {
         id: "route",
         type: "success",
         title: "Route Request",
-        data: {
-          id: { label: "Action ID", value: "router", type: "text" },
-          routes: {
-            label: "Routes",
-            value:
-              "order   -> /branches/order\n" +
-              "ticket  -> /branches/support\n" +
-              "default -> /branches/fallback",
-            type: "pre",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "router" },
+              routes: {
+                type: "string",
+                title: "Routes",
+                default:
+                  "order   -> /branches/order\n" +
+                  "ticket  -> /branches/support\n" +
+                  "default -> /branches/fallback",
+              },
+            },
+          },
+          uiSchema: {
+            routes: { "ui:widget": "textarea" },
           },
         },
       },
@@ -101,17 +135,25 @@ export const complexWorkflow: FlowDataExample = {
         id: "order-start",
         type: "success",
         title: "Start Order",
-        data: {
-          id: { label: "Action ID", value: "create_order", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "INSERT INTO orders\n" +
-              "  (user_id, tenant_id, items, total, currency, status)\n" +
-              "VALUES\n" +
-              "  ($1, $2, $3, $4, $5, 'pending')\n" +
-              "RETURNING id;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "create_order" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "INSERT INTO orders\n" +
+                  "  (user_id, tenant_id, items, total, currency, status)\n" +
+                  "VALUES\n" +
+                  "  ($1, $2, $3, $4, $5, 'pending')\n" +
+                  "RETURNING id;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -123,22 +165,30 @@ export const complexWorkflow: FlowDataExample = {
         // backward path that lights up trigger → validate → auth →
         // route → order-start → inventory as "completed".
         status: "running",
-        data: {
-          id: { label: "Action ID", value: "inventory_check", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "SELECT s.sku, s.warehouse_id,\n" +
-              "       s.on_hand, s.reserved,\n" +
-              "       (s.on_hand - s.reserved) AS available\n" +
-              "FROM   stock s\n" +
-              "JOIN   order_items oi\n" +
-              "  ON   oi.sku = s.sku\n" +
-              "WHERE  oi.order_id = $1\n" +
-              "  AND  (s.on_hand - s.reserved) > 0\n" +
-              "ORDER  BY available DESC\n" +
-              "FOR    UPDATE SKIP LOCKED;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "inventory_check" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "SELECT s.sku, s.warehouse_id,\n" +
+                  "       s.on_hand, s.reserved,\n" +
+                  "       (s.on_hand - s.reserved) AS available\n" +
+                  "FROM   stock s\n" +
+                  "JOIN   order_items oi\n" +
+                  "  ON   oi.sku = s.sku\n" +
+                  "WHERE  oi.order_id = $1\n" +
+                  "  AND  (s.on_hand - s.reserved) > 0\n" +
+                  "ORDER  BY available DESC\n" +
+                  "FOR    UPDATE SKIP LOCKED;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -146,22 +196,30 @@ export const complexWorkflow: FlowDataExample = {
         id: "payment",
         type: "regular",
         title: "Process Payment",
-        data: {
-          id: { label: "Action ID", value: "payment", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "BEGIN;\n" +
-              "  INSERT INTO payments\n" +
-              "    (order_id, amount, currency, provider)\n" +
-              "  VALUES ($1, $2, $3, 'stripe')\n" +
-              "  RETURNING id, charge_token;\n" +
-              "\n" +
-              "  UPDATE orders\n" +
-              "  SET    status = 'paid'\n" +
-              "  WHERE  id = $1;\n" +
-              "COMMIT;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "payment" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "BEGIN;\n" +
+                  "  INSERT INTO payments\n" +
+                  "    (order_id, amount, currency, provider)\n" +
+                  "  VALUES ($1, $2, $3, 'stripe')\n" +
+                  "  RETURNING id, charge_token;\n" +
+                  "\n" +
+                  "  UPDATE orders\n" +
+                  "  SET    status = 'paid'\n" +
+                  "  WHERE  id = $1;\n" +
+                  "COMMIT;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -169,18 +227,32 @@ export const complexWorkflow: FlowDataExample = {
         id: "payment-fail",
         type: "failed",
         title: "Payment Failed",
-        data: {
-          id: { label: "Action ID", value: "payment_decline", type: "text" },
-          error: { label: "Error", value: "card declined (insufficient_funds)", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "payment_decline" },
+              error: {
+                type: "string",
+                title: "Error",
+                default: "card declined (insufficient_funds)",
+              },
+            },
+          },
         },
       },
       {
         id: "ship",
         type: "regular",
         title: "Ship Order",
-        data: {
-          id: { label: "Action ID", value: "shipping", type: "text" },
-          endpoint: { label: "Carrier API", value: "POST /carriers/labels", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "shipping" },
+              endpoint: { type: "string", title: "Carrier API", default: "POST /carriers/labels" },
+            },
+          },
         },
       },
       {
@@ -188,9 +260,14 @@ export const complexWorkflow: FlowDataExample = {
         type: "ending",
         title: "Order Complete",
         status: "completed",
-        data: {
-          id: { label: "Action ID", value: "order_complete", type: "text" },
-          status: { label: "Status", value: "completed", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "order_complete" },
+              status: { type: "string", title: "Status", default: "completed" },
+            },
+          },
         },
       },
       // Branch B: Support Ticket
@@ -198,16 +275,24 @@ export const complexWorkflow: FlowDataExample = {
         id: "ticket-start",
         type: "success",
         title: "Create Ticket",
-        data: {
-          id: { label: "Action ID", value: "create_ticket", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "INSERT INTO support_tickets\n" +
-              "  (user_id, category, priority, body)\n" +
-              "VALUES\n" +
-              "  ($1, $2, $3, $4);",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "create_ticket" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "INSERT INTO support_tickets\n" +
+                  "  (user_id, category, priority, body)\n" +
+                  "VALUES\n" +
+                  "  ($1, $2, $3, $4);",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -215,31 +300,44 @@ export const complexWorkflow: FlowDataExample = {
         id: "classify",
         type: "success",
         title: "Classify Issue",
-        data: {
-          id: { label: "Action ID", value: "classify", type: "text" },
-          model: { label: "Model", value: "support-classifier-v3", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "classify" },
+              model: { type: "string", title: "Model", default: "support-classifier-v3" },
+            },
+          },
         },
       },
       {
         id: "assign",
         type: "success",
         title: "Assign Agent",
-        data: {
-          id: { label: "Action ID", value: "assign_agent", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "SELECT a.id, a.name, a.team,\n" +
-              "       a.active_tickets,\n" +
-              "       a.weekly_capacity,\n" +
-              "       (a.weekly_capacity - a.active_tickets) AS slots\n" +
-              "FROM   agents a\n" +
-              "WHERE  a.skills @> $1::text[]\n" +
-              "  AND  a.online = true\n" +
-              "  AND  a.active_tickets < a.weekly_capacity\n" +
-              "ORDER  BY slots DESC, a.last_assigned_at ASC\n" +
-              "LIMIT  1;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "assign_agent" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "SELECT a.id, a.name, a.team,\n" +
+                  "       a.active_tickets,\n" +
+                  "       a.weekly_capacity,\n" +
+                  "       (a.weekly_capacity - a.active_tickets) AS slots\n" +
+                  "FROM   agents a\n" +
+                  "WHERE  a.skills @> $1::text[]\n" +
+                  "  AND  a.online = true\n" +
+                  "  AND  a.active_tickets < a.weekly_capacity\n" +
+                  "ORDER  BY slots DESC, a.last_assigned_at ASC\n" +
+                  "LIMIT  1;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -251,16 +349,20 @@ export const complexWorkflow: FlowDataExample = {
         id: "resolve",
         type: "subflow",
         title: "Resolve Issue",
+        subTitle: "subflow",
         status: "running",
-        data: {
-          subflowId: "complex-subflow",
-          subTitle: "subflow",
-          status: "running",
-          id: { label: "Action ID", value: "resolve", type: "text" },
-          notes: {
-            label: "Resolution notes",
-            value: "Multi-step diagnosis — click to drill in.",
-            type: "text",
+        subflowId: "complex-subflow",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "resolve" },
+              notes: {
+                type: "string",
+                title: "Resolution notes",
+                default: "Multi-step diagnosis — click to drill in.",
+              },
+            },
           },
         },
       },
@@ -268,9 +370,14 @@ export const complexWorkflow: FlowDataExample = {
         id: "escalate",
         type: "failed",
         title: "Escalation Failed",
-        data: {
-          id: { label: "Action ID", value: "escalation", type: "text" },
-          error: { label: "Error", value: "timeout (no manager response)", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "escalation" },
+              error: { type: "string", title: "Error", default: "timeout (no manager response)" },
+            },
+          },
         },
       },
       {
@@ -278,9 +385,14 @@ export const complexWorkflow: FlowDataExample = {
         type: "ending",
         title: "Ticket Closed",
         status: "closed",
-        data: {
-          id: { label: "Action ID", value: "ticket_close", type: "text" },
-          status: { label: "Status", value: "closed", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "ticket_close" },
+              status: { type: "string", title: "Status", default: "closed" },
+            },
+          },
         },
       },
       // Merge path
@@ -288,12 +400,20 @@ export const complexWorkflow: FlowDataExample = {
         id: "notify",
         type: "regular",
         title: "Send Notification",
-        data: {
-          id: { label: "Action ID", value: "notify", type: "text" },
-          template: {
-            label: "Template",
-            value: "{{user.name}}, your request {{ref}} is complete.",
-            type: "pre",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "notify" },
+              template: {
+                type: "string",
+                title: "Template",
+                default: "{{user.name}}, your request {{ref}} is complete.",
+              },
+            },
+          },
+          uiSchema: {
+            template: { "ui:widget": "textarea" },
           },
         },
       },
@@ -301,21 +421,29 @@ export const complexWorkflow: FlowDataExample = {
         id: "audit-log",
         type: "regular",
         title: "Audit Log",
-        data: {
-          id: { label: "Action ID", value: "audit", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "INSERT INTO audit_log\n" +
-              "  (request_id, actor_id, tenant_id,\n" +
-              "   action, resource, outcome, payload,\n" +
-              "   created_at)\n" +
-              "VALUES\n" +
-              "  ($1, $2, $3,\n" +
-              "   $4, $5, $6, $7::jsonb,\n" +
-              "   now())\n" +
-              "RETURNING id;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "audit" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "INSERT INTO audit_log\n" +
+                  "  (request_id, actor_id, tenant_id,\n" +
+                  "   action, resource, outcome, payload,\n" +
+                  "   created_at)\n" +
+                  "VALUES\n" +
+                  "  ($1, $2, $3,\n" +
+                  "   $4, $5, $6, $7::jsonb,\n" +
+                  "   now())\n" +
+                  "RETURNING id;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -324,9 +452,14 @@ export const complexWorkflow: FlowDataExample = {
         type: "ending",
         title: "Flow Complete",
         status: "done",
-        data: {
-          id: { label: "Action ID", value: "complete", type: "text" },
-          summary: { label: "Summary", value: "All branches concluded.", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "complete" },
+              summary: { type: "string", title: "Summary", default: "All branches concluded." },
+            },
+          },
         },
       },
     ],

@@ -46,11 +46,18 @@ describe("BaseNode appendix integration", () => {
     expect(getAllByText("Alpha").length).toBeGreaterThanOrEqual(2);
   });
 
-  it("renders structured rows when data contains AppendixEntry-shaped fields", () => {
+  it("renders structured rows derived from the node form", () => {
     const data = {
-      sql: { label: "SQL", value: "SELECT 1\nFROM t", type: "pre" },
-      id: { label: "ID", value: "validation", type: "text" },
-      action: "ignored", // non-entry, must be skipped
+      form: {
+        schema: {
+          type: "object",
+          properties: {
+            sql: { type: "string", title: "SQL", default: "SELECT 1\nFROM t" },
+            id: { type: "string", title: "ID", default: "validation" },
+          },
+        },
+        uiSchema: { sql: { "ui:widget": "textarea" } },
+      },
     };
     const { container } = render(
       <AppendixContext.Provider value={{ enabledFor: () => true }}>
@@ -68,8 +75,16 @@ describe("BaseNode appendix integration", () => {
     expect(preDd?.textContent).toBe("SELECT 1\nFROM t");
   });
 
-  it("explicit `appendix` prop wins over structured-data extraction", () => {
-    const data = { sql: { label: "SQL", value: "x", type: "pre" } };
+  it("explicit `appendix` prop wins over the form-derived appendix", () => {
+    const data = {
+      form: {
+        schema: {
+          type: "object",
+          properties: { sql: { type: "string", title: "SQL", default: "x" } },
+        },
+        uiSchema: { sql: { "ui:widget": "textarea" } },
+      },
+    };
     const { getByText } = render(
       <AppendixContext.Provider value={{ enabledFor: () => true }}>
         <BaseNode nodeId="n1" title="Alpha" data={data} appendix={<em>override</em>} />

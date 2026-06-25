@@ -113,7 +113,7 @@ export interface NodeActionClickPayload {
 /**
  * Emitted when a user clicks a `subflow`-type node to navigate into the
  * subflow it represents. `subflowId` is the host-recognised identifier of
- * the target flow (mirrors `node.data.subflowId`); the host is responsible
+ * the target flow (mirrors the node's top-level `subflowId`); the host is responsible
  * for resolving it and sending the new `FlowDocument` back via the normal
  * `FLOW_DATA` message.
  */

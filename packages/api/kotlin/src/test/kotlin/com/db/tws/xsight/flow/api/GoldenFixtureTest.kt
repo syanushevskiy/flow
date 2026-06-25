@@ -1,6 +1,9 @@
 package com.db.tws.xsight.flow.api
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +39,18 @@ class GoldenFixtureTest {
                         type = "regular",
                         title = "Root",
                         status = FlowNodeStatus.SUCCESS,
+                        form = NodeForm(
+                            schema = buildJsonObject {
+                                put("type", "object")
+                                putJsonObject("properties") {
+                                    putJsonObject("id") {
+                                        put("type", "string")
+                                        put("title", "Action ID")
+                                        put("default", "root")
+                                    }
+                                }
+                            },
+                        ),
                     ),
                     FlowNode(id = "child", type = "regular", title = "Child"),
                 ),

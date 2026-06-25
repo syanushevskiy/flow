@@ -17,19 +17,16 @@ export const submitWorkflow: FlowDataExample = {
         id: "ingest",
         type: "initiation",
         title: "Ingest Data",
-        data: { source: "s3://bucket/inputs" },
       },
       {
         id: "transform",
         type: "regular",
         title: "Transform",
-        data: { pipeline: "normalize-v2" },
       },
       {
         id: "publish",
         type: "ending",
         title: "Publish Results",
-        data: { target: "warehouse" },
       },
     ],
     edges: [

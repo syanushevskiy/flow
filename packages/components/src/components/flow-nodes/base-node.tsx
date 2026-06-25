@@ -10,7 +10,7 @@ import { NodeActions } from "./node-actions";
 import { NodeAppendix, type AppendixPosition } from "./node-appendix";
 import { NodeAppendixList } from "./node-appendix-list";
 import { NodeAppendixToggle } from "./node-appendix-toggle";
-import { extractAppendixEntries } from "./node-appendix.utils";
+import { appendixEntriesFromForm } from "./node-appendix.utils";
 import { useAppendix, resolveAppendixPosition } from "./appendix-context";
 import { useHandleOrientation } from "./handle-orientation-context";
 import { composeRefs } from "../../lib/compose-refs";
@@ -62,9 +62,9 @@ export interface BaseNodeProps {
   mode?: FlowMode;
   /**
    * Optional explicit content for the {@link NodeAppendix} attached to this node.
-   * When omitted, BaseNode auto-derives appendix rows from `data` (entries that
-   * match {@link AppendixEntry}) and falls back to the node `title` when there
-   * are no structured rows.
+   * When omitted, BaseNode auto-derives appendix rows from the node's rjsf
+   * `form` (via {@link appendixEntriesFromForm}, read off `data.form`) and
+   * falls back to the node `title` when there are no rows.
    */
   appendix?: ReactNode;
   /**
@@ -74,10 +74,9 @@ export interface BaseNodeProps {
    */
   appendixPosition?: AppendixPosition;
   /**
-   * Node data forwarded from React Flow. Used by BaseNode to auto-detect
-   * appendix entries via {@link extractAppendixEntries}. Other consumers may
-   * inspect arbitrary keys; the appendix detection ignores fields it doesn't
-   * recognise.
+   * Render data forwarded from React Flow (see `NodeRenderData`). BaseNode
+   * reads `data.form` to auto-derive appendix entries via
+   * {@link appendixEntriesFromForm}.
    */
   data?: unknown;
 }
@@ -120,7 +119,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     const resolvedAppendixPosition: AppendixPosition =
       appendixPosition ??
       resolveAppendixPosition(orientation.axis === "x" ? "horizontal" : "vertical");
-    const appendixEntries = extractAppendixEntries(data);
+    const appendixEntries = appendixEntriesFromForm((data as { form?: unknown } | undefined)?.form);
     const appendixContent: ReactNode =
       appendix !== undefined ? (
         appendix

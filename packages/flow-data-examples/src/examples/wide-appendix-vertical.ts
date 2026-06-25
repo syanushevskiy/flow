@@ -23,21 +23,34 @@ export const wideAppendixVertical: FlowDataExample = {
         id: "ingest",
         type: "initiation",
         title: "Ingest Events",
-        data: {
-          source: { label: "Source", value: "kafka://events", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              source: { type: "string", title: "Source", default: "kafka://events" },
+            },
+          },
         },
       },
       {
         id: "wide-query",
         type: "regular",
         title: "Build Report",
-        data: {
-          id: { label: "Action ID", value: "report.build", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "SELECT customer_id, region, SUM(amount) AS total, COUNT(*) AS orders FROM fact_sales WHERE order_date >= $1 GROUP BY customer_id, region ORDER BY total DESC;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "report.build" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "SELECT customer_id, region, SUM(amount) AS total, COUNT(*) AS orders FROM fact_sales WHERE order_date >= $1 GROUP BY customer_id, region ORDER BY total DESC;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -45,9 +58,14 @@ export const wideAppendixVertical: FlowDataExample = {
         id: "narrow-meta",
         type: "regular",
         title: "Tag Records",
-        data: {
-          id: { label: "Action ID", value: "records.tag", type: "text" },
-          tag: { label: "Tag", value: "reviewed", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "records.tag" },
+              tag: { type: "string", title: "Tag", default: "reviewed" },
+            },
+          },
         },
       },
       {
@@ -55,8 +73,13 @@ export const wideAppendixVertical: FlowDataExample = {
         type: "ending",
         title: "Publish",
         status: "done",
-        data: {
-          channel: { label: "Channel", value: "s3://reports/daily", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              channel: { type: "string", title: "Channel", default: "s3://reports/daily" },
+            },
+          },
         },
       },
     ],

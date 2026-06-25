@@ -6,16 +6,15 @@ export const orgChart: FlowDataExample = {
     "5-node organizational chart with departments and teams. Explicit parent→child edges; positions and viewport are derived by the layout engine.",
   data: {
     nodes: [
-      { id: "org-acme", type: "regular", title: "Acme Corp", data: { role: "organization" } },
+      { id: "org-acme", type: "regular", title: "Acme Corp" },
       {
         id: "dept-engineering",
         type: "regular",
         title: "Engineering",
-        data: { role: "department" },
       },
-      { id: "team-frontend", type: "regular", title: "Frontend", data: { role: "team" } },
-      { id: "team-backend", type: "regular", title: "Backend", data: { role: "team" } },
-      { id: "dept-sales", type: "regular", title: "Sales", data: { role: "department" } },
+      { id: "team-frontend", type: "regular", title: "Frontend" },
+      { id: "team-backend", type: "regular", title: "Backend" },
+      { id: "dept-sales", type: "regular", title: "Sales" },
     ],
     edges: [
       { id: "org-acme->dept-engineering", source: "org-acme", target: "dept-engineering" },

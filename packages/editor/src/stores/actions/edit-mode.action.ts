@@ -1,5 +1,5 @@
 import { snapshot } from "valtio";
-import type { FlowData, FlowNode } from "com.db.tws.xsight.flow.api";
+import type { FixedLayoutNode, FlowData, FlowNode } from "com.db.tws.xsight.flow.api";
 import { flowState, restoreSnapshot } from "../flow.store";
 import { toolState } from "../tool.store";
 import {
@@ -20,6 +20,16 @@ function cloneSnapshot<T>(value: T): Mutable<T> {
   return structuredClone(value) as Mutable<T>;
 }
 
+/**
+ * Deep-clones the snapshot node list as mutable {@link FixedLayoutNode}s.
+ * `structuredClone` produces a fully mutable copy; the cast sidesteps the
+ * `Mutable<T>` mapper, which can't reconstruct the deep `RJSFSchema` type
+ * inside `node.form`.
+ */
+function cloneNodes(nodes: unknown): FixedLayoutNode[] {
+  return structuredClone(nodes) as FixedLayoutNode[];
+}
+
 export function enterEditMode(editSnapshot: EditSnapshot) {
   if (toolState.mode !== "edit") {
     toolState.previousMode = toolState.mode;
@@ -37,7 +47,7 @@ export function exitEditMode() {
 export function startEditMode() {
   const snap = snapshot(flowState);
   const editSnapshot: EditSnapshot = {
-    nodes: cloneSnapshot(snap.nodes),
+    nodes: cloneNodes(snap.nodes),
     edges: cloneSnapshot(snap.edges),
     viewport: { ...snap.viewport },
   };
@@ -57,19 +67,21 @@ export function cancelEditMode() {
  * the edges between them. Derived geometry never leaves the editor — each
  * node is projected down to its wire {@link FlowNode} shape, dropping
  * `position` and any React Flow internals — and no `viewport` is emitted.
+ * Structured `form` and the free-form `data` bag round-trip unchanged.
  */
 export function saveEditMode(): FlowData {
   const snap = snapshot(flowState);
   const flowData: FlowData = {
-    nodes: cloneSnapshot(snap.nodes).map(
-      ({ id, type, title, status, subTitle, description, data, actions }): FlowNode => ({
+    nodes: cloneNodes(snap.nodes).map(
+      ({ id, type, title, status, subTitle, description, subflowId, form, actions }): FlowNode => ({
         id,
         type,
         title,
         status,
         subTitle,
         description,
-        data,
+        subflowId,
+        form,
         actions,
       }),
     ),

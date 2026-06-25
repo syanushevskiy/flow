@@ -3,7 +3,7 @@ import type { FlowDataExample } from "../types";
 export const reflector: FlowDataExample = {
   name: "Reflector",
   description:
-    'Two nodes whose `type`s (`jdbc-data-pump`, `sftp-file-download`) are host-specific and have no bespoke renderer registered — they exercise the unknown-type fallback, rendering as regular nodes instead of React Flow\'s bare default box. Also carries a deliberately dangling edge (target `"Stop"` does not exist) to exercise edge validation: the editor ignores it and warns in the console while the rest of the layout loads.',
+    'Exercises `FlowData` sanitization. Two nodes carry host-specific `type`s (`jdbc-data-pump`, `sftp-file-download`) with no registered renderer, and two more carry an empty `type` (`""`); `sanitizeFlowData` normalizes all of them to `regular` on ingest and logs a console summary. It also carries a deliberately dangling edge (target `"Stop"` does not exist), which `pruneDanglingEdges` drops with its own warning while the rest of the layout loads.',
   data: {
     nodes: [
       {
@@ -12,7 +12,6 @@ export const reflector: FlowDataExample = {
         title: "Extract Audit Logs",
         subTitle: "JDBC query",
         description: "Extract audit logs",
-        data: {},
       },
       {
         id: "Extract Transfer Files",
@@ -20,7 +19,22 @@ export const reflector: FlowDataExample = {
         title: "Extract Transfer Files",
         subTitle: "SFTP download",
         description: "Extract transfer files",
-        data: {},
+      },
+      // Empty `type` — `sanitizeFlowData` resets these to `"regular"` on
+      // ingest (and warns), the same path as the unknown types above.
+      {
+        id: "Empty Type A",
+        type: "",
+        title: "Empty Type A",
+        subTitle: "no type",
+        description: "type is an empty string",
+      },
+      {
+        id: "Empty Type B",
+        type: "",
+        title: "Empty Type B",
+        subTitle: "no type",
+        description: "type is an empty string",
       },
     ],
     edges: [
@@ -28,6 +42,16 @@ export const reflector: FlowDataExample = {
         id: "default-Extract Audit Logs-Extract Transfer Files",
         source: "Extract Audit Logs",
         target: "Extract Transfer Files",
+      },
+      {
+        id: "Extract Transfer Files-Empty Type A",
+        source: "Extract Transfer Files",
+        target: "Empty Type A",
+      },
+      {
+        id: "Empty Type A-Empty Type B",
+        source: "Empty Type A",
+        target: "Empty Type B",
       },
       // Deliberately dangling: target "Stop" is not a declared node. The
       // editor must ignore this edge (and warn in the console) rather than

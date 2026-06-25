@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  extractAppendixEntries,
-  isAppendixEntry,
+  appendixEntriesFromForm,
   estimateAppendixHeight,
   estimateAppendixWidth,
   computeAppendixHeights,
@@ -10,71 +9,122 @@ import {
   type AppendixEntry,
 } from "../node-appendix.utils";
 
-describe("isAppendixEntry", () => {
-  it("matches a full {label, value, type:'text'} object", () => {
-    expect(isAppendixEntry({ label: "Action ID", value: "x", type: "text" })).toBe(true);
+/**
+ * Builds a node `form` from appendix-style entries — the inverse of what the
+ * examples author. Mirrors the data→rjsf mapping so the layout helpers (which
+ * now read `node.form`) can be exercised with concise fixtures.
+ */
+function formOf(entries: Record<string, AppendixEntry>) {
+  const properties: Record<string, unknown> = {};
+  const uiSchema: Record<string, unknown> = {};
+  for (const [key, e] of Object.entries(entries)) {
+    properties[key] = { type: "string", title: e.label, default: e.value };
+    if (e.type === "pre") uiSchema[key] = { "ui:widget": "textarea" };
+    else if (e.type === "sql")
+      uiSchema[key] = { "ui:widget": "textarea", "ui:options": { language: "sql" } };
+  }
+  return { schema: { type: "object", properties }, uiSchema };
+}
+
+describe("appendixEntriesFromForm", () => {
+  it("returns empty for missing/invalid form or no properties", () => {
+    expect(appendixEntriesFromForm(undefined)).toEqual([]);
+    expect(appendixEntriesFromForm(null)).toEqual([]);
+    expect(appendixEntriesFromForm({})).toEqual([]);
+    expect(appendixEntriesFromForm({ schema: {} })).toEqual([]);
   });
 
-  it("matches a full {label, value, type:'pre'} object", () => {
-    expect(isAppendixEntry({ label: "SQL", value: "SELECT 1", type: "pre" })).toBe(true);
+  it("derives label/value/type from schema + uiSchema, preserving order", () => {
+    const form = formOf({
+      id: { label: "ID", value: "x", type: "text" },
+      notes: { label: "Notes", value: "line1\nline2", type: "pre" },
+      q: { label: "Query", value: "SELECT 1", type: "sql" },
+    });
+    expect(appendixEntriesFromForm(form)).toEqual([
+      { label: "ID", value: "x", type: "text" },
+      { label: "Notes", value: "line1\nline2", type: "pre" },
+      { label: "Query", value: "SELECT 1", type: "sql" },
+    ]);
   });
 
-  it("matches a full {label, value, type:'sql'} object", () => {
-    expect(isAppendixEntry({ label: "SQL", value: "SELECT 1", type: "sql" })).toBe(true);
-  });
-
-  it("rejects null / undefined / non-objects", () => {
-    expect(isAppendixEntry(null)).toBe(false);
-    expect(isAppendixEntry(undefined)).toBe(false);
-    expect(isAppendixEntry("string")).toBe(false);
-    expect(isAppendixEntry(42)).toBe(false);
-  });
-
-  it("rejects partial shape (missing label)", () => {
-    expect(isAppendixEntry({ value: "x", type: "text" })).toBe(false);
-  });
-
-  it("rejects unknown type values", () => {
-    expect(isAppendixEntry({ label: "x", value: "y", type: "html" })).toBe(false);
-  });
-
-  it("rejects non-string label/value", () => {
-    expect(isAppendixEntry({ label: 1, value: "y", type: "text" })).toBe(false);
-    expect(isAppendixEntry({ label: "x", value: 2, type: "text" })).toBe(false);
-  });
-});
-
-describe("extractAppendixEntries", () => {
-  it("returns empty for null/undefined/non-object", () => {
-    expect(extractAppendixEntries(null)).toEqual([]);
-    expect(extractAppendixEntries(undefined)).toEqual([]);
-    expect(extractAppendixEntries("data")).toEqual([]);
-  });
-
-  it("walks an object and collects only matching entries", () => {
-    const data = {
-      sql: { label: "SQL", value: "SELECT 1", type: "pre" } as AppendixEntry,
-      id: { label: "ID", value: "x", type: "text" } as AppendixEntry,
-      action: "auth_check", // not an entry
-      ringWaveData: { foo: 1 }, // not an entry
+  it("falls back to the property key when title is absent", () => {
+    const form = {
+      schema: { type: "object", properties: { foo: { type: "string", default: "v" } } },
     };
-    const out = extractAppendixEntries(data);
-    expect(out).toHaveLength(2);
-    expect(out[0].label).toBe("SQL");
-    expect(out[1].label).toBe("ID");
+    expect(appendixEntriesFromForm(form)).toEqual([{ label: "foo", value: "v", type: "text" }]);
   });
 
-  it("preserves declaration order", () => {
-    const data = {
-      a: { label: "A", value: "1", type: "text" } as AppendixEntry,
-      b: { label: "B", value: "2", type: "text" } as AppendixEntry,
-      c: { label: "C", value: "3", type: "pre" } as AppendixEntry,
+  it("uses an empty string when default is absent", () => {
+    const form = {
+      schema: { type: "object", properties: { foo: { type: "string", title: "Foo" } } },
     };
-    expect(extractAppendixEntries(data).map((e) => e.label)).toEqual(["A", "B", "C"]);
+    expect(appendixEntriesFromForm(form)).toEqual([{ label: "Foo", value: "", type: "text" }]);
   });
 
-  it("returns empty when no fields match", () => {
-    expect(extractAppendixEntries({ a: 1, b: "x", c: { foo: 2 } })).toEqual([]);
+  it("uses an empty string for an explicit null default", () => {
+    const form = { schema: { properties: { foo: { title: "Foo", default: null } } } };
+    expect(appendixEntriesFromForm(form)).toEqual([{ label: "Foo", value: "", type: "text" }]);
+  });
+
+  it("coerces non-string defaults via String() — false/0 are not emptied", () => {
+    const form = {
+      schema: {
+        properties: {
+          num: { title: "Num", default: 0 },
+          bool: { title: "Bool", default: false },
+          arr: { title: "Arr", default: [1, 2] },
+          obj: { title: "Obj", default: { a: 1 } },
+        },
+      },
+    };
+    expect(appendixEntriesFromForm(form).map((e) => e.value)).toEqual([
+      "0",
+      "false",
+      "1,2",
+      "[object Object]",
+    ]);
+  });
+
+  it("skips properties whose value is not an object, keeping neighbours in order", () => {
+    const form = {
+      schema: {
+        properties: {
+          good: { title: "G", default: "x" },
+          bad: "nope",
+          nil: null,
+          good2: { title: "G2", default: "y" },
+        },
+      },
+    };
+    expect(appendixEntriesFromForm(form).map((e) => e.label)).toEqual(["G", "G2"]);
+  });
+
+  it("treats a bare ui:widget 'sql' as type 'sql'", () => {
+    const form = {
+      schema: { properties: { q: { default: "SELECT 1" } } },
+      uiSchema: { q: { "ui:widget": "sql" } },
+    };
+    expect(appendixEntriesFromForm(form)[0].type).toBe("sql");
+  });
+
+  it("defaults to type 'text' when uiSchema is missing entirely", () => {
+    const form = { schema: { properties: { a: { default: "x" } } } };
+    expect(appendixEntriesFromForm(form)[0].type).toBe("text");
+  });
+
+  it("falls back to the key when title is a non-string", () => {
+    const form = { schema: { properties: { foo: { title: 42, default: "x" } } } };
+    expect(appendixEntriesFromForm(form)[0].label).toBe("foo");
+  });
+
+  it("ignores schema.type — derives rows regardless of declared type", () => {
+    const form = { schema: { type: "array", properties: { a: { title: "A", default: "x" } } } };
+    expect(appendixEntriesFromForm(form)).toEqual([{ label: "A", value: "x", type: "text" }]);
+  });
+
+  it("does NOT derive rows from root additionalProperties (passthrough only)", () => {
+    const form = { schema: { type: "object", additionalProperties: { type: "string" } } };
+    expect(appendixEntriesFromForm(form)).toEqual([]);
   });
 });
 
@@ -131,25 +181,16 @@ describe("computeAppendixHeights (pre-reserved layout policy)", () => {
     expect(computeAppendixHeights([]).size).toBe(0);
   });
 
-  it("omits nodes that have no appendix entries", () => {
-    const heights = computeAppendixHeights([
-      { id: "a", data: {} },
-      { id: "b", data: { action: "x" } },
-    ]);
+  it("omits nodes whose form has no appendix properties", () => {
+    const heights = computeAppendixHeights([{ id: "a", form: formOf({}) }, { id: "b" }]);
     expect(heights.size).toBe(0);
   });
 
-  it("includes only nodes whose data has at least one entry", () => {
+  it("includes only nodes whose form has at least one property", () => {
     const heights = computeAppendixHeights([
-      { id: "a", data: { foo: "bar" } }, // no entries
-      {
-        id: "b",
-        data: { id: { label: "ID", value: "x", type: "text" } as AppendixEntry },
-      },
-      {
-        id: "c",
-        data: { sql: { label: "SQL", value: "SELECT 1\nFROM t", type: "pre" } as AppendixEntry },
-      },
+      { id: "a", form: formOf({}) }, // no entries
+      { id: "b", form: formOf({ id: { label: "ID", value: "x", type: "text" } }) },
+      { id: "c", form: formOf({ sql: { label: "SQL", value: "SELECT 1\nFROM t", type: "pre" } }) },
     ]);
     expect(heights.has("a")).toBe(false);
     expect(heights.get("b")).toBeGreaterThan(0);
@@ -159,12 +200,7 @@ describe("computeAppendixHeights (pre-reserved layout policy)", () => {
   });
 
   it("is purely a function of the node set (no toggle / visibility input)", () => {
-    const nodes = [
-      {
-        id: "a",
-        data: { id: { label: "ID", value: "x", type: "text" } as AppendixEntry },
-      },
-    ];
+    const nodes = [{ id: "a", form: formOf({ id: { label: "ID", value: "x", type: "text" } }) }];
     const a = computeAppendixHeights(nodes);
     const b = computeAppendixHeights(nodes);
     expect(a).toEqual(b);
@@ -232,9 +268,9 @@ describe("computeAppendixBounds (axis-aware)", () => {
   };
   const shortText: AppendixEntry = { label: "ID", value: "x", type: "text" };
   const nodesWithMixed = [
-    { id: "a", data: { sql: sql10 } }, // tall appendix
-    { id: "b", data: { id: shortText } }, // short appendix
-    { id: "c", data: {} }, // no appendix
+    { id: "a", form: formOf({ sql: sql10 }) }, // tall appendix
+    { id: "b", form: formOf({ id: shortText }) }, // short appendix
+    { id: "c", form: formOf({}) }, // no appendix
   ];
 
   it("horizontal: inflates HEIGHT only (appendix below node)", () => {
@@ -282,7 +318,7 @@ describe("computeAppendixBounds (axis-aware)", () => {
 
   it("vertical width inflation = nodeWidth + default sideGap (RING_CLEARANCE_PX = 24)", () => {
     const { widthOverrides } = computeAppendixBounds({
-      nodes: [{ id: "a", data: { id: shortText } }],
+      nodes: [{ id: "a", form: formOf({ id: shortText }) }],
       direction: "vertical",
       nodeWidth: 200,
       nodeHeight: 80,
@@ -299,9 +335,9 @@ describe("computeAppendixBounds (axis-aware)", () => {
     const huge: AppendixEntry = { label: "PRE", value: "z".repeat(500), type: "pre" };
     const { widthOverrides } = computeAppendixBounds({
       nodes: [
-        { id: "wide", data: { sql: wideSql } },
-        { id: "huge", data: { pre: huge } },
-        { id: "narrow", data: { id: shortText } },
+        { id: "wide", form: formOf({ sql: wideSql }) },
+        { id: "huge", form: formOf({ pre: huge }) },
+        { id: "narrow", form: formOf({ id: shortText }) },
       ],
       direction: "vertical",
       nodeWidth,
@@ -317,7 +353,7 @@ describe("computeAppendixBounds (axis-aware)", () => {
 
   it("horizontal height inflation = appendixHeight + sideGap (clears the outer ring)", () => {
     const { heightOverrides } = computeAppendixBounds({
-      nodes: [{ id: "a", data: { id: shortText } }],
+      nodes: [{ id: "a", form: formOf({ id: shortText }) }],
       direction: "horizontal",
       nodeWidth: 200,
       nodeHeight: 80,
@@ -328,7 +364,7 @@ describe("computeAppendixBounds (axis-aware)", () => {
 
   it("sideGapPx parameter is honoured", () => {
     const { widthOverrides } = computeAppendixBounds({
-      nodes: [{ id: "a", data: { id: shortText } }],
+      nodes: [{ id: "a", form: formOf({ id: shortText }) }],
       direction: "vertical",
       nodeWidth: 200,
       nodeHeight: 80,

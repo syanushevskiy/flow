@@ -10,7 +10,6 @@ export const minimalSingleNode: FlowDataExample = {
         id: "solo",
         type: "regular",
         title: "Solo Node",
-        data: {},
       },
     ],
     edges: [],

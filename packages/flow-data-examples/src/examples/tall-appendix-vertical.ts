@@ -28,31 +28,44 @@ export const tallAppendixVertical: FlowDataExample = {
         id: "ingest",
         type: "initiation",
         title: "Ingest Events",
-        data: {
-          source: { label: "Source", value: "kafka://events", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              source: { type: "string", title: "Source", default: "kafka://events" },
+            },
+          },
         },
       },
       {
         id: "build-report",
         type: "regular",
         title: "Build Report",
-        data: {
-          id: { label: "Action ID", value: "report.build", type: "text" },
-          owner: { label: "Owner", value: "data-platform", type: "text" },
-          schedule: { label: "Schedule", value: "0 */6 * * *", type: "text" },
-          retries: { label: "Retries", value: "3 (exponential backoff)", type: "text" },
-          timeout: { label: "Timeout", value: "120s", type: "text" },
-          warehouse: { label: "Warehouse", value: "analytics-xl", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "SELECT customer_id,\n" +
-              "       region,\n" +
-              "       SUM(amount) AS total\n" +
-              "FROM   fact_sales\n" +
-              "WHERE  order_date >= $1\n" +
-              "GROUP  BY customer_id, region;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "report.build" },
+              owner: { type: "string", title: "Owner", default: "data-platform" },
+              schedule: { type: "string", title: "Schedule", default: "0 */6 * * *" },
+              retries: { type: "string", title: "Retries", default: "3 (exponential backoff)" },
+              timeout: { type: "string", title: "Timeout", default: "120s" },
+              warehouse: { type: "string", title: "Warehouse", default: "analytics-xl" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "SELECT customer_id,\n" +
+                  "       region,\n" +
+                  "       SUM(amount) AS total\n" +
+                  "FROM   fact_sales\n" +
+                  "WHERE  order_date >= $1\n" +
+                  "GROUP  BY customer_id, region;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -60,8 +73,13 @@ export const tallAppendixVertical: FlowDataExample = {
         id: "tag",
         type: "regular",
         title: "Tag Records",
-        data: {
-          tag: { label: "Tag", value: "reviewed", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              tag: { type: "string", title: "Tag", default: "reviewed" },
+            },
+          },
         },
       },
       {
@@ -69,8 +87,13 @@ export const tallAppendixVertical: FlowDataExample = {
         type: "ending",
         title: "Publish",
         status: "done",
-        data: {
-          channel: { label: "Channel", value: "s3://reports/daily", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              channel: { type: "string", title: "Channel", default: "s3://reports/daily" },
+            },
+          },
         },
       },
     ],

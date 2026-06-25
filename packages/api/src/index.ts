@@ -8,6 +8,7 @@ export type {
   FlowNodeAction,
   FlowNodeBaseStatus,
   FlowNodeBase,
+  NodeForm,
   FlowNode,
   FixedLayoutNode,
   FlowEdge,

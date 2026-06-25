@@ -14,32 +14,46 @@ export interface AppendixEntry {
   type: "text" | "pre" | "sql";
 }
 
-const APPENDIX_TYPES = new Set(["text", "pre", "sql"]);
-
-/**
- * Type-guard: does this value look like a structured appendix entry?
- * Used to detect appendix rows inside a node's `data` object without
- * tangling with the rest of the data shape.
- */
-export function isAppendixEntry(value: unknown): value is AppendixEntry {
-  if (!value || typeof value !== "object") return false;
-  const v = value as { label?: unknown; value?: unknown; type?: unknown };
-  return (
-    typeof v.label === "string" &&
-    typeof v.value === "string" &&
-    typeof v.type === "string" &&
-    APPENDIX_TYPES.has(v.type)
-  );
+/** Maps a property's rjsf uiSchema entry to an appendix render type. */
+function appendixTypeFromUi(ui: unknown): AppendixEntry["type"] {
+  if (!ui || typeof ui !== "object") return "text";
+  const u = ui as Record<string, unknown>;
+  const options = u["ui:options"] as Record<string, unknown> | undefined;
+  if (u["ui:widget"] === "sql" || options?.language === "sql") return "sql";
+  if (u["ui:widget"] === "textarea") return "pre";
+  return "text";
 }
 
 /**
- * Walks `data` (typically `node.data`) and returns every value that matches
- * the {@link AppendixEntry} shape, in declaration order. Non-matching keys
- * are ignored — `data` can mix appendix rows with arbitrary other fields.
+ * Derives appendix rows from a node's rjsf `form`. Each property under
+ * `form.schema.properties` becomes a row, in declaration order:
+ *  - `label` ← the property's `title` (falls back to the property key),
+ *  - `value` ← the property's `default` (stringified; empty when absent),
+ *  - `type`  ← the `form.uiSchema` widget for that key
+ *    (`"textarea"` → `"pre"`, an SQL marker → `"sql"`, otherwise `"text"`).
+ *
+ * Returns `[]` when there is no form or no properties. Tolerant of unknown
+ * input so it can run on the untyped React Flow `data.form`.
  */
-export function extractAppendixEntries(data: unknown): AppendixEntry[] {
-  if (!data || typeof data !== "object") return [];
-  return Object.values(data as Record<string, unknown>).filter(isAppendixEntry);
+export function appendixEntriesFromForm(form: unknown): AppendixEntry[] {
+  if (!form || typeof form !== "object") return [];
+  const schema = (form as { schema?: unknown }).schema;
+  const properties =
+    schema && typeof schema === "object"
+      ? (schema as { properties?: unknown }).properties
+      : undefined;
+  if (!properties || typeof properties !== "object") return [];
+  const uiSchema = (form as { uiSchema?: unknown }).uiSchema as Record<string, unknown> | undefined;
+
+  // flatMap: a malformed property emits no row, a valid one emits exactly one —
+  // single pass, single narrowing cast, no mutable accumulator.
+  return Object.entries(properties as Record<string, unknown>).flatMap(([key, propValue]) => {
+    if (!propValue || typeof propValue !== "object") return [];
+    const prop = propValue as { title?: unknown; default?: unknown };
+    const label = typeof prop.title === "string" ? prop.title : key;
+    const value = prop.default === undefined || prop.default === null ? "" : String(prop.default);
+    return [{ label, value, type: appendixTypeFromUi(uiSchema?.[key]) }];
+  });
 }
 
 /**
@@ -183,11 +197,11 @@ export function estimateAppendixWidth(
  * pure: same nodes in, same heights out, independent of toggle state.
  */
 export function computeAppendixHeights(
-  nodes: ReadonlyArray<{ id: string; data?: unknown }>,
+  nodes: ReadonlyArray<{ id: string; form?: unknown }>,
 ): Map<string, number> {
   const heights = new Map<string, number>();
   for (const node of nodes) {
-    const h = estimateAppendixHeight(extractAppendixEntries(node.data));
+    const h = estimateAppendixHeight(appendixEntriesFromForm(node.form));
     if (h > 0) heights.set(node.id, h);
   }
   return heights;
@@ -209,7 +223,7 @@ export const RING_CLEARANCE_PX = 24;
  * `core` for the `NODE_WIDTH` / `NODE_HEIGHT` constants.
  */
 export interface AppendixBoundsArgs {
-  nodes: ReadonlyArray<{ id: string; data?: unknown }>;
+  nodes: ReadonlyArray<{ id: string; form?: unknown }>;
   direction: "horizontal" | "vertical";
   nodeWidth: number;
   nodeHeight: number;
@@ -271,7 +285,7 @@ export function computeAppendixBounds(args: AppendixBoundsArgs): AppendixBounds 
   const margins = new Map<string, AppendixMargin>();
 
   for (const node of nodes) {
-    const entries = extractAppendixEntries(node.data);
+    const entries = appendixEntriesFromForm(node.form);
     if (entries.length === 0) continue;
     const appendixHeight = estimateAppendixHeight(entries);
 

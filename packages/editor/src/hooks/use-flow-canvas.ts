@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useSnapshot } from "valtio";
 import type {
   OnSelectionChangeFunc,
@@ -8,6 +8,8 @@ import type {
   OnConnect,
   Connection,
 } from "@xyflow/react";
+import type { FixedLayoutNode } from "com.db.tws.xsight.flow.api";
+import { toNodeRenderData } from "com.db.tws.xsight.flow.components";
 import { useInternalFlow } from "./use-flow";
 import { useNodeActionCallbacks } from "./use-node-action-callbacks";
 import { useEditMode } from "./use-edit-mode";
@@ -17,6 +19,34 @@ import { renderGateState } from "../stores/render-gate.store";
 
 const NO_NODES: never[] = [];
 
+/**
+ * Cache: domain node → the React Flow node we hand the canvas. Keyed by the
+ * valtio snapshot node, whose identity is stable while the node is
+ * unchanged — so untouched nodes keep a stable `data` reference and never
+ * re-render through the memoised node component (a viewport tick or an
+ * unrelated node's change costs nothing).
+ */
+const renderNodeCache = new WeakMap<object, FixedLayoutNode>();
+
+/**
+ * Projects a store node onto its React Flow node: same id/type/position and
+ * React Flow internals, but `data` is replaced by the render projection
+ * ({@link toNodeRenderData}) — top-level display fields + `form`. The host's
+ * free-form `node.data` is intentionally dropped from what the canvas sees.
+ */
+function toRenderNode(node: FixedLayoutNode): FixedLayoutNode {
+  const cached = renderNodeCache.get(node);
+  if (cached) return cached;
+  const rf: FixedLayoutNode = {
+    ...node,
+    // NodeRenderData is a known-shaped object; React Flow types `data` as an
+    // open Record, so widen through `unknown` (no structural overlap to assert).
+    data: toNodeRenderData(node) as unknown as Record<string, unknown>,
+  };
+  renderNodeCache.set(node, rf);
+  return rf;
+}
+
 export function useFlowCanvas() {
   const { nodes, edges, viewport, selectNodes, setViewport } = useInternalFlow();
   const nodeActionCallbacks = useNodeActionCallbacks();
@@ -25,6 +55,10 @@ export function useFlowCanvas() {
   // hand React Flow no nodes/edges — so each node mounts once, already at
   // its ELK position, instead of flashing at the origin and re-rendering.
   const { layoutReady } = useSnapshot(renderGateState);
+
+  // Project domain nodes → React Flow nodes (render `data` only). Memoised
+  // on the nodes array; per-node identity is preserved via `renderNodeCache`.
+  const renderNodes = useMemo(() => nodes.map(toRenderNode), [nodes]);
 
   const onSelectionChange: OnSelectionChangeFunc = useCallback(
     ({ nodes: selectedNodes, edges: selectedEdges }) => {
@@ -85,7 +119,7 @@ export function useFlowCanvas() {
   }, []);
 
   return {
-    nodes: layoutReady ? nodes : NO_NODES,
+    nodes: layoutReady ? renderNodes : NO_NODES,
     edges: layoutReady ? edges : NO_NODES,
     viewport,
     isEditMode,

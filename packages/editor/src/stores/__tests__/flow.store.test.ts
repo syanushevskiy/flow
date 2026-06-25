@@ -136,33 +136,6 @@ describe("flow.store", () => {
       }
     });
 
-    it("mirrors top-level node fields and actions into data", () => {
-      const data: FlowData = {
-        nodes: [
-          {
-            id: "a",
-            type: "regular",
-            title: "Node A",
-            subTitle: "subtitle A",
-            description: "desc A",
-            status: "done",
-            data: {},
-            actions: [{ actionId: "run", label: "Run" }],
-          },
-        ],
-        edges: [],
-      };
-      setFlowData(data);
-
-      expect(flowState.nodes[0].data).toMatchObject({
-        title: "Node A",
-        subTitle: "subtitle A",
-        description: "desc A",
-        status: "done",
-        actions: [{ actionId: "run", label: "Run" }],
-      });
-    });
-
     it("uses the explicit edges (edges are never derived)", () => {
       const explicit = [makeEdge("custom", "root", "child")];
       const data: FlowData = {

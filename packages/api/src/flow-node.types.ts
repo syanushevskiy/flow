@@ -1,3 +1,5 @@
+import type { RJSFSchema, UiSchema } from "@rjsf/utils";
+
 /**
  * Operating mode that determines which action buttons a flow (and every
  * node within it) exposes.
@@ -22,11 +24,28 @@ export interface FlowNodeAction {
 export type FlowNodeBaseStatus = "success" | "running" | "failed" | string;
 
 /**
- * Base shape shared by hierarchy and layout nodes.
+ * Schema-driven definition of a node's structured properties, using
+ * react-jsonschema-form (rjsf) types. `schema` is the JSON Schema for the
+ * properties; `uiSchema` carries rjsf rendering hints. The node's appendix is
+ * derived from this. Designed to grow (e.g. a future `formData`).
  *
- * Named `FlowNodeBase` (not `Node`) to avoid colliding with the global
- * DOM `Node` type — autocomplete and import refactors get confused
- * otherwise.
+ * A root `additionalProperties` is passed through unchanged to the host's
+ * rjsf renderer (so a host can let users add ad-hoc fields) — this package
+ * does not interpret it.
+ *
+ * Types only: `@rjsf/utils` is imported via `import type` and erased at
+ * build time, so `api` ships no rjsf runtime code.
+ */
+export interface NodeForm {
+  schema: RJSFSchema;
+  uiSchema?: UiSchema;
+}
+
+/**
+ * Base shape shared by every flow node (and the runtime {@link FixedLayoutNode}).
+ *
+ * Named `FlowNodeBase` (not `Node`) to avoid colliding with the global DOM
+ * `Node` type — autocomplete and import refactors get confused otherwise.
  */
 export interface FlowNodeBase {
   id: string;
@@ -35,7 +54,17 @@ export interface FlowNodeBase {
   status?: FlowNodeBaseStatus;
   subTitle?: string;
   description?: string;
-  data: Record<string, unknown>;
+  /**
+   * Host-recognised id of the subflow this node opens (only meaningful for
+   * `type: "subflow"` nodes). Structural navigation state — kept top-level so
+   * the renderer never reads it out of `data`.
+   */
+  subflowId?: string;
+  /**
+   * rjsf form definition for this node's structured properties. The node's
+   * appendix is rendered from this. Optional.
+   */
+  form?: NodeForm;
   actions?: FlowNodeAction[];
 }
 
@@ -54,6 +83,13 @@ export type FlowNode = FlowNodeBase;
  */
 export interface FixedLayoutNode extends FlowNodeBase {
   position: { x: number; y: number };
+  /**
+   * React Flow requires every node to carry a `data` bag. This is an internal
+   * runtime field only — the editor fills it with the render projection
+   * ({@link NodeRenderData}); it is **not** part of the authoring wire shape
+   * (the `FlowNode` contract has no `data`).
+   */
+  data: Record<string, unknown>;
 }
 
 export interface FlowEdge {

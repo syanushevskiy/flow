@@ -36,7 +36,7 @@ export interface FlowNodeConfig {
   icon?: ReactNode;
   /** Visual variant controlling the node's border accent. */
   variant?: BaseNodeProps["variant"];
-  /** Default operating mode for action buttons. Can be overridden per-node via `data.mode`. */
+  /** Default operating mode for action buttons. */
   mode?: FlowMode;
 }
 
@@ -89,7 +89,7 @@ export function createFlowNode(config: FlowNodeConfig) {
           subtitle={
             field<string>(data, "subTitle") ?? field<string>(data, "type") ?? defaultSubtitle
           }
-          statusLabel={field<string>(data, "status")}
+          statusLabel={field<string>(data, "statusLabel")}
           ringStatus={baselineRingStatus}
           ringWave={ringWave}
           className={className}
@@ -97,7 +97,7 @@ export function createFlowNode(config: FlowNodeConfig) {
           showSourceHandle={showSourceHandle}
           showTargetHandle={showTargetHandle}
           variant={variant}
-          mode={field<FlowMode>(data, "mode") ?? configMode}
+          mode={configMode}
           customActions={field<FlowNodeAction[]>(data, "actions")}
           data={data}
         />

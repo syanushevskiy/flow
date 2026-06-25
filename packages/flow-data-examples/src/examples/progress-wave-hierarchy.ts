@@ -20,26 +20,24 @@ export const progressWaveHierarchy: FlowDataExample = {
     "Hierarchy form of the progress wave workflow. Explicit edges; both branches converge on the single running `sending` node, so positions are derived and the wave traces back from it.",
   data: {
     nodes: [
-      { id: "start", type: "initiation", title: "Trigger", data: { trigger: "webhook" } },
-      { id: "validate", type: "success", title: "Validate Input", data: { action: "validate" } },
-      { id: "transform", type: "regular", title: "Transform Data", data: { action: "transform" } },
-      { id: "enrich", type: "regular", title: "Enrich Payload", data: { action: "enrich" } },
+      { id: "start", type: "initiation", title: "Trigger" },
+      { id: "validate", type: "success", title: "Validate Input" },
+      { id: "transform", type: "regular", title: "Transform Data" },
+      { id: "enrich", type: "regular", title: "Enrich Payload" },
       {
         id: "sending",
         type: "running",
         title: "Sending Email",
         status: "running",
-        data: { action: "email_send" },
       },
-      { id: "notify", type: "regular", title: "Send Notification", data: { action: "notify" } },
-      { id: "done", type: "ending", title: "Complete", status: "done", data: {} },
+      { id: "notify", type: "regular", title: "Send Notification" },
+      { id: "done", type: "ending", title: "Complete", status: "done" },
       {
         id: "permissions",
         type: "success",
         title: "Check Permissions",
-        data: { action: "permissions" },
       },
-      { id: "audit", type: "success", title: "Audit Log", data: { action: "audit" } },
+      { id: "audit", type: "success", title: "Audit Log" },
     ],
     edges: [
       { id: "start->validate", source: "start", target: "validate" },

@@ -16,4 +16,4 @@ package com.db.tws.xsight.flow.api
  *   discriminator value renamed, anything that breaks an existing
  *   payload.
  */
-const val FLOW_API_VERSION: String = "0.1.0"
+const val FLOW_API_VERSION: String = "0.2.0"

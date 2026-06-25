@@ -16,27 +16,40 @@ export const complexSubflow: FlowDataExample = {
         id: "sf-start",
         type: "initiation",
         title: "Open Ticket",
-        data: {
-          id: { label: "Action ID", value: "ticket.open", type: "text" },
-          endpoint: { label: "Endpoint", value: "GET /v1/tickets/:id", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "ticket.open" },
+              endpoint: { type: "string", title: "Endpoint", default: "GET /v1/tickets/:id" },
+            },
+          },
         },
       },
       {
         id: "sf-fetch",
         type: "success",
         title: "Fetch Details",
-        data: {
-          id: { label: "Action ID", value: "ticket.fetch_details", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "SELECT t.id, t.subject, t.priority,\n" +
-              "       t.created_at, t.updated_at,\n" +
-              "       u.email AS opener\n" +
-              "FROM   tickets t\n" +
-              "JOIN   users u ON u.id = t.opened_by\n" +
-              "WHERE  t.id = $1;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "ticket.fetch_details" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "SELECT t.id, t.subject, t.priority,\n" +
+                  "       t.created_at, t.updated_at,\n" +
+                  "       u.email AS opener\n" +
+                  "FROM   tickets t\n" +
+                  "JOIN   users u ON u.id = t.opened_by\n" +
+                  "WHERE  t.id = $1;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -44,17 +57,25 @@ export const complexSubflow: FlowDataExample = {
         id: "sf-history",
         type: "regular",
         title: "Load History",
-        data: {
-          id: { label: "Action ID", value: "ticket.history", type: "text" },
-          sql: {
-            label: "SQL Query",
-            value:
-              "SELECT h.action, h.actor_id,\n" +
-              "       h.created_at, h.note\n" +
-              "FROM   ticket_history h\n" +
-              "WHERE  h.ticket_id = $1\n" +
-              "ORDER  BY h.created_at ASC;",
-            type: "sql",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "ticket.history" },
+              sql: {
+                type: "string",
+                title: "SQL Query",
+                default:
+                  "SELECT h.action, h.actor_id,\n" +
+                  "       h.created_at, h.note\n" +
+                  "FROM   ticket_history h\n" +
+                  "WHERE  h.ticket_id = $1\n" +
+                  "ORDER  BY h.created_at ASC;",
+              },
+            },
+          },
+          uiSchema: {
+            sql: { "ui:widget": "textarea", "ui:options": { language: "sql" } },
           },
         },
       },
@@ -62,21 +83,35 @@ export const complexSubflow: FlowDataExample = {
         id: "sf-comments",
         type: "running",
         title: "Stream Comments",
-        data: {
-          id: { label: "Action ID", value: "ticket.comments_stream", type: "text" },
-          endpoint: { label: "Endpoint", value: "WS /v1/tickets/:id/comments", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "ticket.comments_stream" },
+              endpoint: {
+                type: "string",
+                title: "Endpoint",
+                default: "WS /v1/tickets/:id/comments",
+              },
+            },
+          },
         },
       },
       {
         id: "sf-render",
         type: "regular",
         title: "Render Detail View",
-        data: {
-          id: { label: "Action ID", value: "ticket.render", type: "text" },
-          template: {
-            label: "Template",
-            value: "ticket-detail.tsx",
-            type: "text",
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "ticket.render" },
+              template: {
+                type: "string",
+                title: "Template",
+                default: "ticket-detail.tsx",
+              },
+            },
           },
         },
       },
@@ -85,9 +120,14 @@ export const complexSubflow: FlowDataExample = {
         type: "ending",
         title: "Detail Ready",
         status: "ready",
-        data: {
-          id: { label: "Action ID", value: "ticket.detail_ready", type: "text" },
-          status: { label: "Status", value: "ready", type: "text" },
+        form: {
+          schema: {
+            type: "object",
+            properties: {
+              id: { type: "string", title: "Action ID", default: "ticket.detail_ready" },
+              status: { type: "string", title: "Status", default: "ready" },
+            },
+          },
         },
       },
     ],

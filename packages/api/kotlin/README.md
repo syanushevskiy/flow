@@ -27,7 +27,8 @@ green.
 src/main/kotlin/com/db/tws/xsight/flow/api/
   FlowDocument.kt        — { data, config? } envelope
   FlowData.kt            — flat graph: nodes + edges (+ optional viewport, mode)
-  FlowNode.kt            — FlowNodeBase interface, FlowNode
+  FlowNode.kt            — FlowNodeBase interface, FlowNode (form?, no data)
+  NodeForm.kt            — rjsf form (schema + uiSchema), the appendix source
   FlowNodeStatus.kt      — value class wrapping the status string
   FlowEdge.kt            — FlowEdge
   FlowNodeAction.kt      — FlowNodeAction
@@ -79,7 +80,7 @@ dependencies {
 
 The TypeScript client relies on three Json options being set:
 
-- `encodeDefaults = true` — required so `data: JsonObject(emptyMap())` survives as `"data":{}` on the wire (zod requires the key).
+- `encodeDefaults = true` — recommended for predictable output. (Its former purpose — forcing node `data` to emit as `{}` — no longer applies; node `data` was removed from the contract.)
 - `explicitNulls = false` — required so `config = null` is omitted, not emitted as `"config":null`.
 - `ignoreUnknownKeys = true` — strongly recommended so the server tolerates schema additions made by the editor in newer versions.
 
@@ -135,7 +136,7 @@ The response body is exactly:
 ```json
 {
   "data": {
-    "nodes": [{ "id": "a", "type": "regular", "title": "Start", "data": {} }],
+    "nodes": [{ "id": "a", "type": "regular", "title": "Start" }],
     "edges": []
   }
 }
@@ -194,12 +195,11 @@ folder.**
 
 ## Notes & deviations from TypeScript
 
-- **`Record<string, unknown>` → `JsonObject`.** `data` on nodes/edges and `toolbar` on config are free-form. `JsonObject` is `Map<String, JsonElement>` with stable equality and tighter integration with the kotlinx accessors (`element.jsonObject["key"]`).
+- **`Record<string, unknown>` → `JsonObject`.** Edge `data` and config `toolbar` are free-form (nodes carry no `data`). `JsonObject` is `Map<String, JsonElement>` with stable equality and tighter integration with the kotlinx accessors (`element.jsonObject["key"]`).
 - **`x`, `y`, `zoom` are `Double`.** TypeScript `number` is IEEE-754 double; `Double` round-trips safely. Use `0.0` literals — `Int` does not implicitly coerce.
 - **`FlowNodeBaseStatus` is `FlowNodeStatus` value class.** Wraps a plain `String` with zero runtime cost; companion exposes `SUCCESS`/`RUNNING`/`FAILED`. Wire shape is the raw string.
-- **`@EncodeDefault(EncodeDefault.Mode.ALWAYS)` on `data`.** Forces `"data":{}` to appear on the wire even if a server overrides `encodeDefaults = false`.
 - **`FlowNode` implements the `FlowNodeBase` interface.** No open inheritance — kotlinx.serialization works with closed data classes, the interface only contributes shared property declarations.
-- **`@EncodeDefault(EncodeDefault.Mode.ALWAYS)` requires `@OptIn(ExperimentalSerializationApi::class)`.** That single opt-in (on `FlowNode.data`) is the only experimental surface. Pin kotlinx-serialization-json to **1.9.0** for reproducibility; if you bump, re-run the round-trip suite.
+- **No node `data`.** The node `data` bag was removed from the contract; all `FlowNode` fields are plain optionals, so there is no experimental-serialization surface. Pin kotlinx-serialization-json to **1.9.0** for reproducibility.
 
 ## Production checklist
 

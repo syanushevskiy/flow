@@ -21,7 +21,6 @@ const nodes: FlowNode[] = [
     id: "mega-root",
     type: "initiation",
     title: "Mega Conglomerate",
-    data: { role: "synthetic-root" },
   },
 ];
 const edges: FlowEdge[] = [];
@@ -33,7 +32,6 @@ for (let i = 0; i < COPIES; i++) {
     id: divisionId,
     type: "regular",
     title: `Division ${i + 1}`,
-    data: { role: "division" },
   });
   edges.push({ id: `mega-root->${divisionId}`, source: "mega-root", target: divisionId });
 

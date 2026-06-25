@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FlowMessage } from "com.db.tws.xsight.flow.api";
 import { flowState, resetFlow } from "../../flow.store";
 import { toolState, resetTool } from "../../tool.store";
@@ -15,7 +15,7 @@ const baseMessage = (overrides: Partial<FlowMessage["payload"]> = {}): FlowMessa
   type: "FLOW_DATA",
   payload: {
     data: {
-      nodes: [{ id: "a", type: "regular", title: "A", data: {} }],
+      nodes: [{ id: "a", type: "regular", title: "A" }],
       edges: [],
     },
     ...overrides,
@@ -34,6 +34,27 @@ describe("syncFromIframe", () => {
   it("hydrates flow nodes from the message data", () => {
     syncFromIframe(baseMessage());
     expect(flowState.nodes.map((n) => n.id)).toEqual(["a"]);
+  });
+
+  it("sanitizes the payload: unknown node type → regular, endpoint-less edges dropped", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    syncFromIframe(
+      baseMessage({
+        data: {
+          nodes: [
+            { id: "a", type: "weird-type", title: "A" },
+            { id: "b", type: "regular", title: "B" },
+          ],
+          edges: [
+            { id: "ok", source: "a", target: "b" },
+            { id: "bad", source: "", target: "b" },
+          ],
+        },
+      }),
+    );
+    expect(flowState.nodes.find((n) => n.id === "a")?.type).toBe("regular");
+    expect(flowState.edges.map((e) => e.id)).toEqual(["ok"]);
+    warn.mockRestore();
   });
 
   it("sets mode from data.mode when provided", () => {

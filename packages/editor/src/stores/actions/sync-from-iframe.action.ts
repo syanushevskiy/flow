@@ -1,4 +1,6 @@
 import type { FlowMessage } from "com.db.tws.xsight.flow.api";
+import { sanitizeFlowData } from "com.db.tws.xsight.flow.core";
+import { NODE_TYPE_NAMES } from "com.db.tws.xsight.flow.components";
 import { setFlowData, setFlowParent } from "../flow.store";
 import { setMode, setToolbarConfig } from "../tool.store";
 import { setCometAnimation, setDarkMode, setRingType } from "../ui-prefs.store";
@@ -20,7 +22,10 @@ import { flowEvents } from "../flow-events";
  * regardless of what the user had set in a previous session.
  */
 export function syncFromIframe(message: FlowMessage) {
-  const { data } = message.payload;
+  // Clean the incoming payload: empty/unknown node types → "regular", and
+  // drop edges missing a source/target (with a console summary). Dangling
+  // edges (referencing a missing node) are pruned later by `setFlowData`.
+  const data = sanitizeFlowData(message.payload.data, NODE_TYPE_NAMES);
   // Withhold the new document's nodes from React Flow until its first ELK
   // pass commits positions, so each node mounts once at its final geometry
   // (no pre-layout flash → jump). Reopened in `useLayoutEngine.runLayout`.

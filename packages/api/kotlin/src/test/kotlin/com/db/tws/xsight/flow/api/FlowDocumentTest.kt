@@ -1,10 +1,9 @@
 package com.db.tws.xsight.flow.api
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -50,6 +49,34 @@ class FlowDocumentTest {
     }
 
     @Test
+    fun `node form and subflowId round-trip`() {
+        val node = FlowNode(
+            id = "n",
+            type = "subflow",
+            title = "Sub",
+            subflowId = "target-flow",
+            form = NodeForm(
+                schema = buildJsonObject {
+                    put("type", "object")
+                    putJsonObject("properties") {
+                        putJsonObject("id") {
+                            put("type", "string")
+                            put("default", "x")
+                        }
+                    }
+                },
+                uiSchema = buildJsonObject {
+                    putJsonObject("id") { put("ui:widget", "textarea") }
+                },
+            ),
+        )
+        val text = json.encodeToString(FlowNode.serializer(), node)
+        assertEquals(node, json.decodeFromString(FlowNode.serializer(), text))
+        assertTrue("\"subflowId\":\"target-flow\"" in text)
+        assertTrue("\"form\"" in text)
+    }
+
+    @Test
     fun `flow document omits no required key`() {
         val text = json.encodeToString(
             FlowDocument.serializer(),
@@ -73,18 +100,6 @@ class FlowDocumentTest {
     }
 
     @Test
-    fun `node data emptyMap roundtrips as data colon empty object`() {
-        val doc = FlowDocument(
-            data = FlowData(
-                nodes = listOf(FlowNode(id = "a", type = "regular", title = "A")),
-                edges = emptyList(),
-            ),
-        )
-        val text = json.encodeToString(FlowDocument.serializer(), doc)
-        assertTrue("\"data\":{}" in text, "expected empty data object in $text")
-    }
-
-    @Test
     fun `null config is omitted when explicitNulls is false`() {
         val text = json.encodeToString(
             FlowDocument.serializer(),
@@ -94,30 +109,6 @@ class FlowDocumentTest {
             ),
         )
         assertTrue("\"config\"" !in text, "config key should be omitted when null in $text")
-    }
-
-    @Test
-    fun `free-form data preserves primitives nested objects and arrays`() {
-        val payload: JsonObject = buildJsonObject {
-            put("count", JsonPrimitive(42))
-            put("label", JsonPrimitive("hello"))
-            put(
-                "nested",
-                buildJsonObject { put("flag", JsonPrimitive(true)) },
-            )
-        }
-        val doc = FlowDocument(
-            data = FlowData(
-                nodes = listOf(
-                    FlowNode(id = "a", type = "regular", title = "A", data = payload),
-                ),
-                edges = emptyList(),
-            ),
-        )
-        val text = json.encodeToString(FlowDocument.serializer(), doc)
-        val parsed = json.decodeFromString(FlowDocument.serializer(), text)
-        val first = parsed.data.nodes.first()
-        assertEquals(payload, first.data)
     }
 
     @Test

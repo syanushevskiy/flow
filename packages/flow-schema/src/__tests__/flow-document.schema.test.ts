@@ -62,14 +62,6 @@ describe("flowDocumentSchema (negative cases)", () => {
     ).toBe(false);
   });
 
-  it("rejects a non-record data field", () => {
-    expect(
-      flowDocumentSchema.safeParse({
-        data: { nodes: [{ id: "a", type: "regular", title: "A", data: 5 }], edges: [] },
-      }).success,
-    ).toBe(false);
-  });
-
   it("rejects a malformed node (missing title)", () => {
     expect(
       flowDocumentSchema.safeParse({

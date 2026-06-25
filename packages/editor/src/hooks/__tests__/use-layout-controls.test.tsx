@@ -300,7 +300,14 @@ describe("useLayoutControls", () => {
           id: "a",
           type: "regular",
           position: { x: 0, y: 0 },
-          data: { sql: { label: "SQL", value: "SELECT 1", type: "pre" } },
+          form: {
+            schema: {
+              type: "object",
+              properties: { sql: { type: "string", title: "SQL", default: "SELECT 1" } },
+            },
+            uiSchema: { sql: { "ui:widget": "textarea" } },
+          },
+          data: {},
         },
         { id: "b", type: "regular", position: { x: 0, y: 0 }, data: {} },
       ];
@@ -322,7 +329,14 @@ describe("useLayoutControls", () => {
           id: "both",
           type: "running",
           position: { x: 0, y: 0 },
-          data: { sql: { label: "SQL", value: "SELECT 1", type: "pre" } },
+          form: {
+            schema: {
+              type: "object",
+              properties: { sql: { type: "string", title: "SQL", default: "SELECT 1" } },
+            },
+            uiSchema: { sql: { "ui:widget": "textarea" } },
+          },
+          data: {},
         },
         // outer-ring without appendix
         { id: "ring", type: "running", position: { x: 0, y: 0 }, data: {} },
@@ -343,7 +357,14 @@ describe("useLayoutControls", () => {
           id: "a",
           type: "regular",
           position: { x: 0, y: 0 },
-          data: { sql: { label: "SQL", value: "SELECT 1", type: "pre" } },
+          form: {
+            schema: {
+              type: "object",
+              properties: { sql: { type: "string", title: "SQL", default: "SELECT 1" } },
+            },
+            uiSchema: { sql: { "ui:widget": "textarea" } },
+          },
+          data: {},
         },
       ];
       renderHook(() => useLayoutControls(), { wrapper });

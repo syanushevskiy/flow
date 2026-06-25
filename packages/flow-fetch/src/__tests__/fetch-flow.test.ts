@@ -5,7 +5,7 @@ import { fetchFlow, FlowFetchError, basicAuth } from "../index";
 /** Minimal valid envelope used across happy-path tests. */
 const validDoc: FlowDocument = {
   data: {
-    nodes: [{ id: "root", type: "regular", title: "Root", data: {} }],
+    nodes: [{ id: "root", type: "regular", title: "Root" }],
     edges: [],
   },
 };

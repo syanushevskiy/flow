@@ -1,6 +1,5 @@
 import { useContext } from "react";
 import type { FixedLayoutNode } from "com.db.tws.xsight.flow.api";
-import { enrichNodeData } from "com.db.tws.xsight.flow.core";
 import { useEditor } from "./use-editor";
 import { useInternalFlow } from "./use-flow";
 import { useHistory } from "./use-history";
@@ -35,7 +34,7 @@ export function useEditorToolbar() {
       },
       data: {},
     };
-    addNode({ ...node, data: enrichNodeData(node) });
+    addNode(node);
   };
 
   return {
