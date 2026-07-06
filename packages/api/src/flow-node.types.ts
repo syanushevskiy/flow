@@ -42,6 +42,32 @@ export interface NodeForm {
 }
 
 /**
+ * One column of a node's {@link ContextDisplay}: which key of a context
+ * row's `values` to render, under what header. `pick` documents how the
+ * host projects list-valued payloads into the flat string it sends
+ * (`"first"` — first record only; `"all"` — joined). The editor treats it
+ * as pass-through documentation; projection happens host-side.
+ */
+export interface ContextDisplayColumn {
+  key: string;
+  /** Column header; falls back to `key`. */
+  label?: string;
+  pick?: "first" | "all";
+}
+
+/**
+ * Authored, design-time declaration of which context-payload values the
+ * node's execution preview shows. The declaration gate: a `ContextRow.values`
+ * key not listed here is never rendered — same doctrine as `form` (nothing
+ * undeclared reaches the canvas). Lives on the node like `form` because it
+ * is authored configuration, unlike the runtime `ExecutionState` overlay
+ * which never enters the document.
+ */
+export interface ContextDisplay {
+  columns: ContextDisplayColumn[];
+}
+
+/**
  * Base shape shared by every flow node (and the runtime {@link FixedLayoutNode}).
  *
  * Named `FlowNodeBase` (not `Node`) to avoid colliding with the global DOM
@@ -65,6 +91,11 @@ export interface FlowNodeBase {
    * appendix is rendered from this. Optional.
    */
   form?: NodeForm;
+  /**
+   * Declares which execution-context values this node's preview renders.
+   * See {@link ContextDisplay}.
+   */
+  contextDisplay?: ContextDisplay;
   actions?: FlowNodeAction[];
 }
 

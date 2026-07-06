@@ -3,6 +3,7 @@ export { flattenHierarchy } from "./flatten-hierarchy";
 export { computeAutoFitViewport } from "./compute-viewport";
 export { deriveFlowState } from "./derive-flow-state";
 export { sanitizeFlowData, FALLBACK_NODE_TYPE } from "./sanitize-flow-data";
+export { sanitizeExecutionState, CONTEXT_PREVIEW_HARD_CAP } from "./sanitize-execution-state";
 export {
   pruneDanglingEdges,
   type PrunedEdges,

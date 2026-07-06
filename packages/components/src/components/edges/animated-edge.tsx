@@ -29,6 +29,8 @@ export const AnimatedEdge = memo(function AnimatedEdge({
   data,
 }: EdgeProps) {
   const { cometAnimation } = useFlowRenderPrefs();
+  const bag = data as { routing?: EdgeRoutingData; dimmed?: boolean } | undefined;
+  const dimmed = bag?.dimmed === true;
   const { edgePath, labelX, labelY } = useElkRoutedPath({
     sourceX,
     sourceY,
@@ -36,11 +38,13 @@ export const AnimatedEdge = memo(function AnimatedEdge({
     targetX,
     targetY,
     targetPosition,
-    routing: (data as { routing?: EdgeRoutingData } | undefined)?.routing,
+    routing: bag?.routing,
   });
 
   return (
-    <>
+    // `data-dimmed` (not just opacity) so focus-mode dimming is a queryable
+    // attribute — E2E and manual QA assert attributes, not computed styles.
+    <g data-dimmed={dimmed || undefined} className={dimmed ? "opacity-25" : undefined}>
       <BaseEdge
         id={id}
         path={edgePath}
@@ -53,7 +57,8 @@ export const AnimatedEdge = memo(function AnimatedEdge({
         label={typeof label === "string" ? label : undefined}
         x={labelX}
         y={labelY}
+        dimmed={dimmed}
       />
-    </>
+    </g>
   );
 });

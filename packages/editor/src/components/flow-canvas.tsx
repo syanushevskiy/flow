@@ -18,6 +18,7 @@ import {
   ZoomSlider,
   LayoutControls,
   ParentFlowPill,
+  ContextFocusPill,
   IrisOverlay,
   FlowRenderPrefsProvider,
   ProgressWaveProvider,
@@ -29,6 +30,7 @@ import { useLayoutControls } from "../hooks/use-layout-controls";
 import { usePreventNodeCollision } from "../hooks/use-prevent-node-collision";
 import { useAppendixToggle } from "../hooks/use-appendix-toggle";
 import { useParentFlow } from "../hooks/use-parent-flow";
+import { useContextFocus } from "../hooks/use-context-focus";
 import { useFlowTransition } from "../hooks/use-flow-transition";
 import { useProgressWave } from "../hooks/use-progress-wave";
 
@@ -62,6 +64,7 @@ function FlowCanvasInner() {
   const collision = usePreventNodeCollision();
   const appendix = useAppendixToggle();
   const parentFlow = useParentFlow();
+  const contextFocus = useContextFocus();
   const transition = useFlowTransition();
   const progressWave = useProgressWave();
 
@@ -147,7 +150,25 @@ function FlowCanvasInner() {
                       onBack={parentFlow.onBack}
                     />
                   )}
-                  <Panel position="top-left" className={parentFlow.parent ? "mt-12" : undefined}>
+                  {contextFocus.focus && (
+                    <ContextFocusPill
+                      position="top-left"
+                      // `!` for the same reason as the search panel below:
+                      // React Flow's own `margin: 15px` panel rule would
+                      // otherwise win and overlap the two pills.
+                      className={parentFlow.parent ? "mt-14!" : undefined}
+                      label={contextFocus.focus.label}
+                      onBack={contextFocus.onBack}
+                    />
+                  )}
+                  {/* Anchored top-right, pushed below the LayoutControls
+                      toolbar that shares the corner (same-position panels
+                      overlap by default). The `!` is load-bearing: React
+                      Flow's stylesheet sets `margin: 15px` on every panel
+                      at equal specificity and loads after Tailwind, so an
+                      unmarked mt-* silently loses and the panel lands back
+                      on the toolbar's line. */}
+                  <Panel position="top-right" className="mt-16!">
                     <button
                       type="button"
                       onClick={() => search.onOpenChange(true)}

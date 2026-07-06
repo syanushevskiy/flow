@@ -22,6 +22,7 @@ export {
   type LayoutControlsProps,
 } from "./components/layout-controls";
 export { ParentFlowPill, type ParentFlowPillProps } from "./components/parent-flow-pill";
+export { ContextFocusPill, type ContextFocusPillProps } from "./components/context-focus-pill";
 export { IrisOverlay, type IrisOverlayProps, type IrisPhase } from "./components/iris-overlay";
 export {
   FlowRenderPrefsContext,

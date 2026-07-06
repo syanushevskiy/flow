@@ -1,0 +1,45 @@
+{
+  "revision": "rev-1",
+  "nodes": {
+    "root": {
+      "status": "success"
+    },
+    "child": {
+      "status": "failed",
+      "counts": [
+        {
+          "status": "success",
+          "count": 10
+        },
+        {
+          "status": "failed",
+          "count": 5
+        },
+        {
+          "status": "running",
+          "count": 3
+        }
+      ],
+      "preview": [
+        {
+          "contextId": "p-1",
+          "label": "Payment #1",
+          "status": "failed",
+          "values": {
+            "amount": "10.00",
+            "iban": "DE89370400440532013000"
+          }
+        },
+        {
+          "contextId": "p-2",
+          "status": "running"
+        }
+      ]
+    }
+  },
+  "focus": {
+    "contextId": "p-1",
+    "label": "Payment #1",
+    "traversedEdgeIds": ["root-child"]
+  }
+}

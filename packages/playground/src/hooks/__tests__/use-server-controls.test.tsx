@@ -8,6 +8,8 @@ import { useServerControls, isAuthHeaderKey } from "../use-server-controls";
 function makeWrapper(sendFlowData = vi.fn()) {
   const ctx: FlowContextValue = {
     sendFlowData,
+    sendFlowDocument: vi.fn(),
+    sendExecutionState: vi.fn(),
     lastEvent: null,
     isReady: true,
     iframeRef: { current: null },

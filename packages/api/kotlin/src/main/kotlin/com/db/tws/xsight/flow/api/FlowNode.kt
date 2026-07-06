@@ -24,6 +24,9 @@ interface FlowNodeBase {
     /** rjsf form definition for this node's structured properties; the appendix is derived from it. */
     val form: NodeForm?
 
+    /** Declares which execution-context values this node's preview renders. */
+    val contextDisplay: ContextDisplay?
+
     val actions: List<FlowNodeAction>?
 }
 
@@ -45,5 +48,6 @@ data class FlowNode(
     override val description: String? = null,
     override val subflowId: String? = null,
     override val form: NodeForm? = null,
+    override val contextDisplay: ContextDisplay? = null,
     override val actions: List<FlowNodeAction>? = null,
 ) : FlowNodeBase

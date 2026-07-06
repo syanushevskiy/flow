@@ -73,6 +73,25 @@ describe("edge types render their label", () => {
     expect(screen.queryByTestId("edge-label")).toBeNull();
   });
 
+  it.each([
+    ["AnimatedEdge", AnimatedEdge],
+    ["SuccessEdge", SuccessEdge],
+  ])("%s dims its portalled label with the edge (focus mode)", (_name, Edge) => {
+    // The label lives outside the SVG via EdgeLabelRenderer, so the edge's
+    // dimmed <g> wrapper can't reach it — it must carry data-dimmed itself.
+    wrap(<Edge {...baseEdgeProps} data={{ dimmed: true }} label="Approve" />);
+    const pill = screen.getByTestId("edge-label");
+    expect(pill).toHaveAttribute("data-dimmed");
+    // `.getAttribute` not `.className`: the pass-through mock leaves the pill
+    // inside the SVG tree, where `className` is an SVGAnimatedString.
+    expect(pill.getAttribute("class")).toContain("opacity-25");
+  });
+
+  it("an undimmed edge label carries no data-dimmed", () => {
+    wrap(<AnimatedEdge {...baseEdgeProps} label="Approve" />);
+    expect(screen.getByTestId("edge-label")).not.toHaveAttribute("data-dimmed");
+  });
+
   it("renders both the comet and the label on a running edge", () => {
     const progressWave = {
       nodeWave: new Map(),

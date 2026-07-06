@@ -5,7 +5,11 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "jsdom",
-    setupFiles: ["./vitest.setup.ts"],
+    // Resolved against this config file, not the cwd — a bare "./" path
+    // breaks any vitest invocation whose cwd is a package directory
+    // (e.g. `pnpm --filter <pkg> test`), which resolves the setup file
+    // against the package and fails with "Failed to load url".
+    setupFiles: [resolve(__dirname, "vitest.setup.ts")],
     exclude: ["**/node_modules/**", "**/dist/**", "**/.features-gen/**", "**/e2e/**"],
     coverage: {
       provider: "v8",

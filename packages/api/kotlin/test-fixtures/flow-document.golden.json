@@ -17,6 +17,18 @@
               }
             }
           }
+        },
+        "contextDisplay": {
+          "columns": [
+            {
+              "key": "amount",
+              "label": "Amount",
+              "pick": "first"
+            },
+            {
+              "key": "iban"
+            }
+          ]
         }
       },
       {
@@ -37,5 +49,6 @@
   "config": {
     "darkMode": true,
     "ringType": "outer"
-  }
+  },
+  "revision": "rev-1"
 }

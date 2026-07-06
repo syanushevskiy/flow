@@ -18,7 +18,7 @@ import type { FlowData } from "com.db.tws.xsight.flow.api";
 const SUBFLOW_SIMULATED_LATENCY_MS = 2000;
 
 export function usePlaygroundControls() {
-  const { sendFlowData, lastEvent, isReady } = useFlow();
+  const { sendFlowDocument, lastEvent, isReady } = useFlow();
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [lastSent, setLastSent] = useState<FlowData | null>(null);
   /**
@@ -55,17 +55,21 @@ export function usePlaygroundControls() {
   const sendExample = useCallback(
     (example: FlowDataExample, parentExample: FlowDataExample | null) => {
       setIsLoadingFlow(true);
-      sendFlowData(
-        example.data,
-        example.config,
-        parentExample
+      // Full-document send: examples with execution timelines carry a
+      // `revision` the editor's revision gate checks standalone
+      // EXECUTION_STATE frames against (see use-execution-replayer).
+      sendFlowDocument({
+        data: example.data,
+        config: example.config,
+        parent: parentExample
           ? { name: parentExample.name, flowId: exampleSlug(parentExample.name) }
           : undefined,
-      );
+        revision: example.revision,
+      });
       setLastSent(example.data);
       setCurrentExample(example);
     },
-    [sendFlowData],
+    [sendFlowDocument],
   );
 
   const handleSend = useCallback(() => {
@@ -90,14 +94,15 @@ export function usePlaygroundControls() {
     if (!lastEvent || lastEvent === lastProcessedRef.current) return;
     lastProcessedRef.current = lastEvent;
     if (lastEvent.type === "NODE_OPEN_CLICK") {
-      const { subflowId } = lastEvent.payload as { subflowId: string };
+      // FlowEvent is a distributive union — the type check narrowed payload.
+      const { subflowId } = lastEvent.payload;
       const target = examplesById[subflowId];
       if (!target) return;
       setIsLoadingFlow(true);
       const parentExample = currentExampleRef.current;
       window.setTimeout(() => sendExample(target, parentExample), SUBFLOW_SIMULATED_LATENCY_MS);
     } else if (lastEvent.type === "FLOW_BACK") {
-      const { flowId } = lastEvent.payload as { flowId: string };
+      const { flowId } = lastEvent.payload;
       const target = examplesById[flowId];
       if (!target) return;
       setIsLoadingFlow(true);
@@ -119,5 +124,7 @@ export function usePlaygroundControls() {
     handleSend,
     allExamples,
     selectedDescription: allExamples[selectedIndex].description,
+    /** The example currently loaded in the editor (null before first Send). */
+    currentExample,
   };
 }

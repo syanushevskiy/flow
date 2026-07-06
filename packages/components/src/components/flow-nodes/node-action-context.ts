@@ -35,6 +35,18 @@ export interface NodeActionCallbacks {
   onOpenClick?: (nodeId: string, subflowId: string, origin?: { x: number; y: number }) => void;
   /** Called when the user clicks the close (×) button on a node. */
   onClose?: (nodeId: string) => void;
+  /**
+   * Called when the user selects one execution context in a node's
+   * preview. The editor emits `CONTEXT_SELECTED`; the host answers with a
+   * focused `EXECUTION_STATE`.
+   */
+  onContextSelect?: (nodeId: string, contextId: string) => void;
+  /**
+   * Called when the user clicks "Open full list" in a node's context
+   * preview. The editor emits `NODE_CONTEXTS_OPEN_CLICK`; the host opens
+   * its paginated context table for this node.
+   */
+  onContextsOpenClick?: (nodeId: string) => void;
   /** ID of the node whose title or subtitle is currently being edited. */
   editingNodeId?: string | null;
   /** Which field is being edited on the active node. */

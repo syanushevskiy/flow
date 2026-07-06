@@ -4,6 +4,7 @@ import { resetUiPrefs } from "./ui-prefs.store";
 import { resetEditMode } from "./edit-mode.store";
 import { resetLayoutStore } from "./layout.store";
 import { resetRenderGate } from "./render-gate.store";
+import { resetExecution } from "./execution.store";
 
 export function resetEditor() {
   resetTool();
@@ -12,4 +13,5 @@ export function resetEditor() {
   resetEditMode();
   resetLayoutStore();
   resetRenderGate();
+  resetExecution();
 }

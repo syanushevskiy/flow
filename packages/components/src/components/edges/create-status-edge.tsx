@@ -37,6 +37,8 @@ export function createStatusEdge(config: StatusEdgeConfig) {
     label,
     data,
   }: EdgeProps) {
+    const bag = data as { routing?: EdgeRoutingData; dimmed?: boolean } | undefined;
+    const dimmed = bag?.dimmed === true;
     const { edgePath, labelX, labelY } = useStatusEdge({
       sourceX,
       sourceY,
@@ -44,12 +46,14 @@ export function createStatusEdge(config: StatusEdgeConfig) {
       targetX,
       targetY,
       targetPosition,
-      routing: (data as { routing?: EdgeRoutingData } | undefined)?.routing,
+      routing: bag?.routing,
     });
     const wave = useProgressWaveContext().edgeWave.get(id);
 
     return (
-      <g>
+      // `data-dimmed` (not just opacity): focus-mode dimming must be a
+      // queryable attribute for E2E and manual QA assertions.
+      <g data-dimmed={dimmed || undefined} className={dimmed ? "opacity-25" : undefined}>
         <path
           id={id}
           d={edgePath}
@@ -74,6 +78,7 @@ export function createStatusEdge(config: StatusEdgeConfig) {
           label={typeof label === "string" ? label : undefined}
           x={labelX}
           y={labelY}
+          dimmed={dimmed}
         />
       </g>
     );

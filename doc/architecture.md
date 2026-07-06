@@ -51,9 +51,11 @@ flow/
 
 Pure TypeScript types and interfaces defining the communication contract between host apps and the iframe editor. Has **zero runtime dependencies** — only type exports.
 
-- **`FlowMessage`** — the single message type host apps send to the iframe (`FlowData` + optional config).
+- **`FlowMessage`** — the host→iframe message union: `FlowDataMessage` (`FLOW_DATA`, a full `FlowDocument` push that re-runs layout) | `ExecutionStateMessage` (`EXECUTION_STATE`, a live execution overlay repaint that never touches layout).
 - **`FlowData`** — `{ nodes: FlowNode[], edges: FlowEdge[], viewport?: Viewport, mode?: FlowMode }` — the core data structure hosts send to the editor. It is a flat graph: `nodes` and `edges` are both required (a single-node flow passes `edges: []`); node **positions** are derived by `com.db.tws.xsight.flow.core` (ELK), and `viewport` is an optional camera override.
-- **`FlowEvent`** — typed events the iframe sends back to the host (FLOW_LOADED, FLOW_UPDATED, NODE_SELECTED, etc.).
+- **`FlowDocument`** — the `FLOW_DATA` payload: `{ data, config?, parent?, revision?, execution? }`. `revision` is the host-defined document identity that standalone `EXECUTION_STATE` snapshots must echo; `execution` is an optional execution snapshot delivered atomically with the document (no first-paint race).
+- **`ExecutionState`** — one full execution overlay snapshot: `{ revision, nodes: Record<nodeId, NodeExecution>, focus? }` with snapshot-replace semantics (an absent nodeId means "no execution state there"). Per node, `NodeExecution` carries either aggregate `counts: NodeStatusCount[]` + truncated `preview: ContextRow[]` rows, or a single focused `status`. See `packages/api/src/execution.types.ts`.
+- **`FlowEvent`** — typed events the iframe sends back to the host (FLOW_LOADED, FLOW_UPDATED, NODE_SELECTED, CONTEXT_SELECTED, etc.). Written as a distributive discriminated union — narrowing `event.type` narrows `event.payload`.
 - **`FlowEventType`** — discriminated union of all event types.
 - **`HistoryEntry`** — shared type for undo/redo entries.
 - **`IFlowClient`** / **`IFlowEditorProps`** — contract interfaces for client implementations.
@@ -80,7 +82,7 @@ The library that 3rd-party host applications import to embed the flow editor. De
 
 - **`FlowProvider`** — React Context Provider that manages postMessage communication with the iframe. Handles origin validation, event dispatching, and readiness tracking.
 - **`FlowEditor`** — React component that renders an `<iframe>` pointing to the editor app. Smart default URL: `/xsight-flow/` or `http://localhost:5773/xsight-flow/` when `flow=local` is in the URL.
-- **`useFlow()`** — hook returning `{ sendFlowData, lastEvent, isReady }` for host apps to send data and receive events.
+- **`useFlow()`** — hook returning `{ sendFlowData, sendFlowDocument, sendExecutionState, lastEvent, isReady }`. `sendFlowData(data, config?, parent?)` is the positional convenience; `sendFlowDocument(document)` sends the full `FlowDocument` (including `revision` and the `execution` passenger); `sendExecutionState(state)` pushes a standalone `EXECUTION_STATE` overlay tick.
 - **`FlowContext`** — exported for advanced use cases.
 
 **Usage in a host app:**
@@ -111,7 +113,8 @@ The full editor runtime that runs inside the iframe. Depends on `api`, `core`, `
   - `flow.store.ts` — node hierarchy, derived React Flow state (nodes, edges, viewport).
   - `editor.store.ts` — mode, toolbar config, panel state.
   - `history.store.ts` — undo/redo stack.
-  - `stores/actions/` — composite actions that coordinate across stores.
+  - `execution.store.ts` — the live execution overlay (per-node `NodeExecution` slices, the focused context, and the revision/focus gates). Deliberately separate from `flowState`: execution ticks repaint without busting the canvas render cache or re-entering layout, and never reach the save/echo path.
+  - `stores/actions/` — composite actions that coordinate across stores (`sync-from-iframe.action.ts` for `FLOW_DATA`, `sync-execution-state.action.ts` for rAF-coalesced `EXECUTION_STATE` ticks).
 - **Services:**
   - `MessageReceiverService` — iframe-side message handler. Listens for `FlowMessage` from host, validates with Zod, sends `FlowEvent` back.
   - `ValidationService` — Zod schemas for runtime message validation.
@@ -133,6 +136,7 @@ Shared UI component library. Depends on `core` and `@xyflow/react`. Uses **shadc
 - **`HandleOrientationContext` / `useHandleOrientation`** — context-driven `target` / `source` `Position` pair so React Flow handles re-anchor to top/bottom in vertical layouts and left/right in horizontal layouts. The editor wraps the canvas in `<HandleOrientationContext.Provider value={direction}>` so the direction flows alongside `LayoutControls` toggles without each node having to subscribe to a store.
 - **`NodeAppendix` (vendored from `ui.reactflow.dev/node-appendix`) + `AppendixContext`** — wrapper that appends content (title fallback or explicit slot) to a node in an absolutely-positioned container. `resolveAppendixPosition` picks the side perpendicular to the current layout direction (horizontal → `"bottom"`, vertical → `"right"`) so the appendix never crosses edge routes. `AppendixContext.enabled` is driven by `ui-prefs.showAppendix` and toggled from the editor toolbar via the "Appendix" button.
 - **Custom React Flow node types**: `InitiationNode` (green, start), `RegularNode` (default), `EndingNode` (red, end) — all wrapped by a shared `BaseNode`.
+- **Execution-context overlay UI**: `NodeContextChip` (segmented aggregate counts, failures first, in the status-tag slot), `NodeContextPreview` (click-pinned row preview in a `NodeToolbar` portal — zero layout impact; only columns declared in the node's `ContextDisplay` ever render), `ContextFocusPill` ("Viewing {context}" exit pill), and the `useExecutionOverlay` hook (preview open state, Escape/click-away with focus restoration, execution-derived inset ring). Pure derivation helpers live in `node-context.utils.ts`.
 - **AnimatedEdge** — custom React Flow edge with animated dashed stroke.
 - `nodeTypes` and `edgeTypes` maps for React Flow registration.
 - `ThemeProvider` and `useTheme()` for theme management.
@@ -146,11 +150,11 @@ Shared UI component library. Depends on `core` and `@xyflow/react`. Uses **shadc
 
 Hardcoded `FlowData` examples for testing and playground use. Depends on `api` and `core`.
 
-- `orgChart` — 5 "regular" nodes in an org chart hierarchy (edges derived).
+- `orgChart` — 5 "regular" nodes in an org chart shape with explicit edges.
 - `workflowWithEdges` — 3 nodes (initiation → regular → ending) with explicit edges.
-- `fullRestore` — 3 nodes + explicit edges + viewport (demonstrates exact view restore).
 - `minimalSingleNode` — 1 "regular" node (simplest possible flow).
-- `allExamples` — array of all examples with `name`, `description`, and `data: FlowData`.
+- `multiContextFanOut` — a payment batch fanning out into 5 execution contexts, with a scripted `executionFrames` timeline of `ExecutionState` snapshots (plus a `revision`) for the playground's execution replayer; the final frame is deliberately malformed to exercise `sanitizeExecutionState`.
+- …plus appendix/ring/wave/subflow stress examples; `allExamples` — array of all examples with `name`, `description`, and `data: FlowData`. `FlowDataExample` enforces at the type level that `revision` and `executionFrames` are present together or not at all.
 
 ### `packages/flow-schema` — Runtime Validation Schemas
 
@@ -211,39 +215,83 @@ Key rules:
 
 ## Message Protocol
 
-### Host → Iframe (single command)
+### Host → Iframe (two commands)
 
 ```typescript
-interface FlowMessage {
+type FlowMessage = FlowDataMessage | ExecutionStateMessage;
+
+/** Full document push — replaces the loaded flow and re-runs layout. */
+interface FlowDataMessage {
   type: "FLOW_DATA";
-  payload: {
-    data: FlowData; // { nodes, edges?, viewport? }
-    config?: FlowConfig;
-  };
+  payload: FlowDocument; // { data, config?, parent?, revision?, execution? }
+}
+
+/**
+ * Live execution overlay push — repaints per-node execution state on the
+ * already-laid-out graph. Never triggers layout. Snapshot-replace semantics:
+ * every message is the complete current state; an absent nodeId clears that
+ * node. Standalone snapshots must echo the loaded document's `revision` or
+ * they are dropped (stale/foreign-overlay protection); the `execution`
+ * passenger inside a FLOW_DATA document skips that gate (atomic binding).
+ */
+interface ExecutionStateMessage {
+  type: "EXECUTION_STATE";
+  payload: ExecutionState; // { revision, nodes: Record<nodeId, NodeExecution>, focus? }
 }
 ```
 
 ### Iframe → Host (events)
 
 ```typescript
-interface FlowEvent<T extends FlowEventType> {
-  type: T;
-  payload: FlowEventPayloadMap[T];
-}
-
-type FlowEventType =
-  | "FLOW_LOADED" // { version: string }
-  | "FLOW_UPDATED" // { nodes: FlowNode[] }
-  | "NODE_SELECTED" // { nodeId: string, node: FlowNode }
-  | "NODE_DELETED" // { nodeId: string }
-  | "NODE_ADDED" // { node: FlowNode, parentId?: string }
-  | "NODE_MOVED" // { nodeId: string, position: { x, y } }
-  | "VIEWPORT_CHANGED" // { viewport: Viewport }
-  | "MODE_CHANGED" // { mode: "select" | "pan" | "connect" }
-  | "UNDO" // { entry: HistoryEntry }
-  | "REDO" // { entry: HistoryEntry }
-  | "FLOW_ERROR"; // { code: string, message: string }
+// Distributive discriminated union — `event.type === "X"` narrows `event.payload`.
+type FlowEvent<T extends FlowEventType = FlowEventType> = {
+  [K in FlowEventType]: { type: K; payload: FlowEventPayloadMap[K] };
+}[T];
 ```
+
+The full `FlowEventType` list lives in `packages/api/src/events.ts`. Highlights:
+
+```typescript
+type FlowEventType =
+  | "FLOW_LOADED" // { version } — once, on iframe mount
+  | "FLOW_DATA_LOADED" // {} — after every applied FLOW_DATA
+  | "FLOW_UPDATED" // { nodes: FlowNode[] }
+  | "NODE_SELECTED" // { nodeId, node }
+  | "NODE_DELETED"
+  | "NODE_ADDED"
+  | "NODE_MOVED"
+  | "NODE_UPDATED"
+  | "EDGE_UPDATED"
+  | "NODE_SETTINGS_CLICK"
+  | "NODE_LINK_STAGE_CLICK"
+  | "NODE_DISPLAY_CLICK"
+  | "NODE_SUBMIT_CLICK"
+  | "NODE_MONITOR_CLICK"
+  | "NODE_ACTION_CLICK"
+  | "NODE_OPEN_CLICK"
+  | "NODE_CLOSE"
+  | "FLOW_BACK"
+  // Execution-context round-trip:
+  | "NODE_CONTEXTS_OPEN_CLICK" // { nodeId } — "Open full list" in the context preview
+  | "CONTEXT_SELECTED" // { nodeId, contextId } — host answers with a focused EXECUTION_STATE
+  | "CONTEXT_BACK" // { contextId } — host answers with the aggregate EXECUTION_STATE
+  | "VIEWPORT_CHANGED"
+  | "MODE_CHANGED"
+  | "UNDO"
+  | "REDO"
+  | "FLOW_ERROR"
+  | "FLOW_DATA_SAVED"
+  | "EDIT_MODE_ENTERED"
+  | "EDIT_MODE_EXITED";
+```
+
+### Execution overlay round-trip
+
+1. Host sends `FLOW_DATA` with a `revision` (optionally with a first `execution` snapshot riding along).
+2. Host streams `EXECUTION_STATE` ticks; the editor validates them (zod), sanitizes them against the loaded graph (`sanitizeExecutionState` in `core`), gates them on the `revision` echo, and applies them rAF-coalesced into `execution.store.ts` — pure paint, no relayout, no `FLOW_DATA_LOADED` ack.
+3. User picks a context in a node's preview → editor emits `CONTEXT_SELECTED { nodeId, contextId }`.
+4. Host answers with a focused `EXECUTION_STATE` (`focus: { contextId, label, traversedEdgeIds }`); the editor dims nodes absent from the snapshot and edges not in `traversedEdgeIds`, and shows the "Viewing …" focus pill. Focused snapshots answering a superseded selection are dropped.
+5. "Back to all contexts" → `CONTEXT_BACK { contextId }` → host answers with the aggregate snapshot.
 
 ---
 

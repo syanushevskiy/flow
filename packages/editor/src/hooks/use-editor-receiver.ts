@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FlowMessage, FlowEvent } from "com.db.tws.xsight.flow.api";
 import { MessageReceiverService } from "../services/message-receiver.service";
 import { syncFromIframe } from "../stores/actions/sync-from-iframe.action";
+import { syncExecutionState } from "../stores/actions/sync-execution-state.action";
 import {
   resetFlowConfigDefaults,
   setFlowConfigDefaults,
@@ -36,6 +37,16 @@ export function useEditorReceiver(
     receiverRef.current = receiver;
 
     receiver.onMessage((message) => {
+      if (message.type === "EXECUTION_STATE") {
+        // Overlay tick: coalesced pure paint, store-level only. Not
+        // mirrored into `lastMessage` — a context-value change re-renders
+        // every EditorContext consumer per message, which would defeat the
+        // rAF coalescing. Deliberately no FLOW_DATA_LOADED ack either —
+        // that event marks document loads, and hosts tick execution far
+        // too often to ack each frame.
+        syncExecutionState(message.payload);
+        return;
+      }
       setLastMessage(message);
       syncFromIframe(message);
       // Acknowledge that the flow document has been fully applied so

@@ -1,21 +1,25 @@
 import { forwardRef, type ReactNode } from "react";
+import { NodeToolbar, Position } from "@xyflow/react";
 import { type VariantProps } from "class-variance-authority";
-import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.api";
+import type { FlowMode, FlowNodeAction, NodeExecution } from "com.db.tws.xsight.flow.api";
 import { StatusRing, type RingStatus, type RingType, type RingWaveData } from "./status-ring";
 import { NodePrimitive, baseNodeVariants } from "./node-primitive";
 import { NodeFold } from "./node-fold";
 import { NodeHeader } from "./node-header";
-import { NodeStatusTag } from "./node-status-tag";
+import { NodeStatusTag, statusTagVariants } from "./node-status-tag";
 import { NodeActions } from "./node-actions";
 import { NodeAppendix, type AppendixPosition } from "./node-appendix";
 import { NodeAppendixList } from "./node-appendix-list";
 import { NodeAppendixToggle } from "./node-appendix-toggle";
 import { appendixEntriesFromForm } from "./node-appendix.utils";
+import { NodeContextChip } from "./node-context-chip";
+import { NodeContextPreview } from "./node-context-preview";
 import { useAppendix, resolveAppendixPosition } from "./appendix-context";
 import { useHandleOrientation } from "./handle-orientation-context";
 import { composeRefs } from "../../lib/compose-refs";
 import { cn } from "../../lib/cn";
 import { useBaseNode } from "./hooks/use-base-node";
+import { useExecutionOverlay } from "./hooks/use-execution-overlay";
 
 export type { RingStatus, RingType, RingWaveData } from "./status-ring";
 
@@ -119,7 +123,27 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     const resolvedAppendixPosition: AppendixPosition =
       appendixPosition ??
       resolveAppendixPosition(orientation.axis === "x" ? "horizontal" : "vertical");
-    const appendixEntries = appendixEntriesFromForm((data as { form?: unknown } | undefined)?.form);
+    const bag = (data ?? {}) as {
+      form?: unknown;
+      execution?: NodeExecution;
+      contextDisplay?: unknown;
+      dimmed?: boolean;
+    };
+    const appendixEntries = appendixEntriesFromForm(bag.form);
+
+    // ── Execution-context overlay (state + derivations live in the hook) ──
+    const execution = bag.execution;
+    const dimmed = bag.dimmed === true;
+    const {
+      chipRef,
+      previewOpen: contextPreviewOpen,
+      togglePreview,
+      closePreview,
+      contextCounts,
+      effectiveRingStatus,
+      effectiveRingType,
+      executionStatusLabel,
+    } = useExecutionOverlay({ execution, ringStatus, ringType });
     const appendixContent: ReactNode =
       appendix !== undefined ? (
         appendix
@@ -136,6 +160,8 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       resolvedRingType,
       handleOffset,
       onClose,
+      onContextSelect,
+      onContextsOpenClick,
       onSettingsClick,
       onLinkStageClick,
       onDisplayClick,
@@ -149,7 +175,12 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       isEditingSubtitle,
       onTitleDoubleClick,
       onSubtitleDoubleClick,
-    } = useBaseNode({ nodeId, mode, ringStatus, ringType });
+    } = useBaseNode({
+      nodeId,
+      mode,
+      ringStatus: effectiveRingStatus,
+      ringType: effectiveRingType,
+    });
 
     return (
       <NodePrimitive
@@ -163,25 +194,32 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
           className,
           // A side appendix or an outer (non-inset) ring renders beyond the
           // node box, so it must not be clipped.
-          (appendixEnabledForNode || (ringStatus && resolvedRingType !== "inset")) &&
+          (appendixEnabledForNode || (effectiveRingStatus && resolvedRingType !== "inset")) &&
             "overflow-visible",
+          // Focused context did not reach this node: visibly parked, still
+          // present. Never blank, never failed-looking. The transition is
+          // suppressed under prefers-reduced-motion (WCAG 2.2 AA).
+          dimmed && "opacity-40 saturate-50 transition-opacity motion-reduce:transition-none",
         )}
         selected={selected}
         showSourceHandle={showSourceHandle}
         showTargetHandle={showTargetHandle}
         handleOffset={handleOffset}
-        data-status={ringStatus}
+        data-status={effectiveRingStatus}
+        data-dimmed={dimmed || undefined}
       >
-        {ringStatus && (
+        {effectiveRingStatus && (
           <StatusRing
-            status={ringStatus}
+            status={effectiveRingStatus}
             height={nodeHeight}
             ringWave={ringWave}
             variant={resolvedRingType}
           />
         )}
 
-        <NodeFold onClose={onClose} />
+        {/* The folded corner with its close cross is an authoring
+            affordance (delete node) — display/submit modes get no cross. */}
+        {resolvedMode === "edit" && <NodeFold onClose={onClose} />}
 
         {/* Per-node appendix toggle in the top-left corner (opposite the NodeFold
             close). Rendered only when the node actually has appendix content to
@@ -212,7 +250,53 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
 
         {children && <div className="px-3 py-2">{children}</div>}
 
-        {ringStatus && <NodeStatusTag status={ringStatus} label={statusLabel} />}
+        {contextCounts ? (
+          // Multi-context node: the segmented chip replaces the status tag
+          // in its slot and doubles as the preview's visible click target.
+          <div className="flex justify-end px-3 -mt-1">
+            <NodeContextChip
+              ref={chipRef}
+              counts={contextCounts}
+              expanded={contextPreviewOpen}
+              onToggle={togglePreview}
+            />
+          </div>
+        ) : effectiveRingStatus ? (
+          <NodeStatusTag status={effectiveRingStatus} label={statusLabel ?? executionStatusLabel} />
+        ) : executionStatusLabel ? (
+          // Non-canonical focused status ("skipped", "on-hold"): the status
+          // tag's base shape in its slot, muted — no ring colour to borrow.
+          <div className="flex justify-end px-3 -mt-1">
+            <span className={cn(statusTagVariants(), "bg-muted text-muted-foreground ring-border")}>
+              {executionStatusLabel}
+            </span>
+          </div>
+        ) : null}
+
+        {execution && contextPreviewOpen && (
+          <NodeToolbar
+            isVisible
+            position={Position.Bottom}
+            // Portal layer above nodes/edges at screen scale: readable and
+            // clickable at any zoom, tracks the node on pan/drag, and — the
+            // load-bearing property — zero effect on node geometry or ELK.
+            className="nodrag nopan"
+          >
+            <NodeContextPreview
+              execution={execution}
+              display={bag.contextDisplay}
+              onSelectContext={
+                onContextSelect
+                  ? (contextId) => {
+                      closePreview();
+                      onContextSelect(contextId);
+                    }
+                  : undefined
+              }
+              onOpenFullList={onContextsOpenClick}
+            />
+          </NodeToolbar>
+        )}
 
         {actionSlot !== undefined ? (
           actionSlot && (

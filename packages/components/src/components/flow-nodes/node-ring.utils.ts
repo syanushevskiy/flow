@@ -14,8 +14,9 @@
  * — not a per-type default. See {@link resolveNodeRingType}.
  */
 
-import type { RingType } from "com.db.tws.xsight.flow.api";
+import type { NodeStatusCount, RingType } from "com.db.tws.xsight.flow.api";
 import { RING_GAP } from "./status-ring";
+import type { RingStatus } from "./status-ring";
 
 /** Node `type` strings that render a status ring. */
 const RING_BEARING_TYPES = new Set([
@@ -26,6 +27,28 @@ const RING_BEARING_TYPES = new Set([
   "failed-inset",
   "success-inset",
 ]);
+
+/** Narrows a free-form status string to a canonical {@link RingStatus}. */
+export function asRingStatus(status: string | undefined | null): RingStatus | null {
+  return status === "success" || status === "running" || status === "failed" ? status : null;
+}
+
+/**
+ * Worst-of ring status for a multi-context node: `failed > running >
+ * success`, considering only entries with a positive count. The precedence
+ * is total by construction — a status outside the canonical three never
+ * drives the ring (the segmented chip carries it instead), so a node whose
+ * contexts are all e.g. `"skipped"` gets no ring. Returns `null` when
+ * nothing canonical is present.
+ */
+export function dominantStatus(counts: readonly NodeStatusCount[] | undefined): RingStatus | null {
+  if (!counts || counts.length === 0) return null;
+  const present = new Set(counts.filter((entry) => entry.count > 0).map((entry) => entry.status));
+  if (present.has("failed")) return "failed";
+  if (present.has("running")) return "running";
+  if (present.has("success")) return "success";
+  return null;
+}
 
 /**
  * Effective ring type for a node `type`. Returns `null` when the node

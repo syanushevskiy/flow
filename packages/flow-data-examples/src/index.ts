@@ -1,6 +1,7 @@
 import type { FlowDataExample } from "./types";
 export type { FlowDataExample };
 
+import { multiContextFanOut } from "./examples/multi-context-fan-out";
 import { orgChart } from "./examples/org-chart";
 import { workflowWithEdges } from "./examples/workflow-with-edges";
 import { minimalSingleNode } from "./examples/minimal-single-node";
@@ -18,6 +19,7 @@ import { wideAppendixVertical } from "./examples/wide-appendix-vertical";
 import { tallAppendixVertical } from "./examples/tall-appendix-vertical";
 
 export {
+  multiContextFanOut,
   orgChart,
   workflowWithEdges,
   minimalSingleNode,
@@ -37,6 +39,7 @@ export {
 
 export const allExamples = [
   complexWorkflow,
+  multiContextFanOut,
   reflector,
   orgChart,
   workflowWithEdges,

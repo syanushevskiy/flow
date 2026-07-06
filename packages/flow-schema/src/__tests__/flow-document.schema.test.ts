@@ -84,4 +84,58 @@ describe("flowDocumentSchema (negative cases)", () => {
       }).success,
     ).toBe(false);
   });
+
+  it("accepts a node with a contextDisplay declaration", () => {
+    expect(
+      flowDocumentSchema.safeParse({
+        data: {
+          nodes: [
+            {
+              id: "a",
+              type: "regular",
+              title: "A",
+              contextDisplay: {
+                columns: [{ key: "amount", label: "Amount", pick: "first" }, { key: "iban" }],
+              },
+            },
+          ],
+          edges: [],
+        },
+      }).success,
+    ).toBe(true);
+  });
+
+  it("rejects a contextDisplay column with an empty key or unknown pick", () => {
+    const doc = (column: unknown) => ({
+      data: {
+        nodes: [{ id: "a", type: "regular", title: "A", contextDisplay: { columns: [column] } }],
+        edges: [],
+      },
+    });
+
+    expect(flowDocumentSchema.safeParse(doc({ key: "" })).success).toBe(false);
+    expect(flowDocumentSchema.safeParse(doc({ key: "amount", pick: "last" })).success).toBe(false);
+  });
+
+  it("accepts revision and an execution passenger; rejects a non-string revision", () => {
+    const data = { nodes: [], edges: [] };
+
+    expect(
+      flowDocumentSchema.safeParse({
+        data,
+        revision: "run-42@17",
+        execution: { revision: "run-42@17", nodes: {} },
+      }).success,
+    ).toBe(true);
+    expect(flowDocumentSchema.safeParse({ data, revision: 42 }).success).toBe(false);
+  });
+
+  it("rejects an execution passenger that is not a valid ExecutionState", () => {
+    expect(
+      flowDocumentSchema.safeParse({
+        data: { nodes: [], edges: [] },
+        execution: { nodes: {} }, // missing required revision
+      }).success,
+    ).toBe(false);
+  });
 });

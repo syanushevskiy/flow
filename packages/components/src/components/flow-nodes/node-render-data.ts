@@ -1,4 +1,10 @@
-import type { FlowNodeAction, FlowNodeBase, NodeForm } from "com.db.tws.xsight.flow.api";
+import type {
+  ContextDisplay,
+  FlowNodeAction,
+  FlowNodeBase,
+  NodeExecution,
+  NodeForm,
+} from "com.db.tws.xsight.flow.api";
 
 /**
  * Raw `RingStatus` enum values. When `node.status` carries one of these it
@@ -33,6 +39,20 @@ export interface NodeRenderData {
   form?: NodeForm;
   /** Subflow navigation id, from the node's top-level `subflowId`. */
   subflowId?: string;
+  /** Authored context-preview column declaration, from the node's top level. */
+  contextDisplay?: ContextDisplay;
+  /**
+   * Live execution overlay slice for this node. Injected by the EDITOR
+   * (from its execution store) after this projection runs — never set by
+   * {@link toNodeRenderData}, because execution state is not part of the
+   * document.
+   */
+  execution?: NodeExecution;
+  /**
+   * True when a focused context did not reach this node. Injected by the
+   * editor alongside `execution`; renders as `data-dimmed` on the node.
+   */
+  dimmed?: boolean;
 }
 
 /**
@@ -58,5 +78,6 @@ export function toNodeRenderData(node: FlowNodeBase): NodeRenderData {
     form: node.form,
     // Omit the key unless it's a usable id — a subflow node can't navigate to "".
     ...(node.subflowId ? { subflowId: node.subflowId } : {}),
+    ...(node.contextDisplay ? { contextDisplay: node.contextDisplay } : {}),
   };
 }

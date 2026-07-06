@@ -1,5 +1,6 @@
 import type { FlowConfig } from "./flow-config.types";
 import type { FlowData } from "./flow-data.types";
+import type { ExecutionState } from "./execution.types";
 
 /**
  * Reference to the flow that opened the current one. Set by the host
@@ -28,4 +29,20 @@ export interface FlowDocument {
   data: FlowData;
   config?: FlowConfig;
   parent?: FlowParent;
+  /**
+   * Host-defined identity of this document version. Required for live
+   * execution overlays: standalone `EXECUTION_STATE` messages must echo it
+   * (see {@link ExecutionState.revision}) and are dropped when it does not
+   * match the loaded document. Documents without a revision never receive
+   * standalone execution updates — only the atomic `execution` passenger.
+   */
+  revision?: string;
+  /**
+   * Optional execution snapshot delivered atomically with the document —
+   * one message, no first-paint race. Subsequent ticks should arrive as
+   * standalone `EXECUTION_STATE` messages: re-pushing the whole document
+   * per tick re-runs layout and blinks the canvas, which is exactly what
+   * the separate execution channel exists to avoid.
+   */
+  execution?: ExecutionState;
 }

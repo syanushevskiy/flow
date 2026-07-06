@@ -46,23 +46,31 @@ describe("BaseNode", () => {
     expect(node.className).toContain("ring-primary");
   });
 
-  it("always renders folded corner and close button", () => {
-    const { container } = renderWithProvider(<BaseNode nodeId="n1" title="Node" />);
+  it("renders folded corner and close button in edit mode", () => {
+    const { container } = renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="edit" />);
 
     expect(screen.getByLabelText("Close node")).toBeInTheDocument();
     expect(container.querySelector("svg")).toBeInTheDocument();
   });
 
+  it("renders no close cross outside edit mode (display/submit are read surfaces)", () => {
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" />); // default read
+    expect(screen.queryByLabelText("Close node")).not.toBeInTheDocument();
+
+    renderWithProvider(<BaseNode nodeId="n2" title="Node" mode="submit" />);
+    expect(screen.queryByLabelText("Close node")).not.toBeInTheDocument();
+  });
+
   it("calls onClose with nodeId when close button is clicked", () => {
     const onClose = vi.fn();
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" />, { onClose });
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="edit" />, { onClose });
 
     fireEvent.click(screen.getByLabelText("Close node"));
     expect(onClose).toHaveBeenCalledWith("n1");
   });
 
   it("close button is safe to click without onClose callback", () => {
-    renderWithProvider(<BaseNode nodeId="n1" title="Node" />);
+    renderWithProvider(<BaseNode nodeId="n1" title="Node" mode="edit" />);
 
     expect(() => {
       fireEvent.click(screen.getByLabelText("Close node"));
@@ -190,5 +198,71 @@ describe("BaseNode", () => {
     renderWithProvider(<BaseNode nodeId="n1" title="Node" actions={null} />);
     expect(screen.queryByLabelText("Display")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Settings")).not.toBeInTheDocument();
+  });
+
+  // -- Execution-context overlay --
+
+  describe("execution overlay", () => {
+    const execution = {
+      counts: [
+        { status: "failed", count: 1 },
+        { status: "success", count: 4 },
+      ],
+    };
+
+    it("renders the context chip when the execution slice carries counts", () => {
+      renderWithProvider(<BaseNode nodeId="n1" title="Node" data={{ execution }} />);
+      expect(screen.getByRole("button", { name: /execution contexts/i })).toBeInTheDocument();
+    });
+
+    it("renders no chip without an execution slice", () => {
+      renderWithProvider(<BaseNode nodeId="n1" title="Node" />);
+      expect(screen.queryByRole("button", { name: /execution contexts/i })).toBeNull();
+    });
+
+    it("derives the ring from the worst aggregate status", () => {
+      const { container } = renderWithProvider(
+        <BaseNode nodeId="n1" title="Node" data={{ execution }} />,
+      );
+      expect(container.querySelector('[data-status="failed"]')).toBeInTheDocument();
+    });
+
+    it("chip toggles aria-expanded; Escape closes and returns focus to the chip", () => {
+      renderWithProvider(<BaseNode nodeId="n1" title="Node" data={{ execution }} />);
+      const chip = screen.getByRole("button", { name: /execution contexts/i });
+
+      fireEvent.click(chip);
+      expect(chip).toHaveAttribute("aria-expanded", "true");
+
+      // Escape may fire while focus sits inside the portalled preview —
+      // closing must restore focus to the triggering chip (WCAG).
+      fireEvent.keyDown(document, { key: "Escape" });
+      expect(chip).toHaveAttribute("aria-expanded", "false");
+      expect(chip).toHaveFocus();
+    });
+
+    it("a pointerdown outside any context UI closes the preview", () => {
+      renderWithProvider(<BaseNode nodeId="n1" title="Node" data={{ execution }} />);
+      const chip = screen.getByRole("button", { name: /execution contexts/i });
+
+      fireEvent.click(chip);
+      fireEvent.pointerDown(document.body);
+      expect(chip).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("marks a node the focused context did not reach with data-dimmed", () => {
+      const { container } = renderWithProvider(
+        <BaseNode nodeId="n1" title="Node" data={{ dimmed: true }} />,
+      );
+      expect(container.querySelector("[data-dimmed]")).toBeInTheDocument();
+    });
+
+    it("shows a non-canonical focused status as a muted label, without a ring", () => {
+      const { container } = renderWithProvider(
+        <BaseNode nodeId="n1" title="Node" data={{ execution: { status: "on-hold" } }} />,
+      );
+      expect(screen.getByText("on-hold")).toBeInTheDocument();
+      expect(container.querySelector("[data-status]")).toBeNull();
+    });
   });
 });

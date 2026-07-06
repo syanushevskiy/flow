@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { FlowMessage, FlowEvent, FlowData } from "com.db.tws.xsight.flow.api";
+import type {
+  ExecutionState,
+  FlowDocument,
+  FlowMessage,
+  FlowEvent,
+  FlowData,
+} from "com.db.tws.xsight.flow.api";
 import type { FlowConfig, FlowParent } from "com.db.tws.xsight.flow.api";
 import type { FlowContextValue } from "../FlowContext";
 
@@ -13,15 +19,10 @@ export function useFlowMessaging(allowedOrigins?: string[]): FlowContextValue {
     [allowedOrigins],
   );
 
-  const sendFlowData = useCallback(
-    (data: FlowData, config?: FlowConfig, parent?: FlowParent) => {
+  const postMessageToIframe = useCallback(
+    (message: FlowMessage) => {
       const iframe = iframeRef.current;
       if (!iframe?.contentWindow) return;
-
-      const message: FlowMessage = {
-        type: "FLOW_DATA",
-        payload: { data, config, parent },
-      };
 
       // Post to all allowed origins — the browser only delivers
       // the message if the target window's origin matches.
@@ -34,6 +35,27 @@ export function useFlowMessaging(allowedOrigins?: string[]): FlowContextValue {
       }
     },
     [resolvedOrigins],
+  );
+
+  const sendFlowDocument = useCallback(
+    (document: FlowDocument) => {
+      postMessageToIframe({ type: "FLOW_DATA", payload: document });
+    },
+    [postMessageToIframe],
+  );
+
+  const sendFlowData = useCallback(
+    (data: FlowData, config?: FlowConfig, parent?: FlowParent) => {
+      sendFlowDocument({ data, config, parent });
+    },
+    [sendFlowDocument],
+  );
+
+  const sendExecutionState = useCallback(
+    (state: ExecutionState) => {
+      postMessageToIframe({ type: "EXECUTION_STATE", payload: state });
+    },
+    [postMessageToIframe],
   );
 
   useEffect(() => {
@@ -57,7 +79,7 @@ export function useFlowMessaging(allowedOrigins?: string[]): FlowContextValue {
   }, [resolvedOrigins]);
 
   return useMemo<FlowContextValue>(
-    () => ({ sendFlowData, lastEvent, isReady, iframeRef }),
-    [sendFlowData, lastEvent, isReady],
+    () => ({ sendFlowData, sendFlowDocument, sendExecutionState, lastEvent, isReady, iframeRef }),
+    [sendFlowData, sendFlowDocument, sendExecutionState, lastEvent, isReady],
   );
 }

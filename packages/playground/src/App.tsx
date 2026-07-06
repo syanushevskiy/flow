@@ -8,6 +8,7 @@ import {
   textVariants,
 } from "com.db.tws.xsight.flow.components";
 import { usePlaygroundControls } from "./hooks/use-playground-controls";
+import { useExecutionReplayer } from "./hooks/use-execution-replayer";
 import { useHostControlsToolbar } from "./hooks/use-host-controls-toolbar";
 import { ServerControls } from "./components/server-controls";
 import { sectionContainer, inspectorPre } from "./playground.styles";
@@ -23,7 +24,9 @@ function PlaygroundControls() {
     handleSend,
     allExamples,
     selectedDescription,
+    currentExample,
   } = usePlaygroundControls();
+  const replayer = useExecutionReplayer(currentExample);
 
   return (
     <section
@@ -71,6 +74,45 @@ function PlaygroundControls() {
       </div>
 
       <p className="text-xs text-muted-foreground">{selectedDescription}</p>
+
+      {replayer.available && (
+        <div
+          // role="group" makes the aria-label valid — a label on a generic
+          // <div> is ignored by assistive tech.
+          role="group"
+          className={stackVariants({ direction: "row", gap: "sm", align: "center" })}
+          aria-label="Execution replay"
+        >
+          <span className="text-xs font-medium">Execution replay:</span>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={replayer.onPlayPause}
+            disabled={isLoadingFlow || replayer.atEnd}
+          >
+            {replayer.playing ? "Pause" : "Play"}
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={replayer.onStep}
+            disabled={isLoadingFlow || replayer.atEnd}
+          >
+            Step
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={replayer.onReset}
+            disabled={isLoadingFlow || replayer.frameIndex < 0}
+          >
+            Reset
+          </Button>
+          <span className="text-xs text-muted-foreground" aria-live="polite">
+            frame {replayer.frameIndex + 1}/{replayer.frameCount}
+          </span>
+        </div>
+      )}
 
       {lastSent ? (
         <details>

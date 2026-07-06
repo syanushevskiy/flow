@@ -89,11 +89,24 @@ export {
 export { toNodeRenderData, type NodeRenderData } from "./node-render-data";
 export { NodeAppendixList, type NodeAppendixListProps } from "./node-appendix-list";
 export { NodeAppendixToggle, type NodeAppendixToggleProps } from "./node-appendix-toggle";
+export { NodeContextChip, type NodeContextChipProps } from "./node-context-chip";
+export { NodeContextPreview, type NodeContextPreviewProps } from "./node-context-preview";
+export {
+  CONTEXT_PREVIEW_ROW_LIMIT,
+  contextCellsFromDisplay,
+  orderStatusCounts,
+  totalContextCount,
+  formatContextCount,
+  summarizeStatusCounts,
+  type ContextCell,
+} from "./node-context.utils";
 export {
   resolveNodeRingType,
   resolveNodeHandleOffset,
   getNodeRingGeometry,
   computeRingBounds,
+  dominantStatus,
+  asRingStatus,
   type NodeRingGeometry,
   type RingBoundsArgs,
   type RingBounds,

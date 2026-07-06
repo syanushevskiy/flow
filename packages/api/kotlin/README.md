@@ -25,23 +25,33 @@ green.
 
 ```
 src/main/kotlin/com/db/tws/xsight/flow/api/
-  FlowDocument.kt        — { data, config? } envelope
+  FlowDocument.kt        — { data, config?, parent?, revision?, execution? } envelope
   FlowData.kt            — flat graph: nodes + edges (+ optional viewport, mode)
-  FlowNode.kt            — FlowNodeBase interface, FlowNode (form?, no data)
+  FlowNode.kt            — FlowNodeBase interface, FlowNode (form?, contextDisplay?, no data)
   NodeForm.kt            — rjsf form (schema + uiSchema), the appendix source
   FlowNodeStatus.kt      — value class wrapping the status string
   FlowEdge.kt            — FlowEdge
   FlowNodeAction.kt      — FlowNodeAction
+  FlowParent.kt          — parent-flow reference (subflow back navigation)
   Viewport.kt            — Viewport
   FlowConfig.kt          — FlowConfig (with FlowConfig.DEFAULT)
   FlowMode.kt            — FlowMode enum (read/edit/submit)
   RingType.kt            — RingType enum (outer/inset)
+  ContextDisplay.kt      — declaration gate: which context values a node renders
+  ContextDisplayColumn.kt — one declared column (key, label?, pick?)
+  ContextPick.kt         — ContextPick enum (first/all)
+  ExecutionState.kt      — EXECUTION_STATE payload / FlowDocument.execution passenger
+  NodeExecution.kt       — per-node snapshot (status?, counts?, preview?)
+  NodeStatusCount.kt     — one aggregate tally (status, count)
+  ContextRow.kt          — one preview row (contextId, label?, status?, values?)
+  ExecutionFocus.kt      — focused-context echo + traversed edges
   Version.kt             — FLOW_API_VERSION
 src/test/kotlin/.../
   FlowDocumentTest.kt    — round-trip, discriminator, enum, optional-null coverage
-  GoldenFixtureTest.kt   — emits a golden JSON; vitest validates the same file with zod
+  GoldenFixtureTest.kt   — emits golden JSONs; vitest validates the same files with zod
 test-fixtures/
-  flow-document.golden.json   — cross-language contract sentinel
+  flow-document.golden.json    — cross-language contract sentinel
+  execution-state.golden.json  — cross-language sentinel for the execution overlay
 build.gradle.kts             — minimal compile + test setup
 settings.gradle.kts
 ```

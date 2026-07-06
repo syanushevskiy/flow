@@ -1,5 +1,6 @@
 import { memo, useCallback } from "react";
 import { EdgeLabelRenderer, useReactFlow } from "@xyflow/react";
+import { cn } from "../../lib/cn";
 
 interface EdgeLabelProps {
   /** Id of the owning edge — used to select it when the label is clicked. */
@@ -9,6 +10,12 @@ interface EdgeLabelProps {
   /** Anchor position in flow coordinates (the routed-path midpoint). */
   x: number;
   y: number;
+  /**
+   * Focus-mode dimming. The pill must dim itself: `EdgeLabelRenderer`
+   * portals it out of the SVG, so the owning edge's dimmed `<g>` wrapper
+   * never reaches it.
+   */
+  dimmed?: boolean;
 }
 
 /**
@@ -26,7 +33,7 @@ interface EdgeLabelProps {
  * selects the owning edge (so the Properties panel opens), and the text is
  * user-selectable for copying.
  */
-export const EdgeLabel = memo(function EdgeLabel({ id, label, x, y }: EdgeLabelProps) {
+export const EdgeLabel = memo(function EdgeLabel({ id, label, x, y, dimmed }: EdgeLabelProps) {
   const { setEdges, setNodes } = useReactFlow();
 
   const selectEdge = useCallback(() => {
@@ -44,12 +51,16 @@ export const EdgeLabel = memo(function EdgeLabel({ id, label, x, y }: EdgeLabelP
   return (
     <EdgeLabelRenderer>
       <div
-        className="nodrag nopan pointer-events-auto absolute max-w-[160px] cursor-pointer select-text truncate rounded-full border bg-background px-2 py-0.5 text-xs text-muted-foreground shadow-sm"
+        className={cn(
+          "nodrag nopan pointer-events-auto absolute max-w-[160px] cursor-pointer select-text truncate rounded-full border bg-background px-2 py-0.5 text-xs text-muted-foreground shadow-sm",
+          dimmed && "opacity-25",
+        )}
         style={{ transform: `translate(-50%, -50%) translate(${x}px, ${y}px)` }}
         onClick={selectEdge}
         aria-label={label}
         title={label}
         data-testid="edge-label"
+        data-dimmed={dimmed || undefined}
       >
         {label}
       </div>

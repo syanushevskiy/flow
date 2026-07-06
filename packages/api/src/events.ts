@@ -20,6 +20,9 @@ export type FlowEventType =
   | "NODE_ACTION_CLICK"
   | "NODE_OPEN_CLICK"
   | "NODE_CLOSE"
+  | "NODE_CONTEXTS_OPEN_CLICK"
+  | "CONTEXT_SELECTED"
+  | "CONTEXT_BACK"
   | "FLOW_BACK"
   | "VIEWPORT_CHANGED"
   | "MODE_CHANGED"
@@ -123,6 +126,26 @@ export interface NodeOpenClickPayload {
 }
 
 /**
+ * Emitted when the user selects one execution context in a node's preview.
+ * The host answers by pushing an `EXECUTION_STATE` whose `focus.contextId`
+ * echoes this `contextId` (the editor drops focused snapshots that answer a
+ * superseded selection).
+ */
+export interface ContextSelectedPayload {
+  nodeId: string;
+  contextId: string;
+}
+
+/**
+ * Emitted when the user clicks "back to all contexts" on the focus pill.
+ * `contextId` is the focus being exited. The host answers by pushing the
+ * aggregate `EXECUTION_STATE`.
+ */
+export interface ContextBackPayload {
+  contextId: string;
+}
+
+/**
  * Emitted when the user clicks the "back to parent" pill in the editor
  * (rendered only when the loaded flow's `FlowConfig.parent` is set).
  * `flowId` is the host-recognised identifier of the parent flow to
@@ -165,6 +188,9 @@ export interface FlowEventPayloadMap {
   NODE_ACTION_CLICK: NodeActionClickPayload;
   NODE_OPEN_CLICK: NodeOpenClickPayload;
   NODE_CLOSE: NodeClickPayload;
+  NODE_CONTEXTS_OPEN_CLICK: NodeClickPayload;
+  CONTEXT_SELECTED: ContextSelectedPayload;
+  CONTEXT_BACK: ContextBackPayload;
   FLOW_BACK: FlowBackPayload;
   VIEWPORT_CHANGED: ViewportChangedPayload;
   MODE_CHANGED: ModeChangedPayload;
@@ -176,7 +202,14 @@ export interface FlowEventPayloadMap {
   EDIT_MODE_EXITED: EditModeExitedPayload;
 }
 
-export interface FlowEvent<T extends FlowEventType = FlowEventType> {
-  type: T;
-  payload: FlowEventPayloadMap[T];
-}
+/**
+ * Iframe→host event. Written as a mapped-then-indexed type so the default
+ * (`FlowEvent` with no type argument) is a *distributive* discriminated
+ * union — `event.type === "CONTEXT_SELECTED"` narrows `event.payload` to
+ * {@link ContextSelectedPayload} with no cast. The old
+ * `{ type: T; payload: FlowEventPayloadMap[T] }` interface did not
+ * distribute, forcing `payload as …` casts at every consumer switch.
+ */
+export type FlowEvent<T extends FlowEventType = FlowEventType> = {
+  [K in FlowEventType]: { type: K; payload: FlowEventPayloadMap[K] };
+}[T];

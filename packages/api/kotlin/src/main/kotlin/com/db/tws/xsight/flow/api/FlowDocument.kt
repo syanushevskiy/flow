@@ -35,4 +35,23 @@ import kotlinx.serialization.Serializable
 data class FlowDocument(
     val data: FlowData,
     val config: FlowConfig? = null,
+    /**
+     * Parent-flow reference for subflow loads — drives the editor's
+     * back-to-parent pill. Document-level navigation metadata, not a UI
+     * preference (see the TS contract's `FlowParent`).
+     */
+    val parent: FlowParent? = null,
+    /**
+     * Host-defined identity of this document version. Standalone
+     * `EXECUTION_STATE` messages must echo it (see [ExecutionState.revision]);
+     * documents without a revision never receive standalone execution
+     * updates — only the atomic [execution] passenger.
+     */
+    val revision: String? = null,
+    /**
+     * Optional execution snapshot delivered atomically with the document —
+     * one message, no first-paint race. Subsequent ticks should arrive as
+     * standalone `EXECUTION_STATE` messages, not document re-pushes.
+     */
+    val execution: ExecutionState? = null,
 )

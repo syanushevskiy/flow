@@ -9,12 +9,23 @@ export type {
   FlowNodeBaseStatus,
   FlowNodeBase,
   NodeForm,
+  ContextDisplay,
+  ContextDisplayColumn,
   FlowNode,
   FixedLayoutNode,
   FlowEdge,
   Viewport,
   DerivedFlowState,
 } from "./flow-node.types";
+
+// Execution-context overlay (live run state painted over the document)
+export type {
+  ExecutionState,
+  NodeExecution,
+  NodeStatusCount,
+  ContextRow,
+  ExecutionFocus,
+} from "./execution.types";
 
 // Editor configuration types
 export type {
@@ -38,7 +49,12 @@ export type { FlowData } from "./flow-data.types";
 export type { FlowDocument } from "./flow-document.types";
 
 // Message types (host -> iframe)
-export type { FlowMessage, FlowMessagePayload } from "./messages";
+export type {
+  FlowMessage,
+  FlowMessagePayload,
+  FlowDataMessage,
+  ExecutionStateMessage,
+} from "./messages";
 
 // Event types (iframe -> host)
 export type {
@@ -54,6 +70,8 @@ export type {
   NodeMovedPayload,
   NodeUpdatedPayload,
   NodeOpenClickPayload,
+  ContextSelectedPayload,
+  ContextBackPayload,
   FlowBackPayload,
   ViewportChangedPayload,
   ModeChangedPayload,

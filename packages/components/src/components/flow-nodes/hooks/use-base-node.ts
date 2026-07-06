@@ -55,6 +55,8 @@ export function useBaseNode({ nodeId, mode, ringStatus, ringType }: UseBaseNodeO
     resolvedRingType,
     handleOffset: ringGeometry.handleOffset,
     onClose: bind(ctx.onClose),
+    onContextSelect: bindArg(ctx.onContextSelect),
+    onContextsOpenClick: bind(ctx.onContextsOpenClick),
     onSettingsClick: bind(ctx.onSettingsClick),
     onLinkStageClick: bind(ctx.onLinkStageClick),
     onDisplayClick: bind(ctx.onDisplayClick),

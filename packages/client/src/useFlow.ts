@@ -4,6 +4,10 @@ import { FlowContext, type FlowContextValue } from "./FlowContext";
 export interface UseFlowReturn {
   /** Send flow data to the editor iframe */
   sendFlowData: FlowContextValue["sendFlowData"];
+  /** Send a complete FlowDocument (revision + execution passenger included) */
+  sendFlowDocument: FlowContextValue["sendFlowDocument"];
+  /** Send a standalone execution overlay snapshot (pure paint, no re-layout) */
+  sendExecutionState: FlowContextValue["sendExecutionState"];
   /** Last event received from the iframe */
   lastEvent: FlowContextValue["lastEvent"];
   /** Whether the iframe editor has loaded */
@@ -18,6 +22,8 @@ export function useFlow(): UseFlowReturn {
 
   return {
     sendFlowData: context.sendFlowData,
+    sendFlowDocument: context.sendFlowDocument,
+    sendExecutionState: context.sendExecutionState,
     lastEvent: context.lastEvent,
     isReady: context.isReady,
   };

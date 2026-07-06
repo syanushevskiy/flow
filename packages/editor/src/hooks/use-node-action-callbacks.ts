@@ -6,6 +6,7 @@ import { useEditor } from "./use-editor";
 import { useEditMode } from "./use-edit-mode";
 import { deleteNodeWithHistory } from "../stores/actions/delete-node.action";
 import { openIris } from "../stores/transition.store";
+import { setPendingFocus } from "../stores/execution.store";
 
 export function useNodeActionCallbacks(): NodeActionCallbacks {
   const editorCtx = useContext(EditorContext);
@@ -45,6 +46,15 @@ export function useNodeActionCallbacks(): NodeActionCallbacks {
         } else {
           emit("NODE_CLOSE", { nodeId });
         }
+      },
+      onContextSelect: (nodeId: string, contextId: string) => {
+        // Remember which selection we're awaiting so a stale in-flight
+        // focused snapshot (rapid re-focus) is dropped by the store gate.
+        setPendingFocus(contextId);
+        emit("CONTEXT_SELECTED", { nodeId, contextId });
+      },
+      onContextsOpenClick: (nodeId: string) => {
+        emit("NODE_CONTEXTS_OPEN_CLICK", { nodeId });
       },
       editingNodeId: editMode.editingNodeId,
       editingField: editMode.editingField,

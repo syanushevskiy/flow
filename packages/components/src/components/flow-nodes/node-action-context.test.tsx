@@ -88,9 +88,9 @@ describe("NodeActionContext", () => {
     expect(onLinkStageClick).toHaveBeenCalledWith("node-99");
   });
 
-  it("calls onClose with node id when close button is clicked", () => {
+  it("calls onClose with node id when close button is clicked (edit mode — the only mode with a cross)", () => {
     const onClose = vi.fn();
-    renderNode({ onClose }, { id: "node-7" });
+    renderNode({ mode: "edit", onClose }, { id: "node-7" });
 
     fireEvent.click(screen.getByLabelText("Close node"));
     expect(onClose).toHaveBeenCalledWith("node-7");

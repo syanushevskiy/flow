@@ -1,17 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { FlowMessage } from "com.db.tws.xsight.flow.api";
+import type { FlowDataMessage } from "com.db.tws.xsight.flow.api";
 import { flowState, resetFlow } from "../../flow.store";
 import { toolState, resetTool } from "../../tool.store";
 import { uiPrefsState, resetUiPrefs } from "../../ui-prefs.store";
 import { layoutState, resetLayoutStore } from "../../layout.store";
-import { syncFromIframe } from "../sync-from-iframe.action";
+import { syncFromIframe, resetSyncFromIframe } from "../sync-from-iframe.action";
 import {
   DEFAULT_FLOW_CONFIG,
   resetFlowConfigDefaults,
   setFlowConfigDefaults,
 } from "../../flow-config.defaults";
 
-const baseMessage = (overrides: Partial<FlowMessage["payload"]> = {}): FlowMessage => ({
+const baseMessage = (overrides: Partial<FlowDataMessage["payload"]> = {}): FlowDataMessage => ({
   type: "FLOW_DATA",
   payload: {
     data: {
@@ -28,6 +28,7 @@ beforeEach(() => {
   resetUiPrefs();
   resetLayoutStore();
   resetFlowConfigDefaults();
+  resetSyncFromIframe();
 });
 
 describe("syncFromIframe", () => {

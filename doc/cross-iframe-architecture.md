@@ -6,7 +6,9 @@ The Flow editor runs inside an **iframe** embedded within a **host (parent) wind
 
 Communication is **asymmetric**:
 
-- **Host → Iframe:** A single message type (`FlowMessage`) containing `FlowData` (node hierarchy with optional edges and viewport) and optional config.
+- **Host → Iframe:** Two message types (`FlowMessage = FlowDataMessage | ExecutionStateMessage`):
+  - `FLOW_DATA` — a full `FlowDocument` push (`data` flat graph, optional `config`, `parent`, `revision`, `execution`) that replaces the loaded flow and re-runs layout.
+  - `EXECUTION_STATE` — a live execution overlay snapshot painted over the already-laid-out graph. Pure paint: never triggers layout, never enters the save path.
 - **Iframe → Host:** Multiple typed events (`FlowEvent`) reporting state changes, user actions, and errors.
 
 ---
@@ -25,14 +27,16 @@ Communication is **asymmetric**:
 │  │  • Manages postMessage listener for incoming FlowEvent             │  │
 │  │  • Tracks iframe readiness via FLOW_LOADED event                   │  │
 │  │  • Validates event origin against allowedOrigins                   │  │
-│  │  • Exposes sendFlowData() to post FlowMessage to iframe           │  │
+│  │  • Exposes sendFlowDocument() / sendExecutionState() posting       │  │
+│  │    FlowMessage (FLOW_DATA | EXECUTION_STATE) to the iframe         │  │
 │  │                                                                    │  │
 │  │  FlowEditor (React component)                                      │  │
 │  │  • Renders <iframe src="/xsight-flow/">                            │  │
 │  │  • Registers iframe ref with FlowProvider                          │  │
 │  │                                                                    │  │
 │  │  useFlow() hook                                                    │  │
-│  │  • Returns { sendFlowData, lastEvent, isReady }                   │  │
+│  │  • Returns { sendFlowData, sendFlowDocument,                       │  │
+│  │      sendExecutionState, lastEvent, isReady }                      │  │
 │  └────────┬───────────────────────────────────────────────┬───────────┘  │
 │           │                                               ▲              │
 │           │  FlowMessage (postMessage)                    │ FlowEvent    │
@@ -66,9 +70,9 @@ Communication is **asymmetric**:
 │  │  ┌─────────────────────────────────────────────────────────────┐   │  │
 │  │  │  LAYER 3: com.db.tws.xsight.flow.core — Node-to-Flow transformation          │   │  │
 │  │  │                                                             │   │  │
-│  │  │  • Receives node hierarchy from valtio store                │   │  │
-│  │  │  • Derives React Flow nodes (Node[]) with positions/layout  │   │  │
-│  │  │  • Derives React Flow edges (Edge[]) from parent→child      │   │  │
+│  │  │  • Receives the flat graph from the valtio store            │   │  │
+│  │  │  • Derives React Flow node positions via ELK layout         │   │  │
+│  │  │    over the explicit edges (edges are never derived)        │   │  │
 │  │  │  • Computes viewport (auto-fit, zoom, pan)                  │   │  │
 │  │  └──────────┬───────────────────────────────┬──────────────────┘   │  │
 │  │             │                               │                      │  │
@@ -119,7 +123,8 @@ The library that 3rd-party host applications import. Zero knowledge of editor in
 │  • Listens for FlowEvent messages from iframe               │
 │  • Validates event.origin against allowedOrigins             │
 │  • Tracks isReady (set true on FLOW_LOADED event)           │
-│  • Exposes sendFlowData() via context                       │
+│  • Exposes sendFlowData() / sendFlowDocument() /             │
+│    sendExecutionState() via context                          │
 │  • Manages iframe ref for postMessage targeting              │
 ├─────────────────────────────────────────────────────────────┤
 │  FlowEditor (React component)                                │
@@ -130,7 +135,8 @@ The library that 3rd-party host applications import. Zero knowledge of editor in
 ├─────────────────────────────────────────────────────────────┤
 │  useFlow() (React hook)                                      │
 │  • Consumes FlowContext                                      │
-│  • Returns { sendFlowData, lastEvent, isReady }             │
+│  • Returns { sendFlowData, sendFlowDocument,                 │
+│      sendExecutionState, lastEvent, isReady }                │
 │  • The only public API for host application code            │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -156,9 +162,13 @@ The full editor runtime inside the iframe. Manages all state, services, and UI.
 │  • Cleans up service on unmount                             │
 ├─────────────────────────────────────────────────────────────┤
 │  Valtio Stores                                               │
-│  • flowState — node hierarchy, derived nodes/edges/viewport │
+│  • flowState — nodes/edges/viewport (document state)        │
 │  • editorState — mode, selection, panels, toolbar config    │
 │  • historyState — undo/redo stacks                          │
+│  • executionState — live execution overlay (per-node        │
+│    slices, focus, revision + superseded-focus gates);       │
+│    separate from flowState so ticks repaint without         │
+│    relayout and never reach the save path                   │
 ├─────────────────────────────────────────────────────────────┤
 │  Hooks                                                       │
 │  • useInternalFlow() — flow state snapshot                  │
@@ -173,21 +183,39 @@ The full editor runtime inside the iframe. Manages all state, services, and UI.
 
 ## Message Protocol
 
-### Host → Iframe: `FlowMessage` (single command)
-
-The host sends a **single message type** containing `FlowData` and optional config. `FlowData` wraps the node hierarchy with optional edges and viewport — when omitted, they are derived from the hierarchy by `com.db.tws.xsight.flow.core`.
+### Host → Iframe: `FlowMessage` (two commands)
 
 ```typescript
 // com.db.tws.xsight.flow.api — type definitions only
 
-interface FlowMessage {
+type FlowMessage = FlowDataMessage | ExecutionStateMessage;
+
+/** Full document push — replaces the loaded flow and re-runs layout. */
+interface FlowDataMessage {
   type: "FLOW_DATA";
-  payload: FlowMessagePayload;
+  payload: FlowDocument;
 }
 
-interface FlowMessagePayload {
-  data: FlowData; // { nodes, edges?, viewport? }
+interface FlowDocument {
+  data: FlowData; // { nodes, edges, viewport?, mode? } — a flat graph, both required
   config?: FlowConfig; // optional editor configuration
+  parent?: FlowParent; // subflow → parent navigation reference
+  revision?: string; // document identity; standalone EXECUTION_STATE must echo it
+  execution?: ExecutionState; // optional overlay snapshot, atomic with the document
+}
+
+/**
+ * Live execution overlay push. Snapshot-replace semantics: every message is
+ * the complete current execution state; a nodeId absent from `nodes` means
+ * "no execution state at that node". Standalone snapshots whose `revision`
+ * does not echo the loaded document's are dropped with a warning (nodeIds
+ * collide across parent flows and subflows — a stale overlay would paint the
+ * wrong graph). The editor validates (zod), sanitizes against the loaded
+ * graph, and applies ticks coalesced to at most one per animation frame.
+ */
+interface ExecutionStateMessage {
+  type: "EXECUTION_STATE";
+  payload: ExecutionState; // { revision, nodes: Record<nodeId, NodeExecution>, focus? }
 }
 ```
 
@@ -199,85 +227,105 @@ The iframe sends **typed events** back to the host for every meaningful state ch
 // com.db.tws.xsight.flow.api — type definitions only
 
 type FlowEventType =
-  | "FLOW_LOADED" // Editor is ready to receive data
-  | "FLOW_UPDATED" // Node hierarchy was modified
+  | "FLOW_LOADED" // Editor is ready to receive data (once, on mount)
+  | "FLOW_DATA_LOADED" // A FLOW_DATA payload was fully applied
+  | "FLOW_UPDATED" // Node set was modified
   | "NODE_SELECTED" // User selected a node
   | "NODE_DELETED" // User deleted a node
   | "NODE_ADDED" // User added a node
   | "NODE_MOVED" // User moved a node
+  | "NODE_UPDATED"
+  | "EDGE_UPDATED" // Properties-panel edits
+  | "NODE_SETTINGS_CLICK"
+  | "NODE_LINK_STAGE_CLICK"
+  | "NODE_DISPLAY_CLICK"
+  | "NODE_SUBMIT_CLICK"
+  | "NODE_MONITOR_CLICK"
+  | "NODE_ACTION_CLICK" // Node buttons
+  | "NODE_OPEN_CLICK"
+  | "NODE_CLOSE"
+  | "FLOW_BACK" // Subflow navigation
+  | "NODE_CONTEXTS_OPEN_CLICK" // "Open full list" in a node's context preview
+  | "CONTEXT_SELECTED" // User picked one execution context to focus
+  | "CONTEXT_BACK" // User exited context focus
   | "VIEWPORT_CHANGED" // Viewport pan/zoom changed
-  | "MODE_CHANGED" // Editor mode changed (select/pan/connect)
-  | "UNDO" // User triggered undo
-  | "REDO" // User triggered redo
-  | "FLOW_ERROR"; // An error occurred
+  | "MODE_CHANGED" // Editor mode changed
+  | "UNDO"
+  | "REDO" // History
+  | "FLOW_ERROR" // An error occurred
+  | "FLOW_DATA_SAVED"
+  | "EDIT_MODE_ENTERED"
+  | "EDIT_MODE_EXITED"; // Edit mode
 
-interface FlowEvent<T extends FlowEventType = FlowEventType> {
-  type: T;
-  payload: FlowEventPayloadMap[T];
-}
+// Distributive discriminated union — narrowing `event.type` narrows `event.payload`.
+type FlowEvent<T extends FlowEventType = FlowEventType> = {
+  [K in FlowEventType]: { type: K; payload: FlowEventPayloadMap[K] };
+}[T];
 ```
 
 ### Why Asymmetric Communication
 
-- **Host → Iframe is a single command** because the host knows about domain data, not visualization. It sends a tree of business entities and optional config.
-- **Iframe → Host is multiple events** because the editor has rich interactions (selection, deletion, movement, undo/redo) that the host needs to react to individually.
-- **Edges are derived by default.** `com.db.tws.xsight.flow.core` derives `Edge[]` from parent→child relationships. Hosts may optionally include explicit edges in `FlowData.edges` to override the derived edges.
+- **Host → Iframe is a command channel** because the host knows about domain data, not visualization. It pushes documents (`FLOW_DATA`) and, during a live run, execution overlay snapshots (`EXECUTION_STATE`).
+- **Iframe → Host is multiple events** because the editor has rich interactions (selection, deletion, movement, undo/redo, context focus) that the host needs to react to individually.
+- **Edges are explicit.** `FlowData` is a flat graph — `nodes` and `edges` are both required (a single-node flow passes `edges: []`). Node **positions** are always derived by ELK in `com.db.tws.xsight.flow.core`; hosts never send coordinates.
 - **Viewport is local by default.** Zoom and pan are user-driven within the iframe, but hosts may include `FlowData.viewport` to restore an exact view state.
+- **Execution state is an overlay, not document data.** It changes every tick of a live run, so it rides a separate message that repaints without relayout, and — because it never enters the document store — it can never be echoed back to the host on save.
+
+### Execution-context focus round-trip
+
+1. Editor emits `CONTEXT_SELECTED { nodeId, contextId }` when the user picks a row in a node's context preview.
+2. Host answers with a focused `EXECUTION_STATE` — `focus: { contextId, label, traversedEdgeIds }` plus per-node single statuses. The editor dims nodes absent from the snapshot and edges not in `traversedEdgeIds`, and shows the "Viewing {label}" pill. A focused snapshot answering a superseded selection is dropped (rapid re-focus protection).
+3. The pill's exit emits `CONTEXT_BACK { contextId }`; the host answers with the aggregate snapshot. The editor never clears focus locally — the host is authoritative.
 
 ---
 
 ## Type Definitions
 
-### Node Hierarchy (shared via `com.db.tws.xsight.flow.core`)
-
-```typescript
-/** A single node in the hierarchy. Children define the tree structure. */
-interface HierarchyNode {
-  id: string;
-  type: string; // domain type: "action", "condition", "trigger", etc.
-  label: string;
-  data: Record<string, unknown>; // domain-specific properties
-  children?: HierarchyNode[]; // child nodes — defines the tree/edge structure
-}
-
-/** Optional configuration the host can send alongside the hierarchy. */
-interface FlowConfig {
-  theme?: string;
-  readOnly?: boolean;
-  toolbar?: ToolbarConfig;
-}
-```
-
 ### FlowData (sent by host via `com.db.tws.xsight.flow.api`)
+
+`FlowData` is a **flat graph** — there is no node tree and no `children`. Display fields are top-level; structured node properties come from the rjsf `form` (the appendix is derived from it).
 
 ```typescript
 interface FlowData {
-  nodes: HierarchyNode[]; // required — the node hierarchy
-  edges?: FlowEdge[]; // optional — override derived edges
+  nodes: FlowNode[]; // required — flat authoring nodes, no positions
+  edges: FlowEdge[]; // required — explicit edges (single-node flow: [])
   viewport?: Viewport; // optional — restore exact viewport
+  mode?: FlowMode; // optional — "read" | "edit" | "submit"
+}
+
+interface FlowNode {
+  id: string;
+  type: string; // renderer type: "regular", "initiation", "subflow", …
+  title: string;
+  status?: string; // "success" | "running" | "failed" drive the ring; other strings render as a label
+  subTitle?: string;
+  description?: string;
+  subflowId?: string; // subflow navigation target (subflow nodes only)
+  form?: NodeForm; // rjsf schema + uiSchema; the appendix derives from it
+  contextDisplay?: ContextDisplay; // declared columns for the execution-context preview
+  actions?: FlowNodeAction[];
 }
 ```
 
-When `edges` or `viewport` are omitted, `com.db.tws.xsight.flow.core` derives them from the node hierarchy.
+### ExecutionState (overlay, via `com.db.tws.xsight.flow.api`)
+
+```typescript
+interface ExecutionState {
+  revision: string; // must echo FlowDocument.revision (standalone messages)
+  nodes: Record<string, NodeExecution>; // snapshot-replace: absent id = cleared
+  focus?: ExecutionFocus; // present while the flow is focused on one context
+}
+
+interface NodeExecution {
+  status?: string; // focused regime: the one context's result at this node
+  counts?: NodeStatusCount[]; // aggregate regime: population breakdown (host-authoritative)
+  preview?: ContextRow[]; // truncated sample rows; only ContextDisplay-declared value keys render
+}
+```
 
 ### Derived State (internal to iframe, via `com.db.tws.xsight.flow.core`)
 
-```typescript
-// Computed by com.db.tws.xsight.flow.core — used when FlowData.edges or FlowData.viewport are not provided
-
-interface DerivedFlowState {
-  nodes: ReactFlowNode[]; // Flattened with computed positions
-  edges: ReactFlowEdge[]; // Derived from parent→child relationships
-  viewport: Viewport; // Auto-fitted to current layout
-}
-
-function deriveFlowState(hierarchy: HierarchyNode[]): DerivedFlowState {
-  const nodes = flattenHierarchy(hierarchy);
-  const edges = deriveEdges(hierarchy);
-  const viewport = computeAutoFitViewport(nodes);
-  return { nodes, edges, viewport };
-}
-```
+Node **positions** and the auto-fit **viewport** are derived inside the iframe (ELK layout over the explicit edges); edges are never derived. The execution overlay is sanitized against the loaded graph (`sanitizeExecutionState`) before it is applied.
 
 ---
 
@@ -315,20 +363,22 @@ import { ThemeProvider } from "com.db.tws.xsight.flow.components";
 
 ## Message Lifecycle
 
-### Host → Iframe (sending data)
+### Host → Iframe (sending a document)
 
 ```
-1. HOST calls useFlow().sendFlowData(data, config)
+1. HOST calls useFlow().sendFlowData(data, config) or sendFlowDocument(document)
    ┌────────────────────────────────────────────────────────────────────┐
    │  FlowProvider posts FlowMessage to iframe:                         │
    │  iframe.contentWindow.postMessage({                                │
    │    type: "FLOW_DATA",                                              │
    │    payload: {                                                      │
    │      data: {                                                       │
-   │        nodes: [{ id: "start", type: "trigger", label: "On Submit",│
-   │          data: { formId: "kyc" }, children: [...] }],              │
+   │        nodes: [{ id: "start", type: "initiation",                  │
+   │                  title: "On Submit" }, ...],                       │
+   │        edges: [{ id: "e1", source: "start", target: "validate" }], │
    │      },                                                            │
-   │      config: { readOnly: false }                                   │
+   │      config: { readOnly: false },                                  │
+   │      revision: "run-42@1"          // enables execution overlays   │
    │    }                                                               │
    │  }, targetOrigin)                                                  │
    └────────────────────────────────────────────────────────────────────┘
@@ -339,18 +389,34 @@ import { ThemeProvider } from "com.db.tws.xsight.flow.components";
    • Emits validated message to EditorProvider callback
 
 3. EditorProvider dispatches to valtio store
-   • Calls syncFromIframe(payload.data) → flowState.hierarchy updated
-   • Applies config if present → editorState updated
+   • Calls syncFromIframe(payload) → sanitizeFlowData → flowState updated
+   • Applies config if present; records revision; applies/clears the
+     execution overlay (the `execution` passenger is atomic with the doc)
+   • Acks with FLOW_DATA_LOADED
 
-4. com.db.tws.xsight.flow.core derives React Flow state (internal)
-   • flattenHierarchy() → React Flow Node[] with computed positions
-   • deriveEdges() → Edge[] from parent→child relationships
+4. com.db.tws.xsight.flow.core derives layout (internal)
+   • applyElkLayout() → positions from the explicit edges
    • computeAutoFitViewport() → auto-fit viewport
    • Result stored in valtio flowState
 
 5. UI renders
    • FlowCanvas renders derived nodes/edges via useInternalFlow()
    • EditorToolbar/Sidebar render based on useEditor()
+```
+
+### Host → Iframe (streaming execution state)
+
+```
+1. HOST calls useFlow().sendExecutionState({ revision, nodes, focus? })
+2. MessageReceiverService validates origin + zod schema (EXECUTION_STATE)
+3. use-editor-receiver routes it to syncExecutionState() — NOT setLastMessage:
+   • ticks are coalesced to one application per animation frame
+   • no FLOW_DATA_LOADED ack (that event marks document loads)
+4. sanitizeExecutionState() drops unknown nodeIds, malformed counts/rows,
+   unknown traversed edges — one console.warn summary, valid parts survive
+5. applyExecutionState() gates (revision echo, superseded-focus) and applies
+   snapshot-replace with per-node reference reuse → the canvas repaints
+   O(changed nodes); layout and flowState never move
 ```
 
 ### Iframe → Host (sending events)
@@ -407,37 +473,7 @@ This allows development against a locally running editor app while production de
 
 ---
 
-## Edge Derivation Example
-
-```typescript
-// com.db.tws.xsight.flow.core — internal transformation
-
-function deriveEdges(hierarchy: HierarchyNode[]): ReactFlowEdge[] {
-  const edges: ReactFlowEdge[] = [];
-
-  function walk(nodes: HierarchyNode[], parentId?: string) {
-    for (const node of nodes) {
-      if (parentId) {
-        edges.push({
-          id: `${parentId}->${node.id}`,
-          source: parentId,
-          target: node.id,
-        });
-      }
-      if (node.children?.length) {
-        walk(node.children, node.id);
-      }
-    }
-  }
-
-  walk(hierarchy);
-  return edges;
-}
-```
-
----
-
-## Example: Host Sends Data, Receives Events
+## Example: Host Sends Data, Streams Execution, Receives Events
 
 ```typescript
 // Host application using com.db.tws.xsight.flow.client
@@ -453,49 +489,51 @@ function HostApp() {
 }
 
 function Controls() {
-  const { sendFlowData, lastEvent, isReady } = useFlow();
+  const { sendFlowDocument, sendExecutionState, lastEvent, isReady } = useFlow();
 
-  // Send node hierarchy to editor
+  // Send a flat-graph document; revision enables execution overlays
   const handleLoad = () => {
-    sendFlowData({
-      nodes: [
-        {
-          id: "start",
-          type: "trigger",
-          label: "On Form Submit",
-          data: { formId: "kyc-form" },
-          children: [
-            {
-              id: "validate",
-              type: "action",
-              label: "Validate Identity",
-              data: { service: "id-verification" },
-              children: [
-                { id: "approved", type: "condition", label: "Is Approved?", data: {} },
-                { id: "rejected", type: "action", label: "Flag for Review", data: {} },
-              ],
-            },
-          ],
-        },
-      ],
+    sendFlowDocument({
+      data: {
+        nodes: [
+          { id: "start", type: "initiation", title: "On Form Submit" },
+          { id: "validate", type: "regular", title: "Validate Identity" },
+          { id: "review", type: "regular", title: "Flag for Review" },
+        ],
+        edges: [
+          { id: "e-start-validate", source: "start", target: "validate" },
+          { id: "e-validate-review", source: "validate", target: "review", label: "flagged" },
+        ],
+      },
+      revision: "run-42@1",
     });
   };
 
-  // React to events from editor
+  // React to events from editor — FlowEvent is a distributive union,
+  // so narrowing on `type` types the payload with no casts.
   useEffect(() => {
     if (!lastEvent) return;
     switch (lastEvent.type) {
       case "NODE_SELECTED":
         console.log("User selected:", lastEvent.payload.nodeId);
         break;
-      case "FLOW_UPDATED":
-        console.log("Hierarchy changed:", lastEvent.payload.nodes);
+      case "CONTEXT_SELECTED":
+        // Answer with a focused snapshot for that context
+        sendExecutionState({
+          revision: "run-42@1",
+          nodes: { start: { status: "success" }, validate: { status: "failed" } },
+          focus: {
+            contextId: lastEvent.payload.contextId,
+            label: "Payment #4711",
+            traversedEdgeIds: ["e-start-validate"],
+          },
+        });
         break;
       case "FLOW_ERROR":
         console.error("Editor error:", lastEvent.payload.message);
         break;
     }
-  }, [lastEvent]);
+  }, [lastEvent, sendExecutionState]);
 
   return (
     <button onClick={handleLoad} disabled={!isReady}>

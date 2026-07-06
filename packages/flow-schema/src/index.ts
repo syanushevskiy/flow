@@ -1,1 +1,1 @@
-export { flowDocumentSchema, flowDataSchema } from "./flow-document.schema";
+export { flowDocumentSchema, flowDataSchema, executionStateSchema } from "./flow-document.schema";

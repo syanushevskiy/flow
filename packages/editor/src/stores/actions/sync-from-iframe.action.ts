@@ -1,7 +1,8 @@
-import type { FlowMessage } from "com.db.tws.xsight.flow.api";
-import { sanitizeFlowData } from "com.db.tws.xsight.flow.core";
+import type { FlowDataMessage } from "com.db.tws.xsight.flow.api";
+import { sanitizeExecutionState, sanitizeFlowData } from "com.db.tws.xsight.flow.core";
 import { NODE_TYPE_NAMES } from "com.db.tws.xsight.flow.components";
 import { setFlowData, setFlowParent } from "../flow.store";
+import { applyExecutionState, clearExecution, setExecutionDocRevision } from "../execution.store";
 import { setMode, setToolbarConfig } from "../tool.store";
 import { setCometAnimation, setDarkMode, setRingType } from "../ui-prefs.store";
 import { setDirection, setEdgeRouting } from "../layout.store";
@@ -21,7 +22,36 @@ import { flowEvents } from "../flow-events";
  * or the host's documented default, or the editor's built-in default —
  * regardless of what the user had set in a previous session.
  */
-export function syncFromIframe(message: FlowMessage) {
+/**
+ * Fingerprint of the last applied document, MINUS its `execution`
+ * passenger. When two consecutive FLOW_DATA pushes differ only in
+ * `execution`, the host is ticking through the document channel — full
+ * re-layout and canvas blink per tick, exactly what EXECUTION_STATE
+ * exists to avoid. We warn instead of optimising it away: the re-layout
+ * is the contract of FLOW_DATA; the fix belongs host-side.
+ */
+let lastDocumentFingerprint: string | null = null;
+
+/** Test hook: clears cross-load module state. */
+export function resetSyncFromIframe(): void {
+  lastDocumentFingerprint = null;
+}
+
+export function syncFromIframe(message: FlowDataMessage) {
+  const { execution, ...document } = message.payload;
+  const documentFingerprint = JSON.stringify(document);
+  if (
+    execution !== undefined &&
+    lastDocumentFingerprint !== null &&
+    documentFingerprint === lastDocumentFingerprint
+  ) {
+    console.warn(
+      "[Flow] FLOW_DATA re-push identical to the loaded document except `execution`. " +
+        "Send EXECUTION_STATE for ticks — document pushes re-run layout and blink the canvas.",
+    );
+  }
+  lastDocumentFingerprint = documentFingerprint;
+
   // Clean the incoming payload: empty/unknown node types → "regular", and
   // drop edges missing a source/target (with a console summary). Dangling
   // edges (referencing a missing node) are pruned later by `setFlowData`.
@@ -31,6 +61,23 @@ export function syncFromIframe(message: FlowMessage) {
   // (no pre-layout flash → jump). Reopened in `useLayoutEngine.runLayout`.
   setLayoutReady(false);
   setFlowData(data);
+
+  // Execution overlay: a new document NEVER inherits the previous overlay
+  // (nodeIds collide across documents — subflow navigation would paint the
+  // wrong graph). The `execution` passenger, when present, is applied
+  // atomically with its own document and therefore skips the revision gate.
+  setExecutionDocRevision(message.payload.revision ?? null);
+  clearExecution();
+  if (execution !== undefined) {
+    applyExecutionState(
+      sanitizeExecutionState(
+        execution,
+        data.nodes.map((node) => node.id),
+        data.edges.map((edge) => edge.id),
+      ),
+      { fromPassenger: true },
+    );
+  }
 
   setMode(data.mode ?? "read");
 

@@ -51,6 +51,12 @@ class GoldenFixtureTest {
                                 }
                             },
                         ),
+                        contextDisplay = ContextDisplay(
+                            columns = listOf(
+                                ContextDisplayColumn(key = "amount", label = "Amount", pick = ContextPick.FIRST),
+                                ContextDisplayColumn(key = "iban"),
+                            ),
+                        ),
                     ),
                     FlowNode(id = "child", type = "regular", title = "Child"),
                 ),
@@ -58,6 +64,7 @@ class GoldenFixtureTest {
                 mode = FlowMode.EDIT,
             ),
             config = FlowConfig(darkMode = true, ringType = RingType.OUTER),
+            revision = "rev-1",
         )
 
         val emitted = json.parseToJsonElement(json.encodeToString(FlowDocument.serializer(), document))
@@ -65,5 +72,46 @@ class GoldenFixtureTest {
             File("test-fixtures/flow-document.golden.json").readText(),
         )
         assertEquals(golden, emitted, "Kotlin output diverged from the golden fixture")
+    }
+
+    @Test
+    fun `kotlin emits the execution-state golden fixture`() {
+        val state = ExecutionState(
+            revision = "rev-1",
+            nodes = mapOf(
+                "root" to NodeExecution(status = FlowNodeStatus.SUCCESS),
+                "child" to NodeExecution(
+                    status = FlowNodeStatus.FAILED,
+                    counts = listOf(
+                        NodeStatusCount(status = FlowNodeStatus.SUCCESS, count = 10),
+                        NodeStatusCount(status = FlowNodeStatus.FAILED, count = 5),
+                        NodeStatusCount(status = FlowNodeStatus.RUNNING, count = 3),
+                    ),
+                    preview = listOf(
+                        ContextRow(
+                            contextId = "p-1",
+                            label = "Payment #1",
+                            status = FlowNodeStatus.FAILED,
+                            values = mapOf(
+                                "amount" to "10.00",
+                                "iban" to "DE89370400440532013000",
+                            ),
+                        ),
+                        ContextRow(contextId = "p-2", status = FlowNodeStatus.RUNNING),
+                    ),
+                ),
+            ),
+            focus = ExecutionFocus(
+                contextId = "p-1",
+                label = "Payment #1",
+                traversedEdgeIds = listOf("root-child"),
+            ),
+        )
+
+        val emitted = json.parseToJsonElement(json.encodeToString(ExecutionState.serializer(), state))
+        val golden = json.parseToJsonElement(
+            File("test-fixtures/execution-state.golden.json").readText(),
+        )
+        assertEquals(golden, emitted, "Kotlin output diverged from the execution-state golden fixture")
     }
 }
