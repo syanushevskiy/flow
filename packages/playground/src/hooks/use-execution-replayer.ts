@@ -23,14 +23,19 @@ const NO_FRAMES: readonly ExecutionState[] = [];
  * — snapshot-replace semantics clear every badge, no special protocol.
  *
  * It also plays the host's role in the focus round-trip:
- *  - `CONTEXT_SELECTED` → sends the timeline's focused frame for that
- *    contextId (if the example scripted one).
+ *  - `CONTEXT_SELECTED` → sends the example's scripted `focusFrames`
+ *    entry for that contextId — ANY context with a scripted journey is
+ *    enterable. Sending a focus frame never advances the timeline; the
+ *    aggregate position is kept so "back" restores exactly where the
+ *    run was (falls back to focus frames living in the timeline for
+ *    examples that predate `focusFrames`).
  *  - `CONTEXT_BACK` → re-sends the latest aggregate (focus-less) frame
  *    at or before the current position.
  */
 export function useExecutionReplayer(example: FlowDataExample | null) {
   const { sendExecutionState, lastEvent } = useFlow();
   const frames = example?.executionFrames ?? NO_FRAMES;
+  const focusFrames = example?.focusFrames ?? NO_FRAMES;
   const revision = example?.revision;
 
   /** Index of the last frame sent; -1 = nothing sent yet. */
@@ -90,10 +95,14 @@ export function useExecutionReplayer(example: FlowDataExample | null) {
     if (lastEvent.type === "CONTEXT_SELECTED") {
       // FlowEvent is a distributive union — the type check narrowed payload.
       const { contextId } = lastEvent.payload;
-      const focusedIndex = frames.findIndex((frame) => frame.focus?.contextId === contextId);
-      if (focusedIndex >= 0) {
+      const focused =
+        focusFrames.find((frame) => frame.focus?.contextId === contextId) ??
+        frames.find((frame) => frame.focus?.contextId === contextId);
+      if (focused) {
         setPlaying(false);
-        sendFrame(focusedIndex);
+        // Deliberately NOT sendFrame: the focus detour must not move the
+        // aggregate timeline position that CONTEXT_BACK restores.
+        sendExecutionState(focused);
       }
     } else if (lastEvent.type === "CONTEXT_BACK") {
       const start = Math.min(frameIndex >= 0 ? frameIndex : frames.length - 1, frames.length - 1);
@@ -104,7 +113,7 @@ export function useExecutionReplayer(example: FlowDataExample | null) {
         }
       }
     }
-  }, [lastEvent, frames, frameIndex, sendFrame]);
+  }, [lastEvent, frames, focusFrames, frameIndex, sendFrame, sendExecutionState]);
 
   return {
     /** Whether the current example ships a replayable timeline. */

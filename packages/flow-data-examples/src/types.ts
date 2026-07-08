@@ -30,6 +30,14 @@ interface ExecutionTimelineFields {
    * `revision` echoes the example's `revision`.
    */
   executionFrames: ExecutionState[];
+  /**
+   * Scripted answers to `CONTEXT_SELECTED`, one focused snapshot per
+   * selectable context (`focus.contextId` is the lookup key). Kept apart
+   * from {@link executionFrames} so Play/Step walk only the aggregate
+   * story — focus frames are sent on demand, when the user clicks a
+   * context row, and never advance the timeline.
+   */
+  focusFrames?: ExecutionState[];
 }
 
 export type FlowDataExample =

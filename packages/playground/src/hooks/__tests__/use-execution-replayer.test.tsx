@@ -17,9 +17,16 @@ const frame = (partial: Partial<ExecutionState>): ExecutionState => ({
 const FRAMES: ExecutionState[] = [
   frame({ nodes: { split: { counts: [{ status: "running", count: 3 }] } } }),
   frame({ nodes: { split: { counts: [{ status: "success", count: 3 }] } } }),
+];
+
+const FOCUS_FRAMES: ExecutionState[] = [
   frame({
     nodes: { split: { status: "success" } },
     focus: { contextId: "p-2", label: "Payment #2", traversedEdgeIds: [] },
+  }),
+  frame({
+    nodes: { split: { status: "running" } },
+    focus: { contextId: "p-3", label: "Payment #3", traversedEdgeIds: [] },
   }),
 ];
 
@@ -29,6 +36,7 @@ const EXAMPLE: FlowDataExample = {
   data: { nodes: [], edges: [] },
   revision: REVISION,
   executionFrames: FRAMES,
+  focusFrames: FOCUS_FRAMES,
 };
 
 function makeWrapper(lastEvent: FlowEvent | null = null) {
@@ -98,9 +106,8 @@ describe("useExecutionReplayer", () => {
       act(() => result.current.onPlayPause());
       act(() => void vi.advanceTimersByTime(1500));
       act(() => void vi.advanceTimersByTime(1500));
-      act(() => void vi.advanceTimersByTime(1500));
 
-      expect(sendExecutionState).toHaveBeenCalledTimes(3);
+      expect(sendExecutionState).toHaveBeenCalledTimes(2);
       expect(result.current.playing).toBe(false);
       expect(result.current.atEnd).toBe(true);
     } finally {
@@ -108,14 +115,29 @@ describe("useExecutionReplayer", () => {
     }
   });
 
-  it("CONTEXT_SELECTED answers with the scripted focused frame", () => {
-    const { Wrapper, sendExecutionState } = makeWrapper({
+  it("CONTEXT_SELECTED answers with the matching focusFrames entry — any context is enterable", () => {
+    for (const [contextId, expected] of [
+      ["p-2", FOCUS_FRAMES[0]],
+      ["p-3", FOCUS_FRAMES[1]],
+    ] as const) {
+      const { Wrapper, sendExecutionState } = makeWrapper({
+        type: "CONTEXT_SELECTED",
+        payload: { nodeId: "split", contextId },
+      } satisfies FlowEvent);
+      renderHook(() => useExecutionReplayer(EXAMPLE), { wrapper: Wrapper });
+
+      expect(sendExecutionState).toHaveBeenCalledWith(expected);
+    }
+  });
+
+  it("a focus detour never advances the aggregate timeline position", () => {
+    const { Wrapper } = makeWrapper({
       type: "CONTEXT_SELECTED",
       payload: { nodeId: "split", contextId: "p-2" },
     } satisfies FlowEvent);
-    renderHook(() => useExecutionReplayer(EXAMPLE), { wrapper: Wrapper });
+    const { result } = renderHook(() => useExecutionReplayer(EXAMPLE), { wrapper: Wrapper });
 
-    expect(sendExecutionState).toHaveBeenCalledWith(FRAMES[2]);
+    expect(result.current.frameIndex).toBe(-1);
   });
 
   it("CONTEXT_BACK answers with the latest aggregate frame", () => {
@@ -125,7 +147,6 @@ describe("useExecutionReplayer", () => {
     } satisfies FlowEvent);
     renderHook(() => useExecutionReplayer(EXAMPLE), { wrapper: Wrapper });
 
-    // Latest focus-less frame is FRAMES[1].
     expect(sendExecutionState).toHaveBeenCalledWith(FRAMES[1]);
   });
 });
