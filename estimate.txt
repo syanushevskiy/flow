@@ -1,0 +1,148 @@
+================================================================================
+  ESTIMATE: BUILDING THE FLOW EDITOR WITHOUT AI ASSISTANCE
+  Prepared: 2026-07-06 · Basis: full-codebase analysis at commit 5dc7641+
+================================================================================
+
+WHAT THIS PROJECT IS
+--------------------------------------------------------------------------------
+An embeddable, host-driven flow-diagram editor/monitor (React 19, TypeScript),
+delivered as a pnpm monorepo of 10 packages:
+
+  api                 Wire contract (TS) — nodes/edges/documents/messages/events
+  api/kotlin          Mirrored Kotlin contract + golden-fixture round-trip tests
+  core                Pure transformations: ELK layout, sanitizers, derivations
+  components          Design system + node/edge renderers, rings, animations
+  editor              The iframe app: valtio stores, undo/redo, RJSF properties,
+                      layout engine hooks, message receiver, execution overlay
+  client              Host-side SDK (FlowProvider/useFlow, postMessage senders)
+  flow-schema         Zod schemas (single source of truth for both transports)
+  flow-fetch          HTTP fetcher with typed error taxonomy
+  flow-data-examples  15 curated demo/fixture flows incl. scripted exec timelines
+  playground          Host harness: example sender, server loader, exec replayer
+  valtio-logger       Custom store-logging plugin package
+
+MEASURED SIZE (excluding node_modules, dist, generated)
+--------------------------------------------------------------------------------
+  Production TypeScript (src, excl. tests/stories)   ~15,500 LOC
+  Unit/component tests (vitest, 102 files, 1,060 tests) ~12,100 LOC
+  E2E (playwright-bdd: features + steps + helpers)    ~3,100 LOC (35 files)
+  Kotlin contract mirror                                 ~760 LOC
+  CSS (design tokens, keyframes)                         ~190 LOC
+  Documentation (architecture, guidelines, a11y,
+    security, testing, react-best-practices, diagrams) ~13,000 lines
+  ------------------------------------------------------------------
+  Engineering artifacts total                         ~31,500 LOC + docs
+
+WHY THIS IS NOT AN "AVERAGE" 31K-LOC FRONTEND
+--------------------------------------------------------------------------------
+Several subsystems are disproportionately expensive per line — the kind of code
+where a day produces 40 lines that took 5 failed approaches:
+
+  • Graph layout pipeline: ELK integration with port-side math, ring-bounds
+    bbox inflation, appendix pre-reservation ("Option D" policy), overhang-as-
+    margin tricks to keep ports on body edges, collision prevention. This is
+    iterate-measure-eyeball work; the pixel-estimation utilities alone encode
+    dozens of empirically tuned constants.
+  • Animation engineering: a WAAPI comet system with progress-wave derivation
+    from graph structure, SMIL-history, dash loops, and one-shot status
+    transitions with reduced-motion and settled-DOM guarantees.
+  • Cross-iframe protocol: a versioned two-command message contract
+    (FLOW_DATA / EXECUTION_STATE) with revision-echo gating, snapshot-replace
+    semantics, rAF coalescing, focus-echo races, sanitize-and-warn ingestion —
+    the failure modes here were found through adversarial design review, and
+    without that each would typically be found in production instead.
+  • Dual-language contract: every wire change lands in TS + zod + Kotlin +
+    golden fixtures simultaneously.
+  • Testing discipline: 1,060 tests incl. reference-identity "no-relayout"
+    assertions, race matrices, declaration-gate doctrine tests, plus a BDD E2E
+    suite with its own stability engineering (doc/bdd-stability.md exists for
+    a reason).
+
+BOTTOM-UP ESTIMATE (senior-level engineers, no AI, includes design/test/review)
+--------------------------------------------------------------------------------
+  #  Subsystem                                              Effort (person-weeks)
+  1  Monorepo foundations: build (tsup), vitest infra,
+     Tailwind v4 design system, base UI kit                          3–4
+  2  Node/edge renderers: 10 node types, status rings +
+     geometry contract, comet/wave animation system,
+     edge components with ELK-routed paths, labels                   6–8
+  3  Layout pipeline: ELK, ports, ring bounds, appendix
+     pre-reservation, spacing/direction controls,
+     collision prevention, viewport fitting                          6–8
+  4  Editor shell: valtio stores + actions, undo/redo
+     history, edit mode, RJSF properties panel, selection,
+     node search, toolbar, dark mode, iris transitions               6–8
+  5  Cross-iframe protocol + client SDK: messages, events,
+     zod validation, sanitizers, subflow navigation,
+     host round-trips                                                4–5
+  6  Execution-contexts overlay (multi-context statuses,
+     count chips, preview, focus journeys, gated overlay
+     store, replayer, status-change animation)                       4–6
+  7  Kotlin contract mirror + golden fixtures                        1–2
+  8  E2E/BDD infrastructure + 35 feature/step files +
+     stability hardening                                             4–6
+  9  Documentation corpus (architecture, cross-iframe,
+     a11y, security, testing, best-practices, diagrams)              3–4
+ 10  Playground harness, flow-fetch, 15 example flows,
+     valtio-logger                                                   3–4
+  ------------------------------------------------------------------
+     Subtotal (midpoints)                                          ~46 weeks
+     + Integration risk, rework, code review cycles,
+       cross-cutting refactors (observed in history:
+       two breaking contract reworks), ~25–30%                    ~12 weeks
+  ==================================================================
+     TOTAL                                              ~55–60 person-weeks
+                                                        ≈ 13–15 person-months
+
+SCENARIOS (calendar time)
+--------------------------------------------------------------------------------
+  Solo senior engineer                    ~13–15 months
+  Two senior engineers                     ~7–8 months   (low comm overhead)
+  Team of 3 (lead + 2 mid/senior) + QA     ~5–6 months   (+coordination tax;
+                                            QA absorbs the E2E/BDD track)
+
+  Floor estimate: even a very strong 3-person team that has built a graph
+  editor before is unlikely to go under ~4 months for this scope with this
+  test/doc discipline; the layout and protocol subsystems do not parallelize
+  well and sit on the critical path.
+
+COMPARISON WITH THE ACTUAL (AI-ASSISTED) TIMELINE
+--------------------------------------------------------------------------------
+  Git history: 2026-04-01 → 2026-07-05, 92 commits ≈ 3.2 calendar months,
+  effectively a single human orchestrating AI agents (design panels,
+  parallel implementation lanes, adversarial review rounds).
+
+  Taking the solo-without-AI scenario (~13–15 months) against ~3.2 months of
+  AI-assisted calendar time suggests roughly a 4–5x wall-clock acceleration —
+  and that understates it if the human time was part-time. A concrete data
+  point from this repo: the entire execution-contexts feature (wire contract
+  in two languages, sanitizer, gated overlay store, chip/preview/focus UI,
+  replayer, animation system, ~200 new tests, and two full review passes)
+  went from first design discussion to fully verified in roughly two working
+  days — estimated above at 4–6 weeks unassisted.
+
+ASSUMPTIONS & CAVEATS
+--------------------------------------------------------------------------------
+  • "Senior-level" assumed throughout; add 30–50% for a mixed-seniority team
+    unfamiliar with graph layout or iframe messaging.
+  • Estimate covers reaching the CURRENT state: same feature set, same test
+    coverage (1,060 unit + BDD E2E), same documentation depth. Teams commonly
+    cut tests/docs under pressure — that would shrink the number but deliver
+    a different (worse) artifact.
+  • Requirements churn is included only at the observed level (two breaking
+    contract reworks); a less decisive product owner adds calendar time.
+  • Not included: JDK-21 CI setup for Kotlin verification, production
+    hardening beyond what exists (telemetry, i18n, browser matrix), and
+    ongoing maintenance.
+  • Classic parametric models sanity-check the ceiling: basic COCOMO on
+    ~31.5 KSLOC yields ~90 person-months — modern frameworks, tooling, and a
+    single empowered decision-maker justify the large discount to ~14, but
+    the true unassisted number for a typical enterprise team likely lands
+    between these bounds (~15–25 person-months).
+
+BOTTOM LINE
+--------------------------------------------------------------------------------
+  Without AI: ≈ 13–15 person-months of senior engineering — roughly
+  5–6 calendar months for a well-run team of three, or well over a year solo.
+  The same scope was reached in ~3 months of AI-orchestrated part-time work.
+================================================================================
