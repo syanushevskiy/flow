@@ -5,7 +5,11 @@ import { STATUS_TAGS, type RingStatus } from "./status-ring";
 
 /** Variants for the inline status tag displayed on nodes with a ring status. */
 export const statusTagVariants = cva(
-  "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset",
+  // `transition-colors` eases the label's colour on a status flip
+  // (e.g. Attempted→Failed) rather than snapping; instant under reduced
+  // motion. The one-shot failure *flash* lives on the ring, not here — the
+  // tag stays a calm colour fade so a failure isn't emphasised twice.
+  "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset transition-colors motion-reduce:transition-none",
   {
     variants: {
       status: {

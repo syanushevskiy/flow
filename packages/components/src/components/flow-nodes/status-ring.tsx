@@ -3,6 +3,7 @@ import type { RingStatus, RingType, RingWaveData } from "com.db.tws.xsight.flow.
 import { CometSvg } from "./comet-svg";
 import { useFlowRenderPrefs } from "../flow-render-prefs-context";
 import { NODE_WIDTH } from "./node-constants";
+import { cn } from "../../lib/cn";
 
 /**
  * Re-exported so callers that historically imported `RingStatus` /
@@ -52,10 +53,31 @@ export interface StatusRingProps {
   ringWave?: RingWaveData;
   /** Ring placement variant (default `"outer"`). */
   variant?: RingType;
+  /**
+   * When `true`, fade the whole ring IN — the node just obtained a status on
+   * a live tick (the ring appeared where there was none). A status arriving
+   * from nothing has no colour to ease from, so this entrance is what makes
+   * it legible. Parent gates it to real acquisitions (never first paint).
+   */
+  appeared?: boolean;
+  /**
+   * When `true`, play a one-shot red attention pulse — the ring ENTERED a
+   * failed state (a new failure, the operator flinch). Rendered once per
+   * transition (keyed by `status`). Both this and {@link appeared} gate on
+   * the `cometAnimation` pref + `prefers-reduced-motion`.
+   */
+  flash?: boolean;
 }
 
 /** Animated SVG ring rendered around a flow node to indicate status. */
-export function StatusRing({ status, height, ringWave, variant = "outer" }: StatusRingProps) {
+export function StatusRing({
+  status,
+  height,
+  ringWave,
+  variant = "outer",
+  appeared = false,
+  flash = false,
+}: StatusRingProps) {
   const { cometAnimation } = useFlowRenderPrefs();
   const color = RING_COLORS[status];
   const isInset = variant === "inset";
@@ -99,11 +121,43 @@ export function StatusRing({ status, height, ringWave, variant = "outer" }: Stat
     <svg
       data-status-ring
       data-ring-variant={variant}
-      className="absolute pointer-events-none"
+      className={cn(
+        "absolute pointer-events-none",
+        // The ring fades in on the tick it first appears — instant under
+        // reduced motion and suppressed on large flows (comet off).
+        appeared &&
+          cometAnimation &&
+          "animate-[ringAppear_400ms_ease-out] motion-reduce:animate-none",
+      )}
       style={{ top: -offset, left: -offset, width: svgW, height: svgH }}
     >
-      {/* Solid base ring — always visible, edge flows into this */}
-      <rect {...rectProps} stroke={color} strokeWidth={RING_STROKE} />
+      {/* Solid base ring — always visible, edge flows into this. The stroke
+          colour eases over 320ms so a status flip (e.g. running→failed)
+          reads as a change rather than a snap; instant under reduced motion. */}
+      <rect
+        {...rectProps}
+        stroke={color}
+        strokeWidth={RING_STROKE}
+        className="[transition:stroke_320ms_ease] motion-reduce:transition-none"
+      />
+      {/* One-shot attention pulse — a same-geometry opacity fade (no growth
+          → never clipped on inset rings). Keyed by `status` so it replays on
+          each distinct transition (appear, then e.g. success→failed) but not
+          on unrelated re-renders; hidden entirely under reduced motion and
+          when perpetual animation is suppressed (large flows). `forwards`
+          holds the final (opacity 0) keyframe: `flash` stays true while the
+          node holds `failed`, so the rect stays mounted — without it the
+          fade would revert to full opacity and leave a thick stroke behind. */}
+      {flash && cometAnimation && (
+        <rect
+          key={status}
+          {...rectProps}
+          data-ring-flash
+          stroke={color}
+          strokeWidth={RING_STROKE + 2}
+          className="animate-[ringFlash_600ms_ease-out_forwards] motion-reduce:hidden"
+        />
+      )}
       {/* Wave overlay — only for running, travels on top of the solid ring */}
       {status === "running" && cometAnimation && (
         <rect

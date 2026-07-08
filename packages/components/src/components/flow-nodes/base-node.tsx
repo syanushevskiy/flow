@@ -20,6 +20,7 @@ import { composeRefs } from "../../lib/compose-refs";
 import { cn } from "../../lib/cn";
 import { useBaseNode } from "./hooks/use-base-node";
 import { useExecutionOverlay } from "./hooks/use-execution-overlay";
+import { useStatusTransition } from "./hooks/use-status-transition";
 
 export type { RingStatus, RingType, RingWaveData } from "./status-ring";
 
@@ -182,6 +183,25 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       ringType: effectiveRingType,
     });
 
+    // Ring animation on a live tick. `changed` is sticky and false on first
+    // paint (see the hook), so a flow that loads with statuses already set
+    // never animates; only real transitions after mount do.
+    //  - `ringAppeared`: the node OBTAINED a status (ring appears where there
+    //    was none) — fade it in, the "statuses just updated" reveal.
+    //  - `flashRing`: the ring ENTERED failed — a red attention pulse.
+    // A routine status→status change (e.g. running→success) is neither, so
+    // it stays a calm colour fade.
+    const ringTransition = useStatusTransition(effectiveRingStatus);
+    const ringAppeared = ringTransition.changed && ringTransition.previous === undefined;
+    const flashRing = ringTransition.changed && effectiveRingStatus === "failed";
+    // Same appeared-vs-cold-load distinction for the chip. The chip itself
+    // mounts only once counts exist, so it can't tell a cold load of an
+    // in-progress run from a live acquisition — BaseNode is always mounted
+    // and can. Tracks presence (boolean), not content: count *changes* are
+    // the chip's own per-segment concern.
+    const chipPresence = useStatusTransition(contextCounts !== null);
+    const chipAppeared = chipPresence.changed && contextCounts !== null;
+
     return (
       <NodePrimitive
         ref={composeRefs(ref, innerRef)}
@@ -214,6 +234,8 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
             height={nodeHeight}
             ringWave={ringWave}
             variant={resolvedRingType}
+            appeared={ringAppeared}
+            flash={flashRing}
           />
         )}
 
@@ -257,6 +279,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
             <NodeContextChip
               ref={chipRef}
               counts={contextCounts}
+              appeared={chipAppeared}
               expanded={contextPreviewOpen}
               onToggle={togglePreview}
             />

@@ -2,6 +2,8 @@ import { forwardRef } from "react";
 import type { NodeStatusCount } from "com.db.tws.xsight.flow.api";
 import { cn } from "../../lib/cn";
 import { formatContextCount, orderStatusCounts, summarizeStatusCounts } from "./node-context.utils";
+import { useFlowRenderPrefs } from "../flow-render-prefs-context";
+import { useChangedCounts } from "./hooks/use-status-transition";
 
 /**
  * Per-status text emphasis inside the chip. Failures are the loudest —
@@ -16,6 +18,15 @@ const SEGMENT_CLASSES: Record<string, string> = {
 
 export interface NodeContextChipProps {
   counts: readonly NodeStatusCount[];
+  /**
+   * `true` when this chip appeared on a LIVE tick (the node obtained
+   * contexts after mount) — every segment flashes in. `false` (default)
+   * when the chip is part of a cold load of an in-progress run: that's a
+   * state, not an update, and stays calm — same first-paint rule as the
+   * ring. Only an always-mounted parent can tell the two apart, so
+   * `BaseNode` computes this and passes the verdict down.
+   */
+  appeared?: boolean;
   /** Whether the preview this chip controls is currently pinned open. */
   expanded?: boolean;
   onToggle?: () => void;
@@ -29,8 +40,16 @@ export interface NodeContextChipProps {
  * open (never hover-only: untestable, dead on touch).
  */
 export const NodeContextChip = forwardRef<HTMLButtonElement, NodeContextChipProps>(
-  ({ counts, expanded = false, onToggle, className }, ref) => {
+  ({ counts, appeared = false, expanded = false, onToggle, className }, ref) => {
     const segments = orderStatusCounts(counts).filter((entry) => entry.count > 0);
+    // Which segments' counts moved on this tick (all present statuses when
+    // the chip APPEARED on a live tick — see the `appeared` prop). Fed the
+    // sorted, filtered `segments` rather than raw `counts` so a host
+    // re-sending the same counts in a different order can't masquerade as a
+    // change and flash the whole chip. Flashing is decoration only — the
+    // numbers below are the settled truth, painted synchronously.
+    const changed = useChangedCounts(segments, appeared);
+    const { cometAnimation } = useFlowRenderPrefs();
     return (
       <button
         ref={ref}
@@ -59,17 +78,30 @@ export const NodeContextChip = forwardRef<HTMLButtonElement, NodeContextChipProp
         {segments.length === 0 ? (
           <span className="text-muted-foreground">0 contexts</span>
         ) : (
-          segments.map((entry, i) => (
-            <span key={`${entry.status}-${i}`} className="inline-flex items-center gap-1">
-              {i > 0 && <span className="text-muted-foreground/60">·</span>}
-              <span
-                data-status-segment={entry.status}
-                className={SEGMENT_CLASSES[entry.status] ?? "text-muted-foreground"}
-              >
-                {formatContextCount(entry.count)} {entry.status}
+          segments.map((entry, i) => {
+            const flashing = cometAnimation && changed.has(entry.status);
+            return (
+              <span key={entry.status} className="inline-flex items-center gap-1">
+                {i > 0 && <span className="text-muted-foreground/60">·</span>}
+                <span
+                  // Re-key on the value so a changed count remounts and the
+                  // flash replays even across consecutive ticks; an unchanged
+                  // segment keeps its key and never re-animates. The flash
+                  // class is applied only for genuinely changed segments and
+                  // never on first paint (see `useChangedCounts`).
+                  key={`${entry.status}-${entry.count}`}
+                  data-status-segment={entry.status}
+                  className={cn(
+                    "rounded px-0.5",
+                    SEGMENT_CLASSES[entry.status] ?? "text-muted-foreground",
+                    flashing && "animate-[segmentFlash_500ms_ease-out] motion-reduce:animate-none",
+                  )}
+                >
+                  {formatContextCount(entry.count)} {entry.status}
+                </span>
               </span>
-            </span>
-          ))
+            );
+          })
         )}
       </button>
     );
