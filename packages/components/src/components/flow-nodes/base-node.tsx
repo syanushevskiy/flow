@@ -2,7 +2,7 @@ import { forwardRef, type ReactNode } from "react";
 import { NodeToolbar, Position } from "@xyflow/react";
 import { type VariantProps } from "class-variance-authority";
 import type { FlowMode, FlowNodeAction, NodeExecution } from "com.db.tws.xsight.flow.api";
-import { StatusRing, type RingStatus, type RingType, type RingWaveData } from "./status-ring";
+import { StatusRing, type RingStatus, type RingType } from "./status-ring";
 import { NodePrimitive, baseNodeVariants } from "./node-primitive";
 import { NodeFold } from "./node-fold";
 import { NodeHeader } from "./node-header";
@@ -22,7 +22,7 @@ import { useBaseNode } from "./hooks/use-base-node";
 import { useExecutionOverlay } from "./hooks/use-execution-overlay";
 import { useStatusTransition } from "./hooks/use-status-transition";
 
-export type { RingStatus, RingType, RingWaveData } from "./status-ring";
+export type { RingStatus, RingType } from "./status-ring";
 
 export interface BaseNodeProps {
   /** Unique node identifier used for action callbacks. */
@@ -39,8 +39,6 @@ export interface BaseNodeProps {
   showTargetHandle?: boolean;
   /** Enables the coloured status ring around the node. */
   ringStatus?: RingStatus;
-  /** Animated wave data for the status ring (e.g. running progress). */
-  ringWave?: RingWaveData;
   /**
    * Per-instance ring placement override. Optional — when omitted, falls
    * back to the global value provided by `useNodeActions().ringType`
@@ -103,7 +101,6 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
       showSourceHandle = true,
       showTargetHandle = true,
       ringStatus,
-      ringWave,
       ringType,
       title,
       subtitle,
@@ -157,6 +154,7 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
     const {
       innerRef,
       nodeHeight,
+      nodeBorder,
       resolvedMode,
       resolvedRingType,
       handleOffset,
@@ -232,7 +230,8 @@ export const BaseNode = forwardRef<HTMLDivElement, BaseNodeProps>(
           <StatusRing
             status={effectiveRingStatus}
             height={nodeHeight}
-            ringWave={ringWave}
+            border={nodeBorder}
+            nodeId={nodeId}
             variant={resolvedRingType}
             appeared={ringAppeared}
             flash={flashRing}

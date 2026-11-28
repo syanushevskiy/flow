@@ -18,6 +18,6 @@ Feature: Ring-type picker (global override)
     When I select the "Complex Workflow" example from the dropdown
     And I click the "Send" button
     And I choose "outer" in the ring-type picker
-    Then ring SVGs should render outside the node body
+    Then the status rings should stand clear of their nodes
     When I choose "inset" in the ring-type picker
-    Then ring SVGs should render inside the node bounds
+    Then the status rings should lie on the edges of their nodes

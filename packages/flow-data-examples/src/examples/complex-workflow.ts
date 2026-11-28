@@ -1,14 +1,13 @@
 import type { EdgeCondition } from "com.db.tws.xsight.flow.api";
 import type { FlowDataExample } from "../types";
 
-// Progress wave parameters (ringWaveOffset / waveOffset etc.) are NOT
-// authored in this file. The editor derives them at runtime via
-// `deriveProgressWave` in `core` — find every node whose `status` is
-// `"running"`, trace backward to its source, mark the ancestors as
-// "completed" and assign comet timing per slot. The two anchors here
-// are `inventory` (Branch A) and `resolve` (Branch B's subflow node);
-// each gets its own animated path from `trigger` through the routing
-// nodes that precede it.
+// The progress wave's timing is NOT authored in this file. The editor
+// derives it at runtime via `deriveProgressWave` in `core`: from every
+// node that shows a running ring it traces the path back to its source
+// and times one wave along it. Node statuses are never changed by that.
+// The two anchors here are `inventory` (Branch A) and `resolve` (Branch
+// B's subflow node); each gets its own path from `trigger` through the
+// routing nodes that precede it, sharing the stretch they have in common.
 
 export const complexWorkflow: FlowDataExample = {
   name: "Complex Workflow",
@@ -464,7 +463,7 @@ export const complexWorkflow: FlowDataExample = {
       },
     ],
     edges: [
-      // Entry path — edges and ring-bearing nodes form the comet path
+      // Entry path — edges and ring-bearing nodes form the progress wave's path
       // back from each running anchor. Timing is derived by
       // `deriveProgressWave` from the graph structure, not authored.
       { id: "e1", source: "trigger", target: "validate", type: "success" },

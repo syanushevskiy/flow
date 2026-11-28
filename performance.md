@@ -78,6 +78,9 @@ forever. `cometAnimation` does **not** gate this.
 **Fix:** only animate edges on the running path (you already derive `edgeWave`), or gate the
 dash class behind `cometAnimation`; default static edges to a plain `<BaseEdge>`.
 **Severity: High · Effort: S.**
+**Resolved (progress-wave redesign):** every dashed edge type — default, running and failed —
+marches only while the canvas is animating (`useCanvasAnimated`: the `cometAnimation` toggle is
+on and the wave is not `saturated`), and never under `prefers-reduced-motion`.
 
 ### T1.4 — Debounce the spacing slider's re-layout
 
@@ -98,7 +101,8 @@ layout on pause/release, not N. **Severity: High (large flows) · Effort: S.**
 
 ### T2.1 — Memoize node/edge components **and** stabilize the contexts they consume
 
-Not one flow-node/edge component is wrapped in `React.memo` (only `CometSvg` is) —
+Not one flow-node/edge component is wrapped in `React.memo` (only `CometSvg` was — since
+replaced by the memoised `WaveStreak`) —
 `create-flow-node.tsx:76`, `subflow-node.tsx:30`, `animated-edge.tsx:10`,
 `create-status-edge.tsx:26`. **But** `memo` is inert until the context values stop churning:
 
@@ -128,6 +132,10 @@ Not one flow-node/edge component is wrapped in `React.memo` (only `CometSvg` is)
   **Fix:** key the memo on a cheap _topology signature_ (ids + status + edge endpoints), or
   compute the wave once in the layout engine alongside ELK and store it.
   **Severity: High · Effort: M.** _(Alexei #1-2, Vlad #2, Dmitri #7)_
+  **Resolved (progress-wave redesign):** `useProgressWave` still re-derives (cheap), but hands
+  out the previous `ProgressWave` object while the result is unchanged (`isSameProgressWave`),
+  and its inputs read only committed layout (measured heights, ELK routing) — never live
+  positions — so a selection click or a drag tick no longer re-renders the canvas.
 
 ### T2.3 — Move `viewport` off the `flowState` proxy
 
@@ -177,6 +185,13 @@ derive ring height from that data instead of measuring; or only observe when an 
 100 perpetual dasharray repaints even when comets are escape-hatched off.
 **Fix:** only render the ring-wave rect for nodes actually in `nodeWave`. **Severity: Med · Effort: S.**
 _(Katya #4)_
+**Resolved (progress-wave redesign):** past `maxAnimatedPaths` the derived wave is
+`saturated`, and `StatusRing` then holds the running loops still as well — as do the marching
+dashes on edges and the one-shot ring effects. The wave itself is no longer a per-element
+CSS/WAAPI animation: every streak is driven by one shared `requestAnimationFrame` loop, which
+runs only while a streak is mounted and writes to the DOM only for the streaks the swell is
+currently on. Wave timing reaches a ring through context read _in the ring_, so a change to
+the wave re-renders rings, not the nodes around them.
 
 ### T3.3 — Preserve node/edge identity when layout is unchanged
 
@@ -195,6 +210,9 @@ _(Alexei #6)_
 - **`derive-progress-wave.ts:147-177` `isRingBearing`** runs 2 regex `.test()` per predecessor
   visit; precompute a `Map<id, boolean>` once and swap the regexes for `Set` membership.
   **Med · S.** _(Vlad #1)_
+  **Resolved (progress-wave redesign):** `isRingBearing` is gone. The caller hands the
+  derivation each node's ring (`{ id, ring? }`), which it reads from one `Map`; every node is
+  routed once, and each length is looked up once and only for what the wave travels.
 
 ---
 
@@ -202,8 +220,8 @@ _(Alexei #6)_
 
 The `render-once.feature` MutationObserver is the right instinct but it's the **only** perf
 guard and is threshold-free. All of these read existing event-based signals
-(`data-layout-pending`, the render-gate flips, `FLOW_DATA_LOADED`, `data-comet-particle`) — no
-sleeps. Only source change needed is three `performance.mark` calls.
+(`data-layout-pending`, the render-gate flips, `FLOW_DATA_LOADED`, `data-wave-streak` — the
+progress wave's marker since its redesign, formerly `data-comet-particle`) — no sleeps. Only source change needed is three `performance.mark` calls.
 
 1. **ELK duration budget** on the stress test — `performance.mark`/`measure` around
    `elk.layout()` (`elk-layout.ts:251`), assert `< ELK_BUDGET_MS`. **High · M.**
@@ -212,13 +230,16 @@ sleeps. Only source change needed is three `performance.mark` calls.
 3. **Commit-count guard** — extend `render-once.ts`: add a `__geoCommits` counter alongside the
    distinct-transform Set; assert `≤ 2 commits/node`. Catches "same transform written N times,"
    which the current Set can't see. **Cheapest high-value add. High · S.**
-4. **DOM/particle budget** — count `.react-flow__node` and `circle[data-comet-particle]` on the
-   stress test; canary for a `tailCount` or virtualization regression. **Med · S.**
-5. **FPS / long-task budget** during comet animation (PerformanceObserver `longtask` in-iframe,
-   or CDP) — validates the WAAPI "off-main-thread" claim. Run with `cometAnimation` on vs off and
-   assert the delta. **Med · L.**
+4. **DOM budget** — count `.react-flow__node` and `[data-wave-streak]` on the stress test;
+   canary for a virtualization regression. (The wave no longer has particles: each streak is
+   three paths.) **Med · S.**
+5. **FPS / long-task budget** while the progress wave runs (PerformanceObserver `longtask`
+   in-iframe, or CDP). The wave is drawn on the main thread now — one shared
+   `requestAnimationFrame` loop rewriting path outlines — so this is the budget that matters:
+   run with `cometAnimation` on vs off and assert the delta. **Med · L.**
 6. **Heap / detached-node guard** across flow switches (reuse `render-once.feature:24`) —
-   verifies comet `a.cancel()` cleanup; assert node count returns to baseline after each switch.
+   verifies the wave clock drops its listeners (each streak unsubscribes on unmount; the loop
+   stops with the last one); assert node count returns to baseline after each switch.
    **Med · M.**
 7. **Centralize budgets** in `e2e/perf-budgets.ts`; run perf specs as a separate Playwright
    project with **`retries: 0`** + `workers: 1` (CI's `retries: 2` + parallel contexts skew

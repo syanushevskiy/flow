@@ -20,6 +20,27 @@ describe("flowDocumentSchema (negative cases)", () => {
     ).toBe(true);
   });
 
+  describe("config.waveSize", () => {
+    const withWaveSize = (waveSize: unknown) =>
+      flowDocumentSchema.safeParse({
+        data: { nodes: [{ id: "a", type: "regular", title: "A" }], edges: [] },
+        config: { waveSize },
+      }).success;
+
+    it("accepts a size inside the supported range", () => {
+      expect(withWaveSize(1.5)).toBe(true);
+    });
+
+    it("accepts a finite size outside the range — the editor clamps it", () => {
+      expect(withWaveSize(0)).toBe(true);
+      expect(withWaveSize(25)).toBe(true);
+    });
+
+    it.each(["2", null, Number.NaN, Number.POSITIVE_INFINITY, true])("rejects %s", (waveSize) => {
+      expect(withWaveSize(waveSize)).toBe(false);
+    });
+  });
+
   it("rejects data missing the required edges array", () => {
     expect(flowDocumentSchema.safeParse({ data: { nodes: [] } }).success).toBe(false);
   });

@@ -15,7 +15,7 @@ Feature: Node status rings and badges
     And I should see at least 1 node with "Failed" text in the editor
 
   Scenario: Progress wave renders completed status tags
-    When I select the "Progress Wave" example from the dropdown
+    When I select the "Progress Wave (Hierarchy)" example from the dropdown
     And I click the "Send" button
     Then I should see at least 1 node with "Completed" text in the editor
 
@@ -33,6 +33,6 @@ Feature: Node status rings and badges
     And the editor should have 0 status rings
 
   Scenario: Progress wave renders one ring per status node
-    When I select the "Progress Wave" example from the dropdown
+    When I select the "Progress Wave (Hierarchy)" example from the dropdown
     And I click the "Send" button
     Then I should see at least 4 status rings in the editor

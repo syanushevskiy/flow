@@ -4,7 +4,7 @@ import type {
   FixedLayoutNode,
   FlowEdge,
 } from "com.db.tws.xsight.flow.api";
-import { NODE_WIDTH, NODE_HEIGHT } from "../constants/layout";
+import { NODE_WIDTH, NODE_HEIGHT, NODE_SIDE_PORT_OFFSET } from "../constants/layout";
 
 export type LayoutDirection = "horizontal" | "vertical";
 
@@ -226,7 +226,7 @@ export async function applyElkLayout(
       // outer-ring nodes they land on the bbox edge, not inside it, so
       // SPLINES no longer dips the curve through the ring zone.
       const bodyCenterX = offset.x + NODE_WIDTH / 2;
-      const bodyCenterY = offset.y + NODE_HEIGHT / 2;
+      const bodyCenterY = offset.y + NODE_SIDE_PORT_OFFSET;
       const bodyRight = offset.x + NODE_WIDTH;
       const bodyBottom = offset.y + NODE_HEIGHT;
       const portCoords: Record<PortSide, { x: number; y: number }> = {

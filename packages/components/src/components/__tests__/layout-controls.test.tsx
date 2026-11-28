@@ -1,10 +1,23 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { ReactFlowProvider } from "@xyflow/react";
 import type { ReactNode } from "react";
+import { WAVE_SIZE } from "com.db.tws.xsight.flow.core";
 import { LayoutControls, type LayoutControlsProps } from "../layout-controls";
 
 const wrap = (ui: ReactNode) => render(<ReactFlowProvider>{ui}</ReactFlowProvider>);
+
+function userPrefersReducedMotion(): void {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("prefers-reduced-motion"),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }));
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 const baseProps: LayoutControlsProps = {
   direction: "horizontal",
@@ -56,11 +69,17 @@ describe("LayoutControls", () => {
 
   it("renders the node-spacing slider with current value", () => {
     wrap(<LayoutControls {...baseProps} nodeSpacing={120} />);
-    expect(screen.getByLabelText("Node spacing")).toBeInTheDocument();
-    const thumb = screen.getByRole("slider");
+    // The name is on the thumb — the element a screen reader focuses.
+    const thumb = screen.getByRole("slider", { name: "Node spacing" });
     expect(thumb).toHaveAttribute("aria-valuenow", "120");
     expect(thumb).toHaveAttribute("aria-valuemin", "20");
+    expect(thumb).toHaveAttribute("aria-valuetext", "120 pixels");
     expect(screen.getByText("120")).toBeInTheDocument();
+  });
+
+  it("hides the printed value from assistive tech — the thumb already announces it", () => {
+    wrap(<LayoutControls {...baseProps} nodeSpacing={120} />);
+    expect(screen.getByText("120")).toHaveAttribute("aria-hidden", "true");
   });
 
   describe("ring-type dropdown", () => {
@@ -116,23 +135,90 @@ describe("LayoutControls", () => {
     });
   });
 
-  describe("comet-animation toggle", () => {
+  describe("wave-animation toggle", () => {
     it("is hidden when onCometAnimationChange is omitted", () => {
       wrap(<LayoutControls {...baseProps} />);
-      expect(screen.queryByLabelText(/Disable|Enable comet animation/)).not.toBeInTheDocument();
+      expect(screen.queryByLabelText(/(Disable|Enable) wave animation/)).not.toBeInTheDocument();
     });
 
     it("flips its label based on cometAnimation state", () => {
       const { rerender } = wrap(
         <LayoutControls {...baseProps} cometAnimation={true} onCometAnimationChange={() => {}} />,
       );
-      expect(screen.getByLabelText("Disable comet animation")).toBeInTheDocument();
+      expect(screen.getByLabelText("Disable wave animation")).toBeInTheDocument();
       rerender(
         <ReactFlowProvider>
           <LayoutControls {...baseProps} cometAnimation={false} onCometAnimationChange={() => {}} />
         </ReactFlowProvider>,
       );
-      expect(screen.getByLabelText("Enable comet animation")).toBeInTheDocument();
+      expect(screen.getByLabelText("Enable wave animation")).toBeInTheDocument();
+    });
+
+    it("treats the animation as on when no state is given", () => {
+      wrap(<LayoutControls {...baseProps} onCometAnimationChange={() => {}} />);
+      expect(screen.getByLabelText("Disable wave animation")).toBeInTheDocument();
+    });
+
+    it("is marked as paused, and looks it, while a busy canvas holds the animation back", () => {
+      const { unmount } = wrap(
+        <LayoutControls {...baseProps} cometAnimation={true} onCometAnimationChange={() => {}} />,
+      );
+      const litClasses = screen.getByLabelText("Disable wave animation").className;
+      unmount();
+
+      wrap(
+        <LayoutControls
+          {...baseProps}
+          cometAnimation={true}
+          onCometAnimationChange={() => {}}
+          animationPaused
+        />,
+      );
+      const toggle = screen.getByLabelText("Disable wave animation");
+      expect(toggle).toHaveAttribute("data-animation-paused", "busy");
+      // Still "on" for assistive tech — the user's switch has not moved…
+      expect(toggle).toHaveAttribute("aria-pressed", "true");
+      // …but it no longer looks like the lit, animating toggle.
+      expect(toggle.className).not.toBe(litClasses);
+    });
+
+    it("is marked as paused for a user whose system asks for reduced motion", () => {
+      userPrefersReducedMotion();
+      wrap(<LayoutControls {...baseProps} onCometAnimationChange={() => {}} />);
+      expect(screen.getByLabelText("Disable wave animation")).toHaveAttribute(
+        "data-animation-paused",
+        "reduced-motion",
+      );
+    });
+
+    it("names reduced motion as the reason when a busy canvas would pause it too", () => {
+      userPrefersReducedMotion();
+      wrap(<LayoutControls {...baseProps} onCometAnimationChange={() => {}} animationPaused />);
+      expect(screen.getByLabelText("Disable wave animation")).toHaveAttribute(
+        "data-animation-paused",
+        "reduced-motion",
+      );
+    });
+
+    it("is not marked as paused when the user has switched the animation off", () => {
+      wrap(
+        <LayoutControls
+          {...baseProps}
+          cometAnimation={false}
+          onCometAnimationChange={() => {}}
+          animationPaused
+        />,
+      );
+      expect(screen.getByLabelText("Enable wave animation")).not.toHaveAttribute(
+        "data-animation-paused",
+      );
+    });
+
+    it("is not marked as paused while the canvas is animating normally", () => {
+      wrap(<LayoutControls {...baseProps} onCometAnimationChange={() => {}} />);
+      expect(screen.getByLabelText("Disable wave animation")).not.toHaveAttribute(
+        "data-animation-paused",
+      );
     });
 
     it("emits the inverted state on click", () => {
@@ -144,8 +230,113 @@ describe("LayoutControls", () => {
           onCometAnimationChange={onCometAnimationChange}
         />,
       );
-      fireEvent.click(screen.getByLabelText("Disable comet animation"));
+      fireEvent.click(screen.getByLabelText("Disable wave animation"));
       expect(onCometAnimationChange).toHaveBeenCalledWith(false);
+    });
+  });
+
+  describe("wave-size slider", () => {
+    // The name is on the thumb — the element a screen reader focuses.
+    const waveSizeThumb = () => screen.getByRole("slider", { name: "Wave size" });
+
+    it("is hidden when onWaveSizeChange is omitted", () => {
+      wrap(<LayoutControls {...baseProps} waveSize={1.5} />);
+      expect(screen.queryByLabelText("Wave size")).not.toBeInTheDocument();
+    });
+
+    it("shows the current size on the slider and as a percentage", () => {
+      wrap(<LayoutControls {...baseProps} waveSize={1.2} onWaveSizeChange={() => {}} />);
+      expect(waveSizeThumb()).toHaveAttribute("aria-valuenow", "1.2");
+      // Announced as a percentage, not as the bare multiplier.
+      expect(waveSizeThumb()).toHaveAttribute("aria-valuetext", "120%");
+      expect(screen.getByText("120%")).toHaveAttribute("data-slider-readout");
+    });
+
+    it("rests in the middle of its track at the default size, reading 100%", () => {
+      wrap(<LayoutControls {...baseProps} onWaveSizeChange={() => {}} />);
+      const thumb = waveSizeThumb();
+      const at = (name: string) => Number(thumb.getAttribute(name));
+      // As far from the left end as from the right end.
+      expect(at("aria-valuenow") - at("aria-valuemin")).toBeCloseTo(
+        at("aria-valuemax") - at("aria-valuenow"),
+        9,
+      );
+      expect(thumb).toHaveAttribute("aria-valuetext", "100%");
+      // Radix positions the thumb by percentage of the track.
+      expect(thumb.parentElement?.style.left).toContain("50%");
+    });
+
+    it("moves in steps of ten percent", () => {
+      const onWaveSizeChange = vi.fn();
+      wrap(<LayoutControls {...baseProps} waveSize={1} onWaveSizeChange={onWaveSizeChange} />);
+      fireEvent.keyDown(waveSizeThumb(), { key: "ArrowRight" });
+      expect(onWaveSizeChange).toHaveBeenLastCalledWith(1.1);
+    });
+
+    it("spans the supported range in its steps", () => {
+      wrap(<LayoutControls {...baseProps} waveSize={1} onWaveSizeChange={() => {}} />);
+      expect(waveSizeThumb()).toHaveAttribute("aria-valuemin", String(WAVE_SIZE.min));
+      expect(waveSizeThumb()).toHaveAttribute("aria-valuemax", String(WAVE_SIZE.max));
+    });
+
+    it("falls back to the default size when none is given", () => {
+      wrap(<LayoutControls {...baseProps} onWaveSizeChange={() => {}} />);
+      expect(screen.getByText("100%")).toBeInTheDocument();
+    });
+
+    it("emits the new size when the slider is moved", () => {
+      const onWaveSizeChange = vi.fn();
+      wrap(<LayoutControls {...baseProps} waveSize={1} onWaveSizeChange={onWaveSizeChange} />);
+
+      fireEvent.keyDown(waveSizeThumb(), { key: "End" });
+      expect(onWaveSizeChange).toHaveBeenLastCalledWith(WAVE_SIZE.max);
+
+      fireEvent.keyDown(waveSizeThumb(), { key: "Home" });
+      expect(onWaveSizeChange).toHaveBeenLastCalledWith(WAVE_SIZE.min);
+    });
+
+    it("is disabled while the animation is off — there is no wave to size", () => {
+      wrap(
+        <LayoutControls
+          {...baseProps}
+          cometAnimation={false}
+          onCometAnimationChange={() => {}}
+          onWaveSizeChange={() => {}}
+        />,
+      );
+      expect(screen.getByLabelText("Wave size")).toHaveAttribute("data-disabled");
+    });
+
+    it("is enabled while the animation is on, or when the canvas has no animation toggle", () => {
+      const { unmount } = wrap(
+        <LayoutControls
+          {...baseProps}
+          cometAnimation={true}
+          onCometAnimationChange={() => {}}
+          onWaveSizeChange={() => {}}
+        />,
+      );
+      expect(screen.getByLabelText("Wave size")).not.toHaveAttribute("data-disabled");
+      unmount();
+
+      wrap(<LayoutControls {...baseProps} onWaveSizeChange={() => {}} />);
+      expect(screen.getByLabelText("Wave size")).not.toHaveAttribute("data-disabled");
+    });
+
+    it("is disabled with the rest of the toolbar while a layout is running", () => {
+      wrap(<LayoutControls {...baseProps} onWaveSizeChange={() => {}} disabled />);
+      expect(screen.getByLabelText("Wave size")).toHaveAttribute("data-disabled");
+    });
+
+    it("is disabled while a busy canvas holds the animation back", () => {
+      wrap(<LayoutControls {...baseProps} onWaveSizeChange={() => {}} animationPaused />);
+      expect(screen.getByLabelText("Wave size")).toHaveAttribute("data-disabled");
+    });
+
+    it("is disabled for a user whose system asks for reduced motion", () => {
+      userPrefersReducedMotion();
+      wrap(<LayoutControls {...baseProps} onWaveSizeChange={() => {}} />);
+      expect(screen.getByLabelText("Wave size")).toHaveAttribute("data-disabled");
     });
   });
 

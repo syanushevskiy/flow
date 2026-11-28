@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
 import type { FlowMode, RingType } from "com.db.tws.xsight.flow.api";
 import { useNodeActions } from "../node-action-context";
 import { getNodeRingGeometry } from "../node-ring.utils";
+import { useNodeBox } from "./use-node-box";
 import type { RingStatus } from "../status-ring";
 
 export interface UseBaseNodeOptions {
@@ -24,18 +24,8 @@ export function useBaseNode({ nodeId, mode, ringStatus, ringType }: UseBaseNodeO
   const resolvedMode: FlowMode = mode ?? ctx.mode ?? "read";
   const resolvedRingType: RingType = ringType ?? ctx.ringType ?? "outer";
   const ringGeometry = getNodeRingGeometry(ringStatus ? resolvedRingType : null);
-  const innerRef = useRef<HTMLDivElement>(null);
-  const [nodeHeight, setNodeHeight] = useState(100);
-
-  useEffect(() => {
-    const el = innerRef.current;
-    if (!el || !ringStatus) return;
-    const obs = new ResizeObserver(([entry]) => {
-      setNodeHeight(entry.contentRect.height);
-    });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [ringStatus]);
+  // The ring is sized from the body it surrounds; no ring, nothing to measure.
+  const { ref: innerRef, box } = useNodeBox(ringStatus !== undefined);
 
   // Bind context callbacks to this node's id.
   // The wrapper discards extra args (e.g. DOM events) to keep the call signature clean.
@@ -50,7 +40,8 @@ export function useBaseNode({ nodeId, mode, ringStatus, ringType }: UseBaseNodeO
 
   return {
     innerRef,
-    nodeHeight,
+    nodeHeight: box.height,
+    nodeBorder: box.border,
     resolvedMode,
     resolvedRingType,
     handleOffset: ringGeometry.handleOffset,

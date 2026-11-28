@@ -1,12 +1,16 @@
 import type { FlowConfig } from "com.db.tws.xsight.flow.api";
+import { WAVE_SIZE } from "com.db.tws.xsight.flow.core";
 
 /**
  * The fields of {@link FlowConfig} that the editor falls back to when a
- * loaded `FlowDocument` omits them. All four are required at the editor
+ * loaded `FlowDocument` omits them. All of them are required at the editor
  * runtime so we can resolve every preference deterministically.
  */
 export type FlowConfigDefaults = Required<
-  Pick<FlowConfig, "direction" | "edgeRouting" | "ringType" | "darkMode" | "cometAnimation">
+  Pick<
+    FlowConfig,
+    "direction" | "edgeRouting" | "ringType" | "darkMode" | "cometAnimation" | "waveSize"
+  >
 >;
 
 /**
@@ -22,6 +26,7 @@ export const DEFAULT_FLOW_CONFIG: FlowConfigDefaults = Object.freeze({
   ringType: "inset",
   darkMode: false,
   cometAnimation: true,
+  waveSize: WAVE_SIZE.default,
 }) as FlowConfigDefaults;
 
 let activeDefaults: FlowConfigDefaults = DEFAULT_FLOW_CONFIG;

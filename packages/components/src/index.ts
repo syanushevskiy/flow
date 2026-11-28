@@ -62,6 +62,10 @@ export {
   type CometAnimationToggleProps,
 } from "./components/layout-controls/comet-animation-toggle";
 export {
+  WaveSizeSlider,
+  type WaveSizeSliderProps,
+} from "./components/layout-controls/wave-size-slider";
+export {
   Dialog,
   DialogPortal,
   DialogOverlay,
@@ -162,10 +166,13 @@ export {
   computeAppendixHeights,
   computeAppendixBounds,
   APPENDIX_MAX_WIDTH_MULTIPLIER,
+  resolveNodeRing,
   resolveNodeRingType,
   resolveNodeHandleOffset,
   getNodeRingGeometry,
   computeRingBounds,
+  ringWaveLengths,
+  bodyTransitLength,
   createFlowNode,
   toNodeRenderData,
   nodeTypes,
@@ -176,7 +183,7 @@ export type {
   BaseNodeProps,
   RingStatus,
   RingType,
-  RingWaveData,
+  NodeBorder,
   NodeActionCallbacks,
   FlowNodeConfig,
   HandleOrientation,
@@ -191,10 +198,32 @@ export type {
   AppendixBounds,
   RingBoundsArgs,
   RingBounds,
+  NodeRing,
+  RingExecution,
   NodeRingGeometry,
+  ResolveNodeRingArgs,
   SqlToken,
   SqlTokenKind,
 } from "./components/flow-nodes";
 
 // Edge types (React Flow)
-export { AnimatedEdge, SuccessEdge, RunningEdge, FailedEdge, edgeTypes } from "./components/edges";
+export {
+  AnimatedEdge,
+  SuccessEdge,
+  RunningEdge,
+  FailedEdge,
+  EdgeWave,
+  edgeTypes,
+  routedLength,
+  type EdgeWaveProps,
+} from "./components/edges";
+
+// Progress wave (the swell that travels rings and edges)
+export {
+  WaveStreak,
+  useCanvasAnimated,
+  useWaveEnabled,
+  MAX_TRACK_CLIP_SHARE,
+  type WaveStreakProps,
+  type TrackEnds,
+} from "./components/wave";

@@ -30,7 +30,7 @@ export const focusRingVariants = cva(
       },
     },
     defaultVariants: { shape: "default" },
-  }
+  },
 );
 ```
 
@@ -48,17 +48,17 @@ export const focusRingVariants = cva(
 
 ### Keyboard Patterns by Component Type
 
-| Component | Keys | Behavior |
-|-----------|------|----------|
-| Button | `Enter`, `Space` | Activate |
-| Toolbar | `Arrow Left/Right` | Move between items (roving tabindex) |
-| Sidebar panels | `Arrow Up/Down` | Navigate between sections |
-| Dropdown menu | `Arrow Up/Down`, `Enter`, `Escape` | Navigate items, select, close |
-| Flow canvas (React Flow) | `Tab` to focus nodes, `Arrow` keys to move, `Delete` to remove | Navigate and manipulate nodes |
-| Node selection | `Space` to select, `Shift+Click` for multi-select | Select and multi-select |
-| Tooltip | Appears on focus, dismissed on `Escape` | Informational overlay |
-| Tabs | `Arrow Left/Right` | Switch between tabs |
-| Input / Form fields | `Tab` to focus, standard input keys | Enter data |
+| Component                | Keys                                                           | Behavior                             |
+| ------------------------ | -------------------------------------------------------------- | ------------------------------------ |
+| Button                   | `Enter`, `Space`                                               | Activate                             |
+| Toolbar                  | `Arrow Left/Right`                                             | Move between items (roving tabindex) |
+| Sidebar panels           | `Arrow Up/Down`                                                | Navigate between sections            |
+| Dropdown menu            | `Arrow Up/Down`, `Enter`, `Escape`                             | Navigate items, select, close        |
+| Flow canvas (React Flow) | `Tab` to focus nodes, `Arrow` keys to move, `Delete` to remove | Navigate and manipulate nodes        |
+| Node selection           | `Space` to select, `Shift+Click` for multi-select              | Select and multi-select              |
+| Tooltip                  | Appears on focus, dismissed on `Escape`                        | Informational overlay                |
+| Tabs                     | `Arrow Left/Right`                                             | Switch between tabs                  |
+| Input / Form fields      | `Tab` to focus, standard input keys                            | Enter data                           |
 
 ### Roving Tabindex (Toolbars)
 
@@ -92,7 +92,7 @@ export function useRovingTabindex(itemCount: number) {
           break;
       }
     },
-    [itemCount]
+    [itemCount],
   );
 
   return { activeIndex, onKeyDown };
@@ -117,7 +117,7 @@ When a panel or dropdown closes, focus must return to the element that triggered
 // GOOD — shadcn/ui handles this automatically
 <DropdownMenu>
   <DropdownMenuTrigger asChild>
-    <Button>Open</Button>  {/* focus returns here on close */}
+    <Button>Open</Button> {/* focus returns here on close */}
   </DropdownMenuTrigger>
   <DropdownMenuContent>...</DropdownMenuContent>
 </DropdownMenu>
@@ -176,7 +176,7 @@ Use `aria-live` to announce dynamic content changes (status updates, node operat
 // GOOD — announce node operations to screen readers
 <div aria-live="polite" aria-atomic="true" className="sr-only">
   {statusMessage}
-</div>
+</div>;
 
 // In hook:
 export function useFlowAnnouncer() {
@@ -199,14 +199,14 @@ announce("Undo: node restored");
 
 ### Roles for Custom Components
 
-| Component | Role | Additional ARIA |
-|-----------|------|-----------------|
-| Toolbar | `role="toolbar"` | `aria-orientation`, `aria-label` |
-| Sidebar panel | `role="region"` | `aria-label="Node properties"` |
-| Node in canvas | `role="treeitem"` or custom | `aria-selected`, `aria-label` |
-| Status bar | `role="status"` | `aria-live="polite"` |
-| Error message | `role="alert"` | `aria-live="assertive"` |
-| Tab panels | `role="tabpanel"` | `aria-labelledby` pointing to tab |
+| Component      | Role                        | Additional ARIA                   |
+| -------------- | --------------------------- | --------------------------------- |
+| Toolbar        | `role="toolbar"`            | `aria-orientation`, `aria-label`  |
+| Sidebar panel  | `role="region"`             | `aria-label="Node properties"`    |
+| Node in canvas | `role="treeitem"` or custom | `aria-selected`, `aria-label`     |
+| Status bar     | `role="status"`             | `aria-live="polite"`              |
+| Error message  | `role="alert"`              | `aria-live="assertive"`           |
+| Tab panels     | `role="tabpanel"`           | `aria-labelledby` pointing to tab |
 
 ---
 
@@ -214,11 +214,11 @@ announce("Undo: node restored");
 
 ### Minimum Contrast Ratios (WCAG 2.2 AA)
 
-| Element | Ratio | Notes |
-|---------|-------|-------|
-| Normal text (< 18px) | **4.5:1** | Applies to all body text, labels, inputs |
-| Large text (>= 18px bold or >= 24px) | **3:1** | Headings, large labels |
-| UI components and graphical objects | **3:1** | Borders, icons, focus rings, node outlines |
+| Element                              | Ratio     | Notes                                      |
+| ------------------------------------ | --------- | ------------------------------------------ |
+| Normal text (< 18px)                 | **4.5:1** | Applies to all body text, labels, inputs   |
+| Large text (>= 18px bold or >= 24px) | **3:1**   | Headings, large labels                     |
+| UI components and graphical objects  | **3:1**   | Borders, icons, focus rings, node outlines |
 
 ### Rules
 
@@ -265,6 +265,22 @@ All animations and transitions must respect the user's OS-level motion preferenc
 
 - **Do NOT** use auto-playing animations that cannot be paused.
 - Avoid animations that flash more than 3 times per second.
+
+The `motion-safe:` / `motion-reduce:` variants only reach CSS. An animation
+driven from JavaScript has to ask for itself: use `usePrefersReducedMotion()`
+(`packages/components/src/hooks`), which also follows the OS setting when it
+changes while the page is open. The canvas's progress wave does this through
+`useWaveEnabled()` — under reduced motion it is not rendered at all, and the
+status stays readable from the ring colour and the status tag. The marching
+dashes on edges are CSS and carry `motion-reduce:animate-none`, so they hold
+still too. Everything that moves on its own on the canvas can also be paused
+at any time with the wave-animation toggle in the canvas toolbar.
+
+**Sliders.** A Radix slider puts `role="slider"` on its _thumb_, so that is
+where the accessible name and value text must go — a label on the root is
+never announced. Our `Slider` forwards `aria-label`, `aria-labelledby` and
+`aria-valuetext` to the thumb; give every slider a name, and a value text
+whenever the raw number is not what a person would say ("120%", not "1.2").
 
 ---
 
@@ -327,7 +343,7 @@ export function AccessibleFlowNode({ data, selected }: NodeProps<FlowNodeData>) 
       className={cn(
         surfaceVariants({ elevation: "low", padding: "sm" }),
         selected && "ring-2 ring-primary",
-        focusRingVariants()
+        focusRingVariants(),
       )}
     >
       <span className="text-sm font-medium">{data.label}</span>

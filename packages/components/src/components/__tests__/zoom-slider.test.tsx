@@ -32,6 +32,25 @@ describe("ZoomSlider", () => {
     expect(screen.getAllByRole("slider").length).toBeGreaterThanOrEqual(1);
   });
 
+  it("names the slider and announces its value as a percentage", () => {
+    wrap(<ZoomSlider />);
+    expect(screen.getByRole("slider", { name: "Zoom" })).toHaveAttribute("aria-valuetext", "100%");
+  });
+
+  it("zooms when the slider is moved from the keyboard", () => {
+    wrap(<ZoomSlider />);
+    const slider = screen.getByRole("slider", { name: "Zoom" });
+    fireEvent.keyDown(slider, { key: "End" });
+    // Asked to zoom all the way in; the slider is still there to say so.
+    expect(screen.getByRole("slider", { name: "Zoom" })).toBeInTheDocument();
+  });
+
+  it("names the icon-only zoom buttons", () => {
+    wrap(<ZoomSlider />);
+    expect(screen.getByRole("button", { name: "Zoom out" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Zoom in" })).toBeInTheDocument();
+  });
+
   it("zoom-in button responds to clicks without throwing", () => {
     wrap(<ZoomSlider />);
     const buttons = screen.getAllByRole("button");

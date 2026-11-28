@@ -17,6 +17,11 @@ import { actionsExample } from "./examples/actions-example";
 import { darkModeWaveWorkflow } from "./examples/dark-mode-wave-workflow";
 import { wideAppendixVertical } from "./examples/wide-appendix-vertical";
 import { tallAppendixVertical } from "./examples/tall-appendix-vertical";
+import { waveFork } from "./examples/wave-fork";
+import { waveRunningChain } from "./examples/wave-running-chain";
+import { waveCrowd } from "./examples/wave-crowd";
+import { waveConfig } from "./examples/wave-config";
+import { waveLongChain } from "./examples/wave-long-chain";
 
 export {
   multiContextFanOut,
@@ -35,6 +40,11 @@ export {
   actionsExample,
   wideAppendixVertical,
   tallAppendixVertical,
+  waveFork,
+  waveRunningChain,
+  waveCrowd,
+  waveConfig,
+  waveLongChain,
 };
 
 export const allExamples = [
@@ -47,6 +57,11 @@ export const allExamples = [
   runningWorkflow,
   progressWaveHierarchy,
   darkModeWaveWorkflow,
+  waveFork,
+  waveRunningChain,
+  waveCrowd,
+  waveConfig,
+  waveLongChain,
   submitWorkflow,
   actionsExample,
   wideAppendixVertical,

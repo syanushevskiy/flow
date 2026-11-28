@@ -1,6 +1,5 @@
 import { MIN_NODE_SPACING } from "com.db.tws.xsight.flow.core";
-import { Slider } from "../slider";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip";
+import { ToolbarSlider } from "./toolbar-slider";
 
 /** Practical upper bound — laid-out elements would otherwise scroll off-canvas. */
 export const MAX_NODE_SPACING = 240;
@@ -20,25 +19,19 @@ export function NodeSpacingSlider({
   disabled,
 }: NodeSpacingSliderProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <div className="flex items-center gap-1.5 px-1">
-          <Slider
-            className="w-[80px]"
-            aria-label="Node spacing"
-            min={MIN_NODE_SPACING}
-            max={MAX_NODE_SPACING}
-            step={NODE_SPACING_STEP}
-            value={[nodeSpacing]}
-            disabled={disabled}
-            onValueChange={(values) => onNodeSpacingChange(values[0])}
-          />
-          <span className="text-[10px] tabular-nums text-muted-foreground w-6 text-right">
-            {nodeSpacing}
-          </span>
-        </div>
-      </TooltipTrigger>
-      <TooltipContent>Node spacing (px)</TooltipContent>
-    </Tooltip>
+    <ToolbarSlider
+      label="Node spacing"
+      tooltip="Node spacing (px)"
+      value={nodeSpacing}
+      min={MIN_NODE_SPACING}
+      max={MAX_NODE_SPACING}
+      step={NODE_SPACING_STEP}
+      readout={String(nodeSpacing)}
+      valueText={`${nodeSpacing} pixels`}
+      onValueChange={onNodeSpacingChange}
+      disabled={disabled}
+      trackClassName="w-[80px]"
+      readoutClassName="w-6"
+    />
   );
 }

@@ -61,7 +61,7 @@ export interface FlowEdge {
 ### 3.3 Design match & the comet (visual collision)
 
 - The label is a **centered pill with the canvas surface background** behind it, so the connector line and the animated dash do not strike through the text. Typography is **smaller and lighter than node titles** — reuse the muted/secondary token already used for node Subtitle/Description (`text-xs text-muted-foreground`, ref `packages/components/src/components/flow-nodes/node-header.tsx:88-135`) so it inherits the product's look.
-- On animated/running edges the comet (`WaveDot`) travels along the same path centroid the label wants. The pill's solid background **masks the comet** as it passes; the label is **zoom-gated** (hidden below a zoom threshold, reusing the gating pattern `cometAnimation` already applies in `animated-edge.tsx`) and **truncates** long text with an ellipsis (full text in the panel). This closes Ren's collision/perf concern and Morgan's "must read cleanly on running edges."
+- On animated/running edges the comet (`EdgeWave`) travels along the same path centroid the label wants. The pill's solid background **masks the comet** as it passes; the label is **zoom-gated** (hidden below a zoom threshold, reusing the gating pattern `cometAnimation` already applies in `animated-edge.tsx`) and **truncates** long text with an ellipsis (full text in the panel). This closes Ren's collision/perf concern and Morgan's "must read cleanly on running edges."
 
 ### 3.4 Properties form — small parallel `useEdgePropertiesForm`, shared render layer
 

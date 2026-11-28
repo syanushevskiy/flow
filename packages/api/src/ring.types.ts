@@ -1,28 +1,26 @@
 /**
  * Status a flow node's ring can advertise. Drives both the colour of
- * the static ring stroke and the comet animation (running anchors
- * seed a progress wave back to the source).
+ * the static ring stroke and the progress wave (running anchors seed a
+ * wave back to the source).
  */
 export type RingStatus = "success" | "running" | "failed";
 
 /**
- * Timing for one segment of a coordinated progress wave — the same
- * (offset, segment, cycle) triple the SMIL implementation used to
- * carry in `data`. Today these values are derived by
+ * When the progress wave is on one ring or edge, in seconds. Derived by
  * `deriveProgressWave` from the graph structure; no host ever writes
- * them on the wire.
+ * these values on the wire.
  *
- *  - `offset` — fraction `[0, 1]` of the cycle at which this segment
- *    becomes visible (the comet head enters it).
- *  - `segment` — fraction `[0, 1]` the comet head spends inside this
- *    segment per cycle.
- *  - `cycle` — total duration in seconds of one full wave loop.
- *  - `tailCount` — optional override for the tail particle count
- *    (default lives in the renderer).
+ *  - `start` — when the wavefront enters the line.
+ *  - `duration` — how long it needs to reach the far end.
+ *  - `cycle` — how often it enters again.
+ *
+ * The same three numbers describe a ring the wave crosses and a running
+ * ring it keeps circling: a lap is a crossing that starts again the
+ * moment it ends, so there `cycle` equals `duration` (one lap) and
+ * `start` is the moment the wave lands on the ring.
  */
-export interface RingWaveData {
-  offset: number;
-  segment: number;
+export interface WaveTiming {
+  start: number;
+  duration: number;
   cycle: number;
-  tailCount?: number;
 }

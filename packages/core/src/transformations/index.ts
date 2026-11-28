@@ -24,10 +24,14 @@ export {
 } from "./elk-layout";
 export {
   deriveProgressWave,
+  isSameProgressWave,
   EMPTY_PROGRESS_WAVE,
+  SATURATED_PROGRESS_WAVE,
   type ProgressWave,
   type ProgressWaveNode,
   type ProgressWaveEdge,
+  type WaveLengths,
+  type WaveNodeLength,
   type DeriveOptions as DeriveProgressWaveOptions,
 } from "./derive-progress-wave";
 // Re-exported from api for callers that already import these from core.

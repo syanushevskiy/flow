@@ -39,8 +39,8 @@ export type {
 // Document-level navigation metadata
 export type { FlowParent } from "./flow-document.types";
 
-// Ring + comet animation types
-export type { RingStatus, RingWaveData } from "./ring.types";
+// Ring + progress-wave types
+export type { RingStatus, WaveTiming } from "./ring.types";
 
 // Flow data type
 export type { FlowData } from "./flow-data.types";

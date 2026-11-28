@@ -88,11 +88,9 @@ then("the viewport transform should differ from {string}", async ({ page }, key:
 // downstream node so a spacing change is reliably visible in the DOM.
 when("I set the layout node spacing slider to its maximum", async ({ page }) => {
   const iframe = getEditorFrame(page);
-  // Multiple sliders live on the canvas (ZoomSlider + LayoutControls node
-  // spacing). Find the LayoutControls one by its aria-label, then locate
-  // the thumb (Radix sets role=slider on the thumb, not the root) within.
-  const slider = iframe.getByLabel("Node spacing");
-  const thumb = slider.locator("[role=slider]");
+  // Several sliders live on the canvas (zoom, node spacing, wave size).
+  // Find this one the way assistive tech does: by the name on its thumb.
+  const thumb = iframe.getByRole("slider", { name: "Node spacing" });
   await thumb.focus();
   await thumb.press("End");
 });
@@ -106,7 +104,7 @@ then("the layout node spacing readout should show {int}", async ({ page }, value
   await expect
     .poll(
       async () => {
-        const thumb = iframe.getByLabel("Node spacing").locator("[role=slider]");
+        const thumb = iframe.getByRole("slider", { name: "Node spacing" });
         return Number(await thumb.getAttribute("aria-valuenow")) || 0;
       },
       { timeout: 5000 },

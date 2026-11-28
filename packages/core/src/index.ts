@@ -27,11 +27,22 @@ export {
   type ElkEdgeSection,
   type ElkPoint,
   deriveProgressWave,
+  isSameProgressWave,
   EMPTY_PROGRESS_WAVE,
+  SATURATED_PROGRESS_WAVE,
   type ProgressWave,
   type ProgressWaveNode,
   type ProgressWaveEdge,
+  type WaveLengths,
+  type WaveNodeLength,
   type DeriveProgressWaveOptions,
 } from "./transformations";
 export { FlowValidationError, FlowTransformationError } from "./errors";
-export { NODE_WIDTH, NODE_HEIGHT, HORIZONTAL_GAP, VERTICAL_GAP } from "./constants/layout";
+export {
+  NODE_WIDTH,
+  NODE_HEIGHT,
+  NODE_SIDE_PORT_OFFSET,
+  HORIZONTAL_GAP,
+  VERTICAL_GAP,
+} from "./constants/layout";
+export { DEFAULT_WAVE_SPEED, WAVE_SIZE, clampWaveSize } from "./constants/wave";

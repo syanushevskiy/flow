@@ -20,7 +20,8 @@ import { cn } from "../../lib/cn";
  *  - When `data.status` is a `RingStatus` (`running` | `failed` |
  *    `success`) the node renders the matching `StatusRing` so a subflow
  *    step in progress reads exactly like a `RunningNode` — except
- *    clicking it drills in. `data.ringWave*` animates the ring.
+ *    clicking it drills in. The progress wave circles or crosses the
+ *    ring like on any other node.
  *  - `data.subflowId` is required for the click to do anything; without
  *    it the node still renders but the click is a no-op.
  *
@@ -50,7 +51,8 @@ export const SubflowNode = memo(
           <StatusRing
             status={sf.ringStatus}
             height={sf.nodeHeight}
-            ringWave={sf.ringWave}
+            border={sf.nodeBorder}
+            nodeId={id}
             variant={sf.ringType}
           />
         )}

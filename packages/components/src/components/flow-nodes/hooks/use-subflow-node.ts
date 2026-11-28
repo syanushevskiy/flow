@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
-import type { RingStatus, RingType, RingWaveData } from "com.db.tws.xsight.flow.api";
+import type { RingStatus, RingType } from "com.db.tws.xsight.flow.api";
 import { useNodeActions } from "../node-action-context";
 import { getNodeRingGeometry, type NodeRingGeometry } from "../node-ring.utils";
-import { useProgressWaveContext } from "../../progress-wave-context";
+import type { NodeBorder } from "../ring-geometry.utils";
+import { useNodeBox } from "./use-node-box";
 
 const RING_STATUSES = new Set<RingStatus>(["running", "failed", "success"]);
 
@@ -43,18 +44,14 @@ export interface UseSubflowNodeReturn {
    * resolved ring style. See {@link getNodeRingGeometry}.
    */
   ringGeometry: NodeRingGeometry;
-  /**
-   * Comet timing for this node, supplied by `ProgressWaveContext` —
-   * present only when this node sits on a running path. The host never
-   * authors these values; they're derived from graph structure.
-   */
-  ringWave: RingWaveData | undefined;
   /** Optional status-tag label override (from `data.statusLabel`). */
   statusLabel: string | undefined;
-  /** Ref for the inner container — observed for height to size the StatusRing. */
+  /** Ref for the inner container — measured to size the StatusRing. */
   innerRef: React.RefObject<HTMLDivElement | null>;
   /** Measured inner height (px) — fed into StatusRing. */
   nodeHeight: number;
+  /** Measured border widths of the body — fed into StatusRing. */
+  nodeBorder: NodeBorder;
   /**
    * Click handler — emits `onOpenClick(nodeId, subflowId, origin)`
    * with the screen-space click point so the editor can anchor the
@@ -78,31 +75,20 @@ export interface UseSubflowNodeReturn {
  */
 export function useSubflowNode({ nodeId, data }: UseSubflowNodeOptions): UseSubflowNodeReturn {
   const ctx = useNodeActions();
-  const wave = useProgressWaveContext();
   const title = fieldStr(data, "title");
   const subtitle = fieldStr(data, "subTitle", "subflow");
   const subflowId = fieldStr(data, "subflowId");
   const statusLabel = fieldStrOrUndef(data, "statusLabel");
-  // Subflow nodes use their `data.status` directly — derivation never
-  // overrides node status, only supplies the comet timing if this
-  // node is on a running path.
+  // Subflow nodes use their `data.status` directly — the progress-wave
+  // derivation never overrides node status.
   const ringStatus = resolveRingStatus(fieldStr(data, "status"));
   // Mirror `useBaseNode`'s resolution rule — global override wins,
   // default is `"outer"`. Only ring-bearing nodes carry a ring type.
   const resolvedRingType: RingType = ctx.ringType ?? "outer";
   const ringType: RingType | undefined = ringStatus ? resolvedRingType : undefined;
   const ringGeometry = getNodeRingGeometry(ringType ?? null);
-  const ringWave: RingWaveData | undefined = wave.nodeWave.get(nodeId);
 
-  const innerRef = useRef<HTMLDivElement>(null);
-  const [nodeHeight, setNodeHeight] = useState(100);
-  useEffect(() => {
-    const el = innerRef.current;
-    if (!el || !ringStatus) return;
-    const obs = new ResizeObserver(([entry]) => setNodeHeight(entry.contentRect.height));
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [ringStatus]);
+  const { ref: innerRef, box } = useNodeBox(ringStatus !== undefined);
 
   const fire = useCallback(
     (origin: { x: number; y: number }) => {
@@ -135,10 +121,10 @@ export function useSubflowNode({ nodeId, data }: UseSubflowNodeOptions): UseSubf
     ringStatus,
     ringType,
     ringGeometry,
-    ringWave,
     statusLabel,
     innerRef,
-    nodeHeight,
+    nodeHeight: box.height,
+    nodeBorder: box.border,
     onOpen,
     onKey,
   };

@@ -34,7 +34,7 @@ Feature: Flow Data Playground
     Then the editor should display 4 nodes
 
   Scenario: Send Progress Wave example
-    When I select the "Progress Wave" example from the dropdown
+    When I select the "Progress Wave (Hierarchy)" example from the dropdown
     And I click the "Send" button
     Then the editor should display 9 nodes
 

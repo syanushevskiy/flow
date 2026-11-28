@@ -1,6 +1,6 @@
 import { Panel, type PanelProps } from "@xyflow/react";
 import type { EdgeRouting, RingType } from "com.db.tws.xsight.flow.api";
-import type { LayoutDirection } from "com.db.tws.xsight.flow.core";
+import { WAVE_SIZE, type LayoutDirection } from "com.db.tws.xsight.flow.core";
 import { TooltipProvider } from "./tooltip";
 import { DirectionToggle } from "./layout-controls/direction-toggle";
 import { NodeSpacingSlider } from "./layout-controls/node-spacing-slider";
@@ -8,6 +8,8 @@ import { EdgeRoutingPicker } from "./layout-controls/edge-routing-picker";
 import { RingTypePicker } from "./layout-controls/ring-type-picker";
 import { DarkModeToggle } from "./layout-controls/dark-mode-toggle";
 import { CometAnimationToggle } from "./layout-controls/comet-animation-toggle";
+import { WaveSizeSlider } from "./layout-controls/wave-size-slider";
+import { useAnimationHold } from "./layout-controls/hooks/use-animation-hold";
 import { cn } from "../lib/cn";
 
 // Re-export so existing imports of `MAX_NODE_SPACING` / `NODE_SPACING_STEP`
@@ -37,11 +39,26 @@ export interface LayoutControlsProps extends Omit<PanelProps, "children"> {
   darkMode?: boolean;
   onDarkModeChange?: (darkMode: boolean) => void;
   /**
-   * Current state of the comet-animation toggle. Optional — when
+   * Current state of the wave-animation toggle (the setting keeps its
+   * original name, `cometAnimation`). Optional — when
    * `onCometAnimationChange` is omitted the toggle is hidden.
    */
   cometAnimation?: boolean;
   onCometAnimationChange?: (cometAnimation: boolean) => void;
+  /**
+   * `true` while the animation is on but held back because too many
+   * nodes are running (`ProgressWave.saturated`). The toggle then looks
+   * paused and its tooltip says why; the wave-size slider is disabled.
+   * (The same happens, on its own, when the user's system asks for
+   * reduced motion.)
+   */
+  animationPaused?: boolean;
+  /**
+   * Current progress-wave size, as a multiple of its designed size.
+   * Optional — when `onWaveSizeChange` is omitted the slider is hidden.
+   */
+  waveSize?: number;
+  onWaveSizeChange?: (waveSize: number) => void;
   disabled?: boolean;
 }
 
@@ -59,9 +76,14 @@ export function LayoutControls({
   onDarkModeChange,
   cometAnimation,
   onCometAnimationChange,
+  animationPaused,
+  waveSize,
+  onWaveSizeChange,
   disabled,
   ...props
 }: LayoutControlsProps) {
+  const heldBy = useAnimationHold(animationPaused);
+
   return (
     <Panel
       className={cn(
@@ -106,7 +128,16 @@ export function LayoutControls({
           <CometAnimationToggle
             cometAnimation={cometAnimation ?? true}
             onCometAnimationChange={onCometAnimationChange}
+            heldBy={heldBy}
             disabled={disabled}
+          />
+        )}
+        {onWaveSizeChange && (
+          <WaveSizeSlider
+            waveSize={waveSize ?? WAVE_SIZE.default}
+            onWaveSizeChange={onWaveSizeChange}
+            // Switched off or held still, there is no wave to size.
+            disabled={disabled || cometAnimation === false || heldBy !== undefined}
           />
         )}
       </TooltipProvider>

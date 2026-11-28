@@ -20,7 +20,7 @@ export const runningWorkflow: FlowDataExample = {
         id: "running",
         type: "running",
         title: "Sending Email",
-        // `status` seeds `deriveProgressWave` — the comet traces back
+        // `status` seeds `deriveProgressWave` — the progress wave is traced back
         // from here through `process` to `start`.
         status: "running",
       },

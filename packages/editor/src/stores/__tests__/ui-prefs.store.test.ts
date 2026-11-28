@@ -1,8 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
+import { WAVE_SIZE } from "com.db.tws.xsight.flow.core";
 import {
   uiPrefsState,
+  setCometAnimation,
   setDarkMode,
   setRingType,
+  setWaveSize,
   togglePanel,
   setShowAppendix,
   toggleShowAppendix,
@@ -99,6 +102,40 @@ describe("ui-prefs.store", () => {
     });
   });
 
+  describe("setCometAnimation", () => {
+    it("switches the progress wave off and on", () => {
+      expect(uiPrefsState.cometAnimation).toBe(true);
+      setCometAnimation(false);
+      expect(uiPrefsState.cometAnimation).toBe(false);
+      setCometAnimation(true);
+      expect(uiPrefsState.cometAnimation).toBe(true);
+    });
+  });
+
+  describe("setWaveSize", () => {
+    it("starts at the default size", () => {
+      expect(uiPrefsState.waveSize).toBe(WAVE_SIZE.default);
+    });
+
+    it("stores a size inside the supported range as given", () => {
+      setWaveSize(1.2);
+      expect(uiPrefsState.waveSize).toBe(1.2);
+    });
+
+    it("clamps a size outside the supported range", () => {
+      setWaveSize(10);
+      expect(uiPrefsState.waveSize).toBe(WAVE_SIZE.max);
+      setWaveSize(0.01);
+      expect(uiPrefsState.waveSize).toBe(WAVE_SIZE.min);
+    });
+
+    it("falls back to the default for a value that is not a usable number", () => {
+      setWaveSize(1.2);
+      setWaveSize(Number.NaN);
+      expect(uiPrefsState.waveSize).toBe(WAVE_SIZE.default);
+    });
+  });
+
   describe("togglePanel", () => {
     it("collapses an expanded panel", () => {
       togglePanel("properties");
@@ -133,11 +170,15 @@ describe("ui-prefs.store", () => {
 
       setShowAppendix(true);
       toggleNodeAppendix("n1");
+      setCometAnimation(false);
+      setWaveSize(2);
 
       resetUiPrefs();
 
       expect(uiPrefsState.darkMode).toBe(false);
       expect(uiPrefsState.ringType).toBeNull();
+      expect(uiPrefsState.cometAnimation).toBe(true);
+      expect(uiPrefsState.waveSize).toBe(WAVE_SIZE.default);
       expect(uiPrefsState.expandedPanels).toEqual(["properties"]);
       expect(uiPrefsState.showAppendix).toBe(false);
       expect(uiPrefsState.nodeAppendixOverrides.size).toBe(0);

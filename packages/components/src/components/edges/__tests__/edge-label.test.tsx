@@ -92,10 +92,11 @@ describe("edge types render their label", () => {
     expect(screen.getByTestId("edge-label")).not.toHaveAttribute("data-dimmed");
   });
 
-  it("renders both the comet and the label on a running edge", () => {
+  it("renders both the progress wave and the label on a running edge", () => {
     const progressWave = {
       nodeWave: new Map(),
-      edgeWave: new Map([["e1", { offset: 0.1, segment: 0.25, cycle: 2 }]]),
+      edgeWave: new Map([["e1", { start: 0.2, duration: 0.5, cycle: 2 }]]),
+      saturated: false,
     };
     const { container } = render(
       <ReactFlowProvider>
@@ -107,6 +108,6 @@ describe("edge types render their label", () => {
       </ReactFlowProvider>,
     );
     expect(screen.getByText("Live")).toBeInTheDocument();
-    expect(container.querySelectorAll("circle").length).toBeGreaterThan(0);
+    expect(container.querySelector("[data-wave-streak]")).toBeInTheDocument();
   });
 });

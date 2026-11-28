@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FlowDataMessage } from "com.db.tws.xsight.flow.api";
+import { WAVE_SIZE } from "com.db.tws.xsight.flow.core";
 import { flowState, resetFlow } from "../../flow.store";
 import { toolState, resetTool } from "../../tool.store";
 import { uiPrefsState, resetUiPrefs } from "../../ui-prefs.store";
@@ -134,6 +135,41 @@ describe("syncFromIframe", () => {
   it("applies config.edgeRouting when provided", () => {
     syncFromIframe(baseMessage({ config: { edgeRouting: "POLYLINE" } }));
     expect(layoutState.edgeRouting).toBe("POLYLINE");
+  });
+
+  it("falls back to DEFAULT_FLOW_CONFIG.cometAnimation when config.cometAnimation is omitted", () => {
+    uiPrefsState.cometAnimation = false;
+    syncFromIframe(baseMessage());
+    expect(uiPrefsState.cometAnimation).toBe(DEFAULT_FLOW_CONFIG.cometAnimation);
+  });
+
+  it("applies config.cometAnimation when provided", () => {
+    syncFromIframe(baseMessage({ config: { cometAnimation: false } }));
+    expect(uiPrefsState.cometAnimation).toBe(false);
+  });
+
+  it("falls back to DEFAULT_FLOW_CONFIG.waveSize when config.waveSize is omitted", () => {
+    // A size the user picked for the previous flow must not leak into this one.
+    uiPrefsState.waveSize = 2;
+    syncFromIframe(baseMessage());
+    expect(uiPrefsState.waveSize).toBe(DEFAULT_FLOW_CONFIG.waveSize);
+  });
+
+  it("applies config.waveSize when provided", () => {
+    syncFromIframe(baseMessage({ config: { waveSize: 1.2 } }));
+    expect(uiPrefsState.waveSize).toBe(1.2);
+  });
+
+  it("clamps an out-of-range config.waveSize instead of rejecting the document", () => {
+    syncFromIframe(baseMessage({ config: { waveSize: 99 } }));
+    expect(uiPrefsState.waveSize).toBe(WAVE_SIZE.max);
+    expect(flowState.nodes.map((n) => n.id)).toEqual(["a"]);
+  });
+
+  it("uses a host-overridden default wave size", () => {
+    setFlowConfigDefaults({ waveSize: 0.5 });
+    syncFromIframe(baseMessage());
+    expect(uiPrefsState.waveSize).toBe(0.5);
   });
 
   it("respects host-overridden defaults via setFlowConfigDefaults", () => {

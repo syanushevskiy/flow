@@ -7,8 +7,9 @@ export { AnimatedEdge } from "./animated-edge";
 export { SuccessEdge } from "./success-edge";
 export { RunningEdge } from "./running-edge";
 export { FailedEdge } from "./failed-edge";
-export { WaveDot } from "./wave-dot";
+export { EdgeWave, type EdgeWaveProps } from "./edge-wave";
 export { EdgeLabel } from "./edge-label";
+export { routedLength } from "./routed-path.utils";
 
 export const edgeTypes = {
   animated: AnimatedEdge,

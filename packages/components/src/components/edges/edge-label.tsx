@@ -25,7 +25,7 @@ interface EdgeLabelProps {
  * queryable by its text — not a bare `<text>` node inside the path.
  *
  * Renders a muted pill with the canvas surface background, which doubles as
- * a mask so the animated dash/comet never strikes through the text. Always
+ * a mask so the marching dashes and the progress wave never strike through the text. Always
  * visible (no zoom gate); long text truncates with an ellipsis (the full
  * value stays in `title`/`aria-label` and editable in the Properties panel).
  *

@@ -148,6 +148,22 @@ The project adds flow-specific tokens for node and edge colors:
 These produce utilities like `text-node-success`, `bg-node-running/10`,
 `ring-node-failed/30`.
 
+### Progress-wave tokens
+
+The progress wave is drawn in the colour of the line it travels, so it
+needs no colour of its own — only three tokens for the parts that must
+differ between a light and a dark canvas. They are defined under `:root`
+and `.dark` in `globals.css`:
+
+| Token                  | What it controls                                             | Light      | Dark  |
+| ---------------------- | ------------------------------------------------------------ | ---------- | ----- |
+| `--wave-core`          | Colour the streak down the middle of the swell is mixed with | near-black | white |
+| `--wave-core-tint`     | Share of the line's own colour kept in that streak           | `64%`      | `8%`  |
+| `--wave-halo-strength` | Opacity (0–1) of the glow around the swell                   | `0.45`     | `1`   |
+
+On a dark canvas the core is a near-white glare; on a light canvas it is a
+deeper shade of the line, because a white streak there reads as a gap.
+
 ### Border radius tokens
 
 ```css
@@ -354,15 +370,21 @@ Use `dark:` only when a value genuinely differs beyond the token swap:
 
 `globals.css` defines keyframes used by SVG edges and status rings:
 
-| Keyframe          | Used by                      |
-| ----------------- | ---------------------------- |
-| `flowEdgeDash`    | `AnimatedEdge`               |
-| `flowRunningDash` | `RunningEdge`                |
-| `flowFailedDash`  | `FailedEdge`                 |
-| `ringWave`        | `StatusRing` (running state) |
+| Keyframe          | Used by                                   |
+| ----------------- | ----------------------------------------- |
+| `flowEdgeDash`    | `AnimatedEdge`                            |
+| `flowRunningDash` | `RunningEdge`                             |
+| `flowFailedDash`  | `FailedEdge`                              |
+| `ringAppear`      | `StatusRing` (a ring appearing on a tick) |
+| `ringFlash`       | `StatusRing` (a ring entering `failed`)   |
 
-These are applied via inline `style` props on SVG elements (Tailwind utility
-classes don't work inside SVG `<path>` elements rendered by React Flow).
+They are applied with arbitrary `animate-[…]` utilities. One caveat on
+edges: React Flow's own stylesheet sets `stroke` and `stroke-width` on
+`.react-flow__edge-path` and loads after Tailwind, so a utility that sets
+either on a `BaseEdge` needs the important modifier (`stroke-[…]!`) to win.
+
+The progress wave is **not** a keyframe animation: its outline is computed
+per frame by `useWaveStreak` (see `doc/architecture.md`).
 
 ---
 

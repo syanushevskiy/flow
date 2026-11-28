@@ -72,6 +72,20 @@
     --node-failed: 0 84.2% 60.2%;
     --node-success: 142 71% 45%;
     --edge-failed: 0 84.2% 60.2%;
+    /*
+     * Progress wave. The swell is drawn in the line's own colour; these
+     * tune the two parts that must differ between a light and a dark
+     * canvas (see wave.constants.ts):
+     *  --wave-core          colour the streak down the middle is pulled toward
+     *  --wave-core-tint     how much of the line colour stays in that streak
+     *  --wave-halo-strength share (0–1) of the glow around the swell
+     *
+     * On a light canvas a white streak reads as a gap in the line, so the
+     * core goes the other way: a deeper shade of the line's own colour.
+     */
+    --wave-core: 240 30% 6%;
+    --wave-core-tint: 64%;
+    --wave-halo-strength: 0.45;
   }
 
   .dark {
@@ -102,6 +116,14 @@
     --node-failed: 0 84.2% 60.2%;
     --node-success: 142 71% 45%;
     --edge-failed: 0 84.2% 60.2%;
+    /*
+     * On a dark canvas a translucent coloured glow sinks into the
+     * background, so the glow runs at full strength and the core almost
+     * pure white — that bright streak is what the eye follows.
+     */
+    --wave-core: 0 0% 100%;
+    --wave-core-tint: 8%;
+    --wave-halo-strength: 1;
   }
 }
 
@@ -114,12 +136,6 @@
 @keyframes flowRunningDash {
   to {
     stroke-dashoffset: -24;
-  }
-}
-
-@keyframes ringWave {
-  to {
-    stroke-dashoffset: -100;
   }
 }
 

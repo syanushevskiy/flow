@@ -8,6 +8,7 @@ import {
   setCometAnimation,
   setDarkMode,
   setRingType,
+  setWaveSize,
   uiPrefsState,
 } from "../stores/ui-prefs.store";
 import { flowEvents } from "../stores/flow-events";
@@ -71,7 +72,8 @@ const SPACING_DEBOUNCE_MS = 150;
  *  - spacing / edge routing / ring type toggled → reason
  *    `"prefs-change"` — re-layout only, no chrome
  *
- * Dark-mode toggle does NOT trigger re-layout (purely visual).
+ * Dark mode, the animation toggle and the wave-size slider do NOT
+ * trigger re-layout (purely visual).
  */
 export function useLayoutControls() {
   const layoutSnap = useSnapshot(layoutState);
@@ -167,6 +169,8 @@ export function useLayoutControls() {
     onDarkModeChange: setDarkMode,
     cometAnimation: uiPrefsSnap.cometAnimation,
     onCometAnimationChange: setCometAnimation,
+    waveSize: uiPrefsSnap.waveSize,
+    onWaveSizeChange: setWaveSize,
     pending,
   };
 }

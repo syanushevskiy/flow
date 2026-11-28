@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { NodeExecution } from "com.db.tws.xsight.flow.api";
 import type { RingStatus, RingType } from "../status-ring";
-import { asRingStatus, dominantStatus } from "../node-ring.utils";
+import { asRingStatus, executionRingStatus } from "../node-ring.utils";
 
 export interface UseExecutionOverlayOptions {
   /** The node's execution slice off the render bag (absent = no overlay). */
@@ -56,10 +56,9 @@ export function useExecutionOverlay({
 
   const counts = execution?.counts;
   // Ring derived from the execution overlay: the focused context's single
-  // status, else worst-of the aggregate counts.
-  const executionRing = execution
-    ? (asRingStatus(execution.status) ?? dominantStatus(counts))
-    : null;
+  // status, else worst-of the aggregate counts. Shared with the progress
+  // wave (`resolveNodeRing`), which must anchor on the same rings.
+  const executionRing = executionRingStatus(execution);
 
   return {
     chipRef,

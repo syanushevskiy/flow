@@ -75,9 +75,13 @@ function FlowCanvasInner() {
     () => ({ enabledFor: appendix.enabledFor, onToggle: appendix.onToggleNode }),
     [appendix.enabledFor, appendix.onToggleNode],
   );
+  // Too many nodes running to animate cheaply: the one fact about the wave
+  // every edge needs. Carried in the prefs, so edges do not have to listen
+  // to the wave itself — which changes on every tick of a live run.
+  const animationPaused = progressWave.saturated;
   const renderPrefs = useMemo(
-    () => ({ cometAnimation: layout.cometAnimation }),
-    [layout.cometAnimation],
+    () => ({ cometAnimation: layout.cometAnimation, waveSize: layout.waveSize, animationPaused }),
+    [layout.cometAnimation, layout.waveSize, animationPaused],
   );
 
   return (
@@ -139,6 +143,9 @@ function FlowCanvasInner() {
                     onDarkModeChange={layout.onDarkModeChange}
                     cometAnimation={layout.cometAnimation}
                     onCometAnimationChange={layout.onCometAnimationChange}
+                    animationPaused={animationPaused}
+                    waveSize={layout.waveSize}
+                    onWaveSizeChange={layout.onWaveSizeChange}
                     disabled={layout.pending}
                   />
                   <MiniMap />

@@ -14,19 +14,30 @@
  * — not a per-type default. See {@link resolveNodeRingType}.
  */
 
-import type { NodeStatusCount, RingType } from "com.db.tws.xsight.flow.api";
-import { RING_GAP } from "./status-ring";
-import type { RingStatus } from "./status-ring";
+import type {
+  NodeExecution,
+  NodeStatusCount,
+  RingStatus,
+  RingType,
+} from "com.db.tws.xsight.flow.api";
+import { RING_GAP } from "./ring-geometry.utils";
 
-/** Node `type` strings that render a status ring. */
-const RING_BEARING_TYPES = new Set([
-  "running",
-  "failed",
-  "success",
-  "running-inset",
-  "failed-inset",
-  "success-inset",
+/**
+ * Node `type` strings that render a status ring, and the ring each one
+ * renders. A `Map`, not an object literal: `type` is host data, and
+ * `"constructor"` must not resolve to `Object.prototype.constructor`.
+ */
+const RING_STATUS_BY_TYPE: ReadonlyMap<string, RingStatus> = new Map([
+  ["running", "running"],
+  ["failed", "failed"],
+  ["success", "success"],
+  ["running-inset", "running"],
+  ["failed-inset", "failed"],
+  ["success-inset", "success"],
 ]);
+
+/** The one node type whose ring comes from its own `status` rather than its type. */
+const SUBFLOW_TYPE = "subflow";
 
 /** Narrows a free-form status string to a canonical {@link RingStatus}. */
 export function asRingStatus(status: string | undefined | null): RingStatus | null {
@@ -59,7 +70,71 @@ export function resolveNodeRingType(
   nodeType: string,
   globalRingType: RingType | null = null,
 ): RingType | null {
-  return RING_BEARING_TYPES.has(nodeType) ? (globalRingType ?? "outer") : null;
+  return RING_STATUS_BY_TYPE.has(nodeType) ? (globalRingType ?? "outer") : null;
+}
+
+/**
+ * The part of a node's execution slice that decides its ring. Read-only
+ * and structural, so both a `NodeExecution` and a store snapshot of one
+ * (deeply `readonly`) pass as-is.
+ */
+export interface RingExecution {
+  readonly status?: NodeExecution["status"];
+  readonly counts?: ReadonlyArray<NodeStatusCount>;
+}
+
+/**
+ * Ring the execution overlay gives a node: the focused context's single
+ * status, else worst-of the aggregate counts. `null` when the node has no
+ * execution slice or nothing in it is a ring status.
+ */
+export const executionRingStatus = (execution: RingExecution | undefined): RingStatus | null =>
+  execution ? (asRingStatus(execution.status) ?? dominantStatus(execution.counts)) : null;
+
+/** The status ring a node actually renders. */
+export interface NodeRing {
+  status: RingStatus;
+  type: RingType;
+}
+
+export interface ResolveNodeRingArgs {
+  /** The node as the document describes it. */
+  node: { readonly type: string; readonly status?: string };
+  /** The node's live execution slice, when an execution overlay is active. */
+  execution?: RingExecution;
+  /** Global ring-type override from `uiPrefsState.ringType` / `FlowConfig.ringType`. */
+  globalRingType?: RingType | null;
+}
+
+/**
+ * The ring a node renders, or `null` when it renders none — the same
+ * decision the node components make, as one pure function, so anything
+ * that reasons about rings without rendering them (the progress wave)
+ * cannot drift from what is on screen:
+ *
+ *  - a status node type (`success`, `running-inset`, …) always shows its
+ *    own status, in the global ring style;
+ *  - a `subflow` node shows its `status` when that is a ring status, and
+ *    nothing else — `SubflowNode` does not paint the execution overlay;
+ *  - any other node shows a ring only while the execution overlay gives
+ *    it one — the focused context's status, else worst-of the aggregate
+ *    counts — and that ring is always inset (it must not change layout).
+ *
+ * `node-ring.utils.test.ts` renders every registered node type and holds
+ * this function to what actually appears.
+ */
+export function resolveNodeRing({
+  node,
+  execution,
+  globalRingType = null,
+}: ResolveNodeRingArgs): NodeRing | null {
+  const isSubflow = node.type === SUBFLOW_TYPE;
+  const authored = isSubflow
+    ? asRingStatus(node.status)
+    : (RING_STATUS_BY_TYPE.get(node.type) ?? null);
+  if (authored) return { status: authored, type: globalRingType ?? "outer" };
+  const live = isSubflow ? null : executionRingStatus(execution);
+  return live ? { status: live, type: "inset" } : null;
 }
 
 export interface NodeRingGeometry {

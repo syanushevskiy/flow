@@ -24,13 +24,29 @@ then(
   },
 );
 
+/** One per ring-bearing node: `StatusRing` stamps its `<svg>` with `data-status-ring`. */
+const STATUS_RING = ".react-flow__node svg[data-status-ring]";
+
 then("the editor should have {int} status rings", async ({ page }, expected: number) => {
   const iframe = getEditorFrame(page);
-  // Status rings are rendered as SVG rect elements inside a node.
   // Wait for the flow to be visible first so we don't race the loader.
-  await expect(iframe.locator(".react-flow__node").first()).toBeVisible({
-    timeout: 10000,
-  });
-  const rings = iframe.locator(".react-flow__node svg rect");
-  await expect(rings).toHaveCount(expected, { timeout: 5000 });
+  await expect(iframe.locator(".react-flow__node").first()).toBeVisible();
+  await expect(iframe.locator(STATUS_RING)).toHaveCount(expected);
 });
+
+then(
+  "I should see {int} node(s) with {string} text in the editor",
+  async ({ page }, count: number, text: string) => {
+    const matches = getEditorFrame(page).locator(".react-flow__node", { hasText: text });
+    await expect(matches).toHaveCount(count);
+  },
+);
+
+then(
+  "I should see at least {int} status ring(s) in the editor",
+  async ({ page }, minCount: number) => {
+    const rings = getEditorFrame(page).locator(STATUS_RING);
+    await expect(rings.first()).toBeVisible();
+    await expect.poll(() => rings.count()).toBeGreaterThanOrEqual(minCount);
+  },
+);

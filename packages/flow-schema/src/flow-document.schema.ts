@@ -97,6 +97,9 @@ const flowConfigSchema = z
     direction: z.enum(["horizontal", "vertical"]).optional(),
     edgeRouting: z.enum(["ORTHOGONAL", "POLYLINE", "SPLINES"]).optional(),
     cometAnimation: z.boolean().optional(),
+    // Any finite number is accepted on the wire; the editor clamps it to
+    // the `WAVE_SIZE` range rather than rejecting the whole document.
+    waveSize: z.number().finite().optional(),
     readOnly: z.boolean().optional(),
     toolbar: z.record(z.unknown()).optional(),
   })

@@ -4,7 +4,7 @@ import { NODE_TYPE_NAMES } from "com.db.tws.xsight.flow.components";
 import { setFlowData, setFlowParent } from "../flow.store";
 import { applyExecutionState, clearExecution, setExecutionDocRevision } from "../execution.store";
 import { setMode, setToolbarConfig } from "../tool.store";
-import { setCometAnimation, setDarkMode, setRingType } from "../ui-prefs.store";
+import { setCometAnimation, setDarkMode, setRingType, setWaveSize } from "../ui-prefs.store";
 import { setDirection, setEdgeRouting } from "../layout.store";
 import { setLayoutReady } from "../render-gate.store";
 import { getActiveFlowConfigDefaults } from "../flow-config.defaults";
@@ -14,7 +14,7 @@ import { flowEvents } from "../flow-events";
  * Applies a freshly-received `FLOW_DATA` payload to every relevant store.
  *
  * **Priority for editor preferences** (direction, edgeRouting, ringType,
- * darkMode): if `config.field` is present, that value wins; otherwise
+ * darkMode, cometAnimation, waveSize): if `config.field` is present, that value wins; otherwise
  * the field falls back to the *active* flow-config defaults
  * (built-in `DEFAULT_FLOW_CONFIG` unless the host overrode them via
  * `EditorProvider`'s `defaults` prop on mount). This way a loaded flow
@@ -91,6 +91,7 @@ export function syncFromIframe(message: FlowDataMessage) {
   setDirection(config?.direction ?? defaults.direction);
   setEdgeRouting(config?.edgeRouting ?? defaults.edgeRouting);
   setCometAnimation(config?.cometAnimation ?? defaults.cometAnimation);
+  setWaveSize(config?.waveSize ?? defaults.waveSize);
   // Document-level parent reference (set when the host re-sends a flow
   // in response to NODE_OPEN_CLICK). Cleared when absent so loading
   // the root flow clears any prior pill.

@@ -3,6 +3,8 @@
 //  - relative imports (./button, ./slider, ../lib/cn) instead of @/ aliases
 //  - fit-view button gained visible "Fit view" label next to its icon (a11y +
 //    discoverability after the editor toolbar's zoom/fit buttons were removed)
+//  - the slider and its icon-only zoom in / out buttons carry accessible
+//    names; the slider announces its value as a percentage
 import { Maximize, Minus, Plus } from "lucide-react";
 import { Panel, useViewport, useStore, useReactFlow, type PanelProps } from "@xyflow/react";
 import { Button } from "./button";
@@ -33,19 +35,31 @@ export function ZoomSlider({
       <div
         className={cn("flex gap-1", orientation === "horizontal" ? "flex-row" : "flex-col-reverse")}
       >
-        <Button variant="ghost" size="icon" onClick={() => zoomOut({ duration: 300 })}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Zoom out"
+          onClick={() => zoomOut({ duration: 300 })}
+        >
           <Minus className="h-4 w-4" />
         </Button>
         <Slider
           className={cn(orientation === "horizontal" ? "w-[140px]" : "h-[140px]")}
           orientation={orientation}
+          aria-label="Zoom"
+          aria-valuetext={`${(100 * zoom).toFixed(0)}%`}
           value={[zoom]}
           min={minZoom}
           max={maxZoom}
           step={0.1}
           onValueChange={(values) => zoomTo(values[0])}
         />
-        <Button variant="ghost" size="icon" onClick={() => zoomIn({ duration: 300 })}>
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label="Zoom in"
+          onClick={() => zoomIn({ duration: 300 })}
+        >
           <Plus className="h-4 w-4" />
         </Button>
       </div>

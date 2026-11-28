@@ -1,17 +1,23 @@
 import { proxy } from "valtio";
 import { proxyMap } from "valtio/utils";
 import type { RingType } from "com.db.tws.xsight.flow.api";
+import { WAVE_SIZE, clampWaveSize } from "com.db.tws.xsight.flow.core";
 
 export interface UiPrefsState {
   darkMode: boolean;
   ringType: RingType | null;
   /**
-   * When `true`, animated comet particles run on rings + progress-wave
-   * edges. When `false`, the editor skips creating the per-particle
-   * `<circle>`s entirely — the static ring stroke + status colour still
-   * render. Flip off on large flows where animation cost dominates.
+   * When `true`, the progress wave runs on rings and the edges leading
+   * to running nodes. When `false`, the editor does not render it at all
+   * — the static ring stroke + status colour still show. Flip off on
+   * large flows where animation cost dominates.
    */
   cometAnimation: boolean;
+  /**
+   * How big the progress wave is drawn, as a multiple of its designed
+   * size. Always inside the `WAVE_SIZE` range — {@link setWaveSize} clamps.
+   */
+  waveSize: number;
   expandedPanels: string[];
   /** When true, every BaseNode renders its NodeAppendix slot. Default false. */
   showAppendix: boolean;
@@ -26,6 +32,7 @@ export const uiPrefsState = proxy<UiPrefsState>({
   darkMode: false,
   ringType: null,
   cometAnimation: true,
+  waveSize: WAVE_SIZE.default,
   expandedPanels: ["properties"],
   showAppendix: false,
   nodeAppendixOverrides: proxyMap<string, boolean>(),
@@ -70,6 +77,11 @@ export function setCometAnimation(cometAnimation: boolean) {
   uiPrefsState.cometAnimation = cometAnimation;
 }
 
+/** Sets the progress-wave size, clamped to the supported range. */
+export function setWaveSize(waveSize: number) {
+  uiPrefsState.waveSize = clampWaveSize(waveSize);
+}
+
 export function togglePanel(panelId: string) {
   const idx = uiPrefsState.expandedPanels.indexOf(panelId);
   if (idx >= 0) {
@@ -83,6 +95,7 @@ export function resetUiPrefs() {
   uiPrefsState.darkMode = false;
   uiPrefsState.ringType = null;
   uiPrefsState.cometAnimation = true;
+  uiPrefsState.waveSize = WAVE_SIZE.default;
   uiPrefsState.expandedPanels = ["properties"];
   uiPrefsState.showAppendix = false;
   uiPrefsState.nodeAppendixOverrides.clear();

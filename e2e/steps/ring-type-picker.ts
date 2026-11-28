@@ -47,7 +47,7 @@ then(/^the ring-type picker shows "(outer|inset)"$/, async ({ page }, expected: 
   await expect(picker).toHaveValue(expected);
 });
 
-then("ring SVGs should render outside the node body", async ({ page }) => {
+then("the status rings should stand clear of their nodes", async ({ page }) => {
   const iframe = await waitForRingSvg(page);
   const svgs = iframe.locator(STATUS_RING_SVG);
   const count = await svgs.count();
@@ -64,7 +64,7 @@ then("ring SVGs should render outside the node body", async ({ page }) => {
   }
 });
 
-then("ring SVGs should render inside the node bounds", async ({ page }) => {
+then("the status rings should lie on the edges of their nodes", async ({ page }) => {
   const iframe = await waitForRingSvg(page);
   const svgs = iframe.locator(STATUS_RING_SVG);
   const count = await svgs.count();

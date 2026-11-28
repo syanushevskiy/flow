@@ -35,7 +35,6 @@ export {
   type StatusRingProps,
   type RingStatus,
   type RingType,
-  type RingWaveData,
 } from "./status-ring";
 
 // Factory
@@ -101,16 +100,22 @@ export {
   type ContextCell,
 } from "./node-context.utils";
 export {
+  resolveNodeRing,
   resolveNodeRingType,
   resolveNodeHandleOffset,
   getNodeRingGeometry,
   computeRingBounds,
   dominantStatus,
   asRingStatus,
+  executionRingStatus,
+  type NodeRing,
+  type RingExecution,
+  type ResolveNodeRingArgs,
   type NodeRingGeometry,
   type RingBoundsArgs,
   type RingBounds,
 } from "./node-ring.utils";
+export { ringWaveLengths, bodyTransitLength, type NodeBorder } from "./ring-geometry.utils";
 export { tokenizeSql, SQL_TOKEN_CLASSES, type SqlToken, type SqlTokenKind } from "./tokenize-sql";
 
 export const nodeTypes = {
