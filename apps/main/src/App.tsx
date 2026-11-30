@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { EditorProvider, useEditor } from "com.db.tws.xsight.flow.editor";
 import { ThemeProvider, useTheme } from "com.db.tws.xsight.flow.components";
-import { EditorToolbar, EditorSidebar, FlowCanvas } from "com.db.tws.xsight.flow.editor";
+import { EditorToolbar, FlowCanvas } from "com.db.tws.xsight.flow.editor";
 
 const ALLOWED_ORIGINS = [window.location.origin, "http://localhost:5774"];
 
@@ -25,8 +25,9 @@ export function App() {
           <div className="flex h-screen flex-col bg-background text-foreground">
             <EditorToolbar />
             <div className="flex flex-1 overflow-hidden">
+              {/* The Properties form floats next to the selected node/edge
+                  inside the canvas — FlowCanvas mounts it. */}
               <FlowCanvas />
-              <EditorSidebar />
             </div>
           </div>
         </ConfigBridge>

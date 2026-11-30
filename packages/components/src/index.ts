@@ -6,6 +6,17 @@ export { sectionVariants, stackVariants } from "./lib/styles/layout";
 export { headingVariants, textVariants } from "./lib/styles/typography";
 export { surfaceVariants, statusVariants } from "./lib/styles/surfaces";
 export { focusRingVariants, disabledVariants } from "./lib/styles/interactive";
+export {
+  addPartVariants,
+  conditionControlVariants,
+  conditionPreviewVariants,
+  conditionTokenVariants,
+  joinerVariants,
+  nestedGroupVariants,
+  parenVariants,
+  ruleChipVariants,
+  valueKindToggleVariants,
+} from "./lib/styles/condition-builder";
 
 // Components
 export { ThemeProvider, useTheme } from "./components/theme-provider";
@@ -213,10 +224,42 @@ export {
   RunningEdge,
   FailedEdge,
   EdgeWave,
+  EdgeToolbar,
+  edgeAnchorPoint,
   edgeTypes,
   routedLength,
   type EdgeWaveProps,
+  type EdgeToolbarProps,
+  type FlowPoint,
 } from "./components/edges";
+
+// Canvas-anchored panels (a form/card floating next to a node or edge)
+export { AnchoredPanel, type AnchoredPanelProps } from "./components/anchored-panel";
+export {
+  usePanelDragResize,
+  canvasBoundary,
+  PANEL_BOUNDARY_MARGIN,
+  PANEL_MIN_SIZE,
+  PANEL_MAX_SIZE,
+  PANEL_EXPANDED_SIZE,
+  PANEL_KEYBOARD_STEP,
+  PANEL_KEYBOARD_STEP_LARGE,
+  type PanelSize,
+  type PanelOffset,
+  type UsePanelDragResizeOptions,
+} from "./hooks/use-panel-drag-resize";
+export {
+  chooseAnchorPlacement,
+  fitRectInside,
+  type ScreenRect,
+  type BoundaryRect,
+  type AnchorRect,
+  type ContainerSize,
+  type AnchorSide,
+  type AnchorAlign,
+  type AnchorPlacement,
+  type ChooseAnchorPlacementOptions,
+} from "./lib/anchor-placement";
 
 // Progress wave (the swell that travels rings and edges)
 export {

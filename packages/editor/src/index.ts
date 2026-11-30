@@ -1,7 +1,7 @@
 // Components
 export { EditorToolbar } from "./components/editor-toolbar";
-export { EditorSidebar } from "./components/editor-sidebar";
 export { FlowCanvas } from "./components/flow-canvas";
+export { PropertiesPopover } from "./components/properties-popover";
 
 // Provider (iframe-side)
 export {
@@ -22,7 +22,7 @@ export {
 
 // Hooks
 export { useEditorToolbar } from "./hooks/use-editor-toolbar";
-export { useEditorSidebar } from "./hooks/use-editor-sidebar";
+export { usePropertiesPopover, type PropertiesPopoverTarget } from "./hooks/use-properties-popover";
 export {
   usePropertiesForm,
   type UsePropertiesFormOptions,

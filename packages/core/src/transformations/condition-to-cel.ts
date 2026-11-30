@@ -8,8 +8,8 @@ import type {
 /**
  * Compiles a structured {@link EdgeCondition} (the `condition.json` shape:
  * single-key operator objects) into a [CEL](https://cel.dev/) expression
- * string — the executable form the server evaluates and the editor shows in
- * the Properties panel.
+ * string — the executable form the server evaluates and the editor's
+ * condition builder previews.
  *
  * Pure and framework-agnostic (lives in `core`). It only renders the
  * expression; it does not evaluate it.

@@ -8,8 +8,9 @@ const { When: when, Then: then } = createBdd();
  * Steps for `edge-data.feature`. Edge labels render as an
  * `EdgeLabelRenderer` overlay (`data-testid="edge-label"`) that is now
  * clickable (selects the owning edge). Edge `data` is surfaced in the
- * Properties panel as `property-row`s; the row whose label matches the
- * property name holds an input labelled "Value".
+ * properties form — the popover anchored at the edge, `role="dialog"` — as
+ * `property-row`s; the row whose label matches the property name holds an
+ * input labelled "Value".
  */
 
 const propertyRowByLabel = (page: import("@playwright/test").Page, label: string) =>
@@ -41,7 +42,3 @@ then(
     });
   },
 );
-
-then("the properties drawer should be open", async ({ page }) => {
-  await expect(getEditorFrame(page).getByRole("dialog")).toBeVisible({ timeout: 5000 });
-});

@@ -9,6 +9,8 @@ export { RunningEdge } from "./running-edge";
 export { FailedEdge } from "./failed-edge";
 export { EdgeWave, type EdgeWaveProps } from "./edge-wave";
 export { EdgeLabel } from "./edge-label";
+export { EdgeToolbar, type EdgeToolbarProps } from "./edge-toolbar";
+export { edgeAnchorPoint, type FlowPoint } from "./edge-anchor.utils";
 export { routedLength } from "./routed-path.utils";
 
 export const edgeTypes = {

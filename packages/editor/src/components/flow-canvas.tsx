@@ -33,6 +33,7 @@ import { useParentFlow } from "../hooks/use-parent-flow";
 import { useContextFocus } from "../hooks/use-context-focus";
 import { useFlowTransition } from "../hooks/use-flow-transition";
 import { useProgressWave } from "../hooks/use-progress-wave";
+import { PropertiesPopover } from "./properties-popover";
 
 const shortcutKey = (): string =>
   typeof navigator !== "undefined" && /Mac/i.test(navigator.platform) ? "⌘ K" : "Ctrl K";
@@ -189,6 +190,9 @@ function FlowCanvasInner() {
                     </button>
                   </Panel>
                   <NodeSearchDialog open={search.open} onOpenChange={search.onOpenChange} />
+                  {/* The Properties form, anchored next to the selected
+                      node/edge — editable in edit mode, read-only otherwise. */}
+                  <PropertiesPopover />
                 </ReactFlow>
               </NodeActionContext.Provider>
             </ProgressWaveProvider>

@@ -273,11 +273,11 @@ export function updateNodeProperties(
     if (n.id !== nodeId) return n;
     const next = {
       ...n,
-      // Drop React Flow's `selected` flag: a Save closes the drawer (the form
-      // calls `onSaved`→`resetSelection`). If we kept `selected:true`, React
+      // Drop React Flow's `selected` flag: a Save closes the properties form
+      // (it calls `onSaved`→`resetSelection`). If we kept `selected:true`, React
       // Flow would receive a *new* still-selected node object and re-emit
       // `onSelectionChange` for it, re-populating the selection store right
-      // after `resetSelection` cleared it — so the drawer would never close.
+      // after `resetSelection` cleared it — so the form would never close.
       // Emitting it deselected makes the deselect stick. (Edges, selected via
       // the interaction path, don't trigger this re-emit — hence node-only bug.)
       selected: false,
@@ -291,7 +291,12 @@ export function updateNodeProperties(
         ...(props.description !== undefined && { description: props.description }),
       },
     } as FixedLayoutNode;
-    updated = next;
+    // A plain deep clone, separate from the stored object — the same reason
+    // as `updateEdgeProperties`: `next` is spread from a valtio proxy, so its
+    // nested objects (position, form, data values) are proxies, and the
+    // editor posts this return value to the host in NODE_UPDATED, where
+    // postMessage's structured clone throws on a proxy.
+    updated = clone(next);
     return next;
   });
   return updated;
@@ -316,7 +321,7 @@ export function updateEdgeProperties(
   flowState.edges = flowState.edges.map((e) => {
     if (e.id !== edgeId) return e;
     // `selected: false` for the same reason as nodes (see updateNodeProperties):
-    // Save closes the drawer, so the saved element must come out deselected.
+    // Save closes the form, so the saved element must come out deselected.
     const next = {
       ...e,
       selected: false,
@@ -351,9 +356,9 @@ export function selectNodes(nodeIds: string[]) {
 
 /**
  * Clears the `selected` flag React Flow writes onto nodes/edges (via
- * `applyNodeChanges`). Called when the Properties drawer closes so the canvas
+ * `applyNodeChanges`). Called when the Properties form closes so the canvas
  * highlight clears AND clicking the *same* element again is a fresh selection
- * (React Flow re-fires `onSelectionChange`, which reopens the drawer).
+ * (React Flow re-fires `onSelectionChange`, which reopens the form).
  *
  * Only reassigns when something was selected, to avoid a render loop.
  */

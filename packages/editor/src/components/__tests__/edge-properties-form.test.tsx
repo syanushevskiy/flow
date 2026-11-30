@@ -24,13 +24,19 @@ beforeEach(() => {
 });
 
 describe("EdgePropertiesForm", () => {
-  it("shows a single Label row populated with the edge's label", () => {
+  it("shows the Label row populated with the edge's label, then the Condition builder", () => {
     renderForm(makeEdge());
     const rows = screen.getAllByTestId("property-row");
-    expect(rows).toHaveLength(1);
-    expect(rows[0].getAttribute("data-source")).toBe("edge:label");
+    expect(rows.map((r) => r.getAttribute("data-source"))).toEqual([
+      "edge:label",
+      "edge:condition",
+    ]);
     expect(within(rows[0]).getByText("Label")).toBeInTheDocument();
     expect((within(rows[0]).getByLabelText("Value") as HTMLInputElement).value).toBe("Approve");
+    // No condition yet: the builder says the edge is always taken.
+    expect(within(rows[1]).getByTestId("condition-empty")).toHaveTextContent(
+      "No condition — this edge is always taken.",
+    );
   });
 
   it("on save: updates the store and emits EDGE_UPDATED with the new edge", () => {
@@ -89,6 +95,7 @@ describe("EdgePropertiesForm — dynamic data", () => {
     const rows = screen.getAllByTestId("property-row");
     expect(rows.map((r) => r.getAttribute("data-source"))).toEqual([
       "edge:label",
+      "edge:condition",
       "data:struct",
       "data:raw",
       "data:raw",
@@ -131,7 +138,7 @@ describe("EdgePropertiesForm — dynamic data", () => {
     renderForm(makeEdge({ data: { weight: 5, routing: { mode: "ORTHOGONAL", sections: [] } } }));
     // routing is not surfaced as an editable row…
     expect(screen.getAllByTestId("property-row").map((r) => r.getAttribute("data-source"))).toEqual(
-      ["edge:label", "data:raw"],
+      ["edge:label", "edge:condition", "data:raw"],
     );
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     // …but it survives the save untouched.
@@ -152,18 +159,15 @@ describe("EdgePropertiesForm — structured condition", () => {
     },
   };
 
-  it("shows the condition as a read-only CEL 'Condition' field, not a raw data row", () => {
+  it("shows the condition in the builder, not as a raw data row", () => {
     renderForm(makeEdge({ data: { condition } }));
     const sources = screen.getAllByTestId("property-row").map((r) => r.getAttribute("data-source"));
     expect(sources).toEqual(["edge:label", "edge:condition"]);
 
-    const condRow = screen
-      .getAllByTestId("property-row")
-      .find((r) => within(r).queryByText("Condition"))!;
-    const input = within(condRow).getByLabelText("Value") as HTMLInputElement;
-    expect(input.value).toBe('status == "approved" && role == "admin"');
-    // read-only even though the form is in edit mode
-    expect(input.disabled).toBe(true);
+    expect(screen.getAllByTestId("condition-rule")).toHaveLength(2);
+    expect(screen.getByTestId("condition-cel")).toHaveTextContent(
+      'status == "approved" && role == "admin"',
+    );
   });
 
   it("preserves the structured condition untouched when the edge is saved", () => {
@@ -186,5 +190,53 @@ describe("EdgePropertiesForm — structured condition", () => {
     expect(screen.getAllByTestId("property-row").map((r) => r.getAttribute("data-source"))).toEqual(
       ["edge:label", "edge:condition", "data:raw"],
     );
+  });
+});
+
+describe("EdgePropertiesForm — EDGE_UPDATED changes", () => {
+  const rowByLabel = (label: string) =>
+    screen.getAllByTestId("property-row").find((r) => within(r).queryByText(label))!;
+  const setValue = (label: string, value: string) =>
+    fireEvent.change(within(rowByLabel(label)).getByLabelText("Value"), { target: { value } });
+  const save = () => fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  const changesOf = (sendEvent: ReturnType<typeof vi.fn>) =>
+    (sendEvent.mock.calls[0][0] as FlowEvent<"EDGE_UPDATED">).payload.changes;
+
+  it("reports a renamed label", () => {
+    const { sendEvent } = renderForm(makeEdge());
+    setValue("Label", "Needs Review");
+    save();
+    expect(changesOf(sendEvent)).toEqual([
+      { field: "label", label: "Label", previous: "Approve", value: "Needs Review" },
+    ]);
+  });
+
+  it("reports a cleared label as unset", () => {
+    const { sendEvent } = renderForm(makeEdge());
+    setValue("Label", "");
+    save();
+    expect(changesOf(sendEvent)).toEqual([
+      { field: "label", label: "Label", previous: "Approve", value: undefined },
+    ]);
+  });
+
+  it("reports edited data alongside the label, in form order", () => {
+    const { sendEvent } = renderForm(makeEdge({ data: { retries: 2 } }));
+    setValue("retries", "5");
+    setValue("Label", "Retry");
+    save();
+    expect(changesOf(sendEvent)).toEqual([
+      { field: "label", label: "Label", previous: "Approve", value: "Retry" },
+      { field: "data", key: "retries", label: "retries", previous: 2, value: 5 },
+    ]);
+  });
+
+  it("never reports an untouched condition or the hidden routing", () => {
+    const condition = { expression: { equals: ["approved", "status"] as [string, string] } };
+    const { sendEvent } = renderForm(
+      makeEdge({ data: { condition, routing: { mode: "ORTHOGONAL", sections: [] } } }),
+    );
+    save();
+    expect(changesOf(sendEvent)).toEqual([]);
   });
 });

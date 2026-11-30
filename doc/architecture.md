@@ -120,8 +120,8 @@ The full editor runtime that runs inside the iframe. Depends on `api`, `core`, `
   - `ValidationService` — Zod schemas for runtime message validation.
   - `AuditService` — enterprise audit logging.
 - **`EditorProvider`** — React provider that creates `MessageReceiverService`, wires incoming messages to stores, sends `FLOW_LOADED` on mount.
-- **UI Components:** `EditorToolbar`, `EditorSidebar`, `FlowCanvas`.
-- **Hooks:** `useInternalFlow`, `useEditor`, `useHistory`, `useEditorToolbar`, `useEditorSidebar`, `useLayoutControls` (drives `applyElkLayout`; horizontal by default, applied once on first data load), `usePreventNodeCollision` (uses React Flow's built-in `getIntersectingNodes` AABB to revert a drop that lands on another node), `useDiscardChanges` (powers the "Discard changes" toolbar button; restores the pristine snapshot captured at data-load time).
+- **UI Components:** `EditorToolbar`, `FlowCanvas`, `PropertiesPopover` — the Properties form anchored next to the selected node/edge (mounted inside `FlowCanvas`; editable in edit mode, read-only otherwise; movable and resizable; Save emits `NODE_UPDATED` / `EDGE_UPDATED` with the exact `changes`). The edge form edits `data.condition` in a condition builder (`useConditionBuilder` + `condition-draft.utils.ts`; sentence and CEL previews from core's `conditionToText` / `conditionToCel`), reported as a `data`/`condition` change.
+- **Hooks:** `useInternalFlow`, `useEditor`, `useHistory`, `useEditorToolbar`, `usePropertiesPopover`, `useLayoutControls` (drives `applyElkLayout`; horizontal by default, applied once on first data load), `usePreventNodeCollision` (uses React Flow's built-in `getIntersectingNodes` AABB to revert a drop that lands on another node), `useDiscardChanges` (powers the "Discard changes" toolbar button; restores the pristine snapshot captured at data-load time).
 - **Discard policy**: "Discard changes" reverts the full canvas to its initial state. The composite action `discardAllChanges` calls both `restorePristine` (nodes, edges, viewport, selection from the graph-data snapshot) and `resetLayout` (direction + node spacing from the layout-state snapshot). Both snapshots are captured by `useLayoutControls` after the initial auto-layout completes, so the user-visible "initial" reflects the post-ELK positions the user first saw — not the raw host payload.
 - **`layout.store.ts`** owns `direction` and `nodeSpacing` plus their `initial*` snapshots; `useLayoutControls` reads from this store rather than holding the values in component state, so Discard restoring the initial values propagates to the canvas without any cross-hook coordination.
 - **Handle re-measurement on direction change**: when `useLayoutControls` detects a direction toggle it calls React Flow's `useUpdateNodeInternals` after ELK settles, so each node's handle position (Left/Right → Top/Bottom) is re-measured and edges re-route to the correct sides. `fitView` runs after two `requestAnimationFrame` ticks so the camera centers on the freshly measured geometry.
@@ -187,7 +187,7 @@ Dev-only logging utilities for valtio stores (per-store toggles, microtask-batch
 
 The editor application that runs inside the iframe. Composes `com.db.tws.xsight.flow.editor` and `com.db.tws.xsight.flow.components`.
 
-- Provider nesting: `EditorProvider > ThemeProvider > EditorToolbar + FlowCanvas + EditorSidebar`.
+- Provider nesting: `EditorProvider > ThemeProvider > EditorToolbar + FlowCanvas` (the Properties form lives inside `FlowCanvas`).
 - Depends on `editor`, `components`, `core`, `api`.
 
 ### `packages/playground` — Host App Simulator

@@ -44,6 +44,18 @@ export type ConditionExpression =
   | { lessThan: ConditionComparand }
   | { lessThanOrEquals: ConditionComparand };
 
+/** The logical operator keys — they nest sub-expressions. */
+export type ConditionLogicalOperator = "and" | "or";
+
+/** The comparison operator keys — they carry a `[value, field]` pair. */
+export type ConditionComparisonOperator =
+  | "equals"
+  | "notEquals"
+  | "greaterThan"
+  | "greaterThanOrEquals"
+  | "lessThan"
+  | "lessThanOrEquals";
+
 /** Stored at `FlowEdge.data.condition` (mirrors `condition.json`'s `condition`). */
 export interface EdgeCondition {
   expression: ConditionExpression;

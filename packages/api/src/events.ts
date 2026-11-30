@@ -70,21 +70,54 @@ export interface NodeMovedPayload {
 }
 
 /**
- * Emitted when the user edits a node's title, subtitle, description, or
- * data through the editor's Properties panel and clicks Save.
+ * Which part of a node or edge a {@link PropertyChange} touched: one of the
+ * top-level editable fields, or `"data"` — then {@link PropertyChange.key}
+ * names the `data` entry.
  */
-export interface NodeUpdatedPayload {
-  nodeId: string;
-  node: FixedLayoutNode;
+export type PropertyChangeField = "title" | "subTitle" | "description" | "label" | "data";
+
+/**
+ * One value the user changed in the editor's properties form, as stored
+ * before and after the Save. Values are the stored values — typed (a
+ * number stays a number) and `undefined` for a field that was unset or got
+ * cleared. For a structured `data` entry (`{ label, value, type }`) the
+ * change carries the entry's `value`, not the wrapper.
+ */
+export interface PropertyChange {
+  field: PropertyChangeField;
+  /** The `data` key, when `field` is `"data"`. */
+  key?: string;
+  /** The field's label as the form shows it (e.g. `"Title"`, `"Action ID"`). */
+  label: string;
+  previous: unknown;
+  value: unknown;
 }
 
 /**
- * Emitted when the user edits an edge's label through the editor's
- * Properties panel and clicks Save. Mirrors {@link NodeUpdatedPayload}.
+ * Emitted when the user edits a node's title, subtitle, description, or
+ * data through the editor's properties form and clicks Save.
+ */
+export interface NodeUpdatedPayload {
+  nodeId: string;
+  /** The node as stored after the save. */
+  node: FixedLayoutNode;
+  /**
+   * Exactly what this save changed, in form order. Empty when the user
+   * saved without changing anything.
+   */
+  changes: PropertyChange[];
+}
+
+/**
+ * Emitted when the user edits an edge's label or data through the editor's
+ * properties form and clicks Save. Mirrors {@link NodeUpdatedPayload}.
  */
 export interface EdgeUpdatedPayload {
   edgeId: string;
+  /** The edge as stored after the save. */
   edge: FlowEdge;
+  /** Exactly what this save changed, in form order (empty if nothing). */
+  changes: PropertyChange[];
 }
 
 export interface ViewportChangedPayload {

@@ -69,6 +69,9 @@ export type {
   NodeAddedPayload,
   NodeMovedPayload,
   NodeUpdatedPayload,
+  EdgeUpdatedPayload,
+  PropertyChange,
+  PropertyChangeField,
   NodeOpenClickPayload,
   ContextSelectedPayload,
   ContextBackPayload,
@@ -96,5 +99,7 @@ export type {
   EdgeCondition,
   ConditionExpression,
   ConditionComparand,
+  ConditionComparisonOperator,
+  ConditionLogicalOperator,
   ConditionOperand,
 } from "./edge-condition.types";

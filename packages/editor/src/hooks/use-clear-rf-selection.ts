@@ -5,10 +5,10 @@ import { selectionState } from "../stores/selection.store";
 import { clearElementSelection } from "../stores/flow.store";
 
 /**
- * When the panel selection clears (e.g. the Properties drawer is closed by
- * clicking outside / Esc), clear the canvas selection too — so the highlight
- * disappears and re-selecting the *same* element fires `onSelectionChange`
- * again (which reopens the drawer).
+ * When the panel selection clears (e.g. the Properties form is closed by
+ * Esc, ×, Save or a press outside the canvas), clear the canvas selection
+ * too — so the highlight disappears and re-selecting the *same* element
+ * fires `onSelectionChange` again (which reopens the form).
  *
  * Two sources must be cleared: a node's `selected` flag lives in the
  * controlled `flowState` (written by `applyNodeChanges`), while an edge

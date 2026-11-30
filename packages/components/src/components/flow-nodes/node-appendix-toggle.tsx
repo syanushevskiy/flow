@@ -47,7 +47,7 @@ export function NodeAppendixToggle({ nodeId, className }: NodeAppendixToggleProp
       onClick={(e) => {
         // Toggle ONLY the appendix. Stop the event before it reaches React
         // Flow's node-select handler, which would otherwise select the node
-        // and open the Properties drawer.
+        // and open its Properties form.
         e.stopPropagation();
         ctx.onToggle?.(nodeId);
       }}

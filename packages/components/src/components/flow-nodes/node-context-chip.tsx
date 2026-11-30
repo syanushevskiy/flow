@@ -63,7 +63,7 @@ export const NodeContextChip = forwardRef<HTMLButtonElement, NodeContextChipProp
         className={cn(
           // nodrag/nopan: clicking the chip must not drag the node or pan
           // the canvas; stopPropagation below keeps it from selecting the
-          // node and opening the Properties drawer.
+          // node and opening its Properties form.
           "nodrag nopan inline-flex items-center gap-1 rounded-full border bg-card px-2 py-0.5 text-xs shadow-sm",
           "hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           expanded && "ring-1 ring-ring",

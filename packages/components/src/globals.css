@@ -37,6 +37,11 @@
 
   --color-edge-failed: hsl(var(--edge-failed));
 
+  /* Edge condition builder: the "and" / "or" joiners and nested groups. */
+  --color-condition-and: hsl(var(--condition-and));
+  --color-condition-or: hsl(var(--condition-or));
+  --color-condition-group: hsl(var(--condition-group));
+
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -72,6 +77,10 @@
     --node-failed: 0 84.2% 60.2%;
     --node-success: 142 71% 45%;
     --edge-failed: 0 84.2% 60.2%;
+    /* Deep enough to pass WCAG AA as small text on a white card. */
+    --condition-and: 221 83% 45%;
+    --condition-or: 26 90% 37%;
+    --condition-group: 263 70% 50%;
     /*
      * Progress wave. The swell is drawn in the line's own colour; these
      * tune the two parts that must differ between a light and a dark
@@ -116,6 +125,9 @@
     --node-failed: 0 84.2% 60.2%;
     --node-success: 142 71% 45%;
     --edge-failed: 0 84.2% 60.2%;
+    --condition-and: 213 94% 68%;
+    --condition-or: 43 96% 56%;
+    --condition-group: 255 92% 76%;
     /*
      * On a dark canvas a translucent coloured glow sinks into the
      * background, so the glow runs at full strength and the core almost

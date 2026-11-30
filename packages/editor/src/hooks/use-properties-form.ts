@@ -2,6 +2,9 @@ import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { FixedLayoutNode } from "com.db.tws.xsight.flow.api";
 import { EditorContext } from "../providers/editor.provider";
 import { updateNodeProperties } from "../stores/flow.store";
+import { isAppendixEntryShape } from "./appendix-entry";
+import { collectPropertyChanges } from "./property-changes.utils";
+import type { ConditionBuilderState } from "./use-condition-builder";
 
 /**
  * Property entry types surfaced to the editor:
@@ -47,13 +50,6 @@ export interface PropertyEntry {
 }
 
 const RESERVED_DATA_KEYS = new Set(["title", "subTitle", "description", "status", "actions"]);
-
-const isAppendixEntryShape = (v: unknown): v is { label: string; value: string; type: string } =>
-  !!v &&
-  typeof v === "object" &&
-  typeof (v as { label?: unknown }).label === "string" &&
-  typeof (v as { value?: unknown }).value === "string" &&
-  typeof (v as { type?: unknown }).type === "string";
 
 const inferRawType = (value: unknown): EntryType => {
   if (typeof value === "number") return "number";
@@ -132,18 +128,37 @@ export function buildDataEntries(
 }
 
 /**
+ * Whether a row still shows exactly what {@link buildDataEntries} built it
+ * from `stored` — i.e. the user left it alone.
+ */
+const isUntouched = (entry: PropertyEntry, stored: unknown): boolean =>
+  entry.source === "data:struct"
+    ? isAppendixEntryShape(stored) && stored.value === entry.value
+    : stringifyValue(stored) === entry.value;
+
+/**
  * Folds edited `data:*` rows back into a plain `data` object, re-applying
  * the `hidden` (reserved) keys untouched. Inverse of {@link buildDataEntries}.
+ *
+ * With `original` (the `data` the rows were built from), a row the user did
+ * not change keeps its original stored value verbatim — the text round-trip
+ * is lossy (an object/array value would come back as its JSON string, an
+ * unusual struct `type` as `"text"`), and an untouched field must not be
+ * rewritten, let alone reported as changed.
  */
 export function applyDataEntries(
   entries: readonly PropertyEntry[],
   hidden: Record<string, unknown>,
+  original?: Record<string, unknown>,
 ): Record<string, unknown> {
   const data: Record<string, unknown> = { ...hidden };
   for (const e of entries) {
-    if (e.source === "data:struct" && e.dataKey) {
+    if (!e.dataKey || (e.source !== "data:struct" && e.source !== "data:raw")) continue;
+    if (original && e.dataKey in original && isUntouched(e, original[e.dataKey])) {
+      data[e.dataKey] = original[e.dataKey];
+    } else if (e.source === "data:struct") {
       data[e.dataKey] = { label: e.label, value: e.value, type: e.type };
-    } else if (e.source === "data:raw" && e.dataKey) {
+    } else {
       data[e.dataKey] = coerceRawValue(e.value, e.type);
     }
   }
@@ -153,8 +168,10 @@ export function applyDataEntries(
 const isReservedNodeDataKey = (key: string): boolean =>
   RESERVED_DATA_KEYS.has(key) || key.startsWith("ringWave");
 
+type EditableNodeFields = Pick<FixedLayoutNode, "title" | "subTitle" | "description" | "data">;
+
 const buildEntries = (
-  node: FixedLayoutNode,
+  node: EditableNodeFields,
 ): { entries: PropertyEntry[]; hidden: Record<string, unknown> } => {
   const top: PropertyEntry[] = [
     {
@@ -193,7 +210,10 @@ export interface UsePropertiesFormReturn {
   entries: readonly PropertyEntry[];
   readOnly: boolean;
   updateEntryValue: (rowId: string, value: string) => void;
-  handleSave: () => void;
+  /** Saves the form; `false` when it refused (something is unfinished) and stays open. */
+  handleSave: () => boolean;
+  /** The edge condition builder — rendered in place of the `edge:condition` row. */
+  condition?: ConditionBuilderState;
 }
 
 /**
@@ -212,7 +232,14 @@ export function usePropertiesForm({
   mode,
 }: UsePropertiesFormOptions): UsePropertiesFormReturn {
   const editor = useContext(EditorContext);
-  const initial = useMemo(() => buildEntries(node), [node]);
+  // Keyed on the editable fields, not the node object: dragging, selecting
+  // or re-measuring the node replaces the object (new position / `selected`
+  // / `measured`) and must not wipe values typed into the open form.
+  const { title, subTitle, description, data } = node;
+  const initial = useMemo(
+    () => buildEntries({ title, subTitle, description, data }),
+    [title, subTitle, description, data],
+  );
 
   const [entries, setEntries] = useState<PropertyEntry[]>(initial.entries);
   const [hidden, setHidden] = useState<Record<string, unknown>>(initial.hidden);
@@ -228,12 +255,12 @@ export function usePropertiesForm({
     [],
   );
 
-  const handleSave = useCallback(() => {
+  const handleSave = useCallback((): boolean => {
     const top = Object.fromEntries(
       entries.filter((e) => e.source.startsWith("top:")).map((e) => [e.source.slice(4), e.value]),
     ) as { title?: string; subTitle?: string; description?: string };
 
-    const data = applyDataEntries(entries, hidden);
+    const data = applyDataEntries(entries, hidden, node.data);
 
     const updated = updateNodeProperties(node.id, {
       title: top.title ?? "",
@@ -244,10 +271,17 @@ export function usePropertiesForm({
     if (updated && editor) {
       editor.sendEvent({
         type: "NODE_UPDATED",
-        payload: { nodeId: updated.id, node: updated },
+        payload: {
+          nodeId: updated.id,
+          node: updated,
+          // `node` is the (plain) snapshot the form was opened on — the
+          // stored state before this save.
+          changes: collectPropertyChanges(entries, node, updated),
+        },
       });
     }
-  }, [editor, entries, hidden, node.id]);
+    return true;
+  }, [editor, entries, hidden, node]);
 
   return {
     entries,

@@ -175,7 +175,7 @@ The full editor runtime inside the iframe. Manages all state, services, and UI.
 │  • useEditor() — editor state snapshot                      │
 │  • useHistory() — undo/redo state and actions               │
 │  • useEditorToolbar() — toolbar-specific derived state      │
-│  • useEditorSidebar() — sidebar-specific derived state      │
+│  • usePropertiesPopover() — the anchored Properties form    │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -261,6 +261,29 @@ type FlowEventType =
 type FlowEvent<T extends FlowEventType = FlowEventType> = {
   [K in FlowEventType]: { type: K; payload: FlowEventPayloadMap[K] };
 }[T];
+
+// Properties-form Save (edit mode — the form anchored next to the node/edge):
+// the stored element after the save, plus exactly what the save changed.
+interface NodeUpdatedPayload {
+  nodeId: string;
+  node: FixedLayoutNode;
+  changes: PropertyChange[];
+}
+interface EdgeUpdatedPayload {
+  edgeId: string;
+  edge: FlowEdge;
+  changes: PropertyChange[];
+}
+interface PropertyChange {
+  field: "title" | "subTitle" | "description" | "label" | "data";
+  key?: string; // the `data` key when field === "data"
+  label: string; // the field's label in the form, e.g. "Title"
+  previous: unknown; // stored value before (undefined = was unset)
+  value: unknown; // stored value after (undefined = cleared)
+}
+// e.g. { type: "NODE_UPDATED", payload: { nodeId: "start", node: {…},
+//   changes: [{ field: "title", label: "Title", previous: "On Form Submit", value: "Intake" }] } }
+// `changes` is empty when the user pressed Save without editing anything.
 ```
 
 ### Why Asymmetric Communication
@@ -353,8 +376,8 @@ import { ThemeProvider } from "com.db.tws.xsight.flow.components";
 <EditorProvider allowedOrigins={["https://host.bank.example.com"]}>
   <ThemeProvider>
     <EditorToolbar />
+    {/* Mounts the Properties form next to the selected node/edge. */}
     <FlowCanvas />
-    <EditorSidebar />
   </ThemeProvider>
 </EditorProvider>;
 ```

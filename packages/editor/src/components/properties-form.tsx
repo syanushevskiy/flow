@@ -6,6 +6,7 @@ import {
   type UsePropertiesFormReturn,
 } from "../hooks/use-properties-form";
 import { useEdgePropertiesForm } from "../hooks/use-edge-properties-form";
+import { ConditionBuilder } from "./condition-builder";
 
 const TYPE_BADGE_CLASS =
   "text-[10px] uppercase tracking-wide text-muted-foreground bg-muted px-1.5 py-0.5 rounded";
@@ -16,23 +17,99 @@ const TEXTAREA_BASE_CLASS =
 const SELECT_CLASS =
   "h-10 rounded-md border border-input bg-background px-2 text-sm disabled:cursor-not-allowed disabled:opacity-50";
 
-interface PropertyRowProps {
+/**
+ * How a form lays its rows out:
+ *  - `"inline"` — label + type badge in a fixed-width left column, the
+ *    value on the right: one line per row (for a wide panel).
+ *  - `"stacked"` — label + badge on a line above a full-width value: fits
+ *    a narrow panel (the popover anchored next to a node or edge).
+ */
+export type PropertyFormLayout = "inline" | "stacked";
+
+interface PropertyValueControlProps {
   entry: PropertyEntry;
   readOnly: boolean;
   onValueChange: (next: string) => void;
 }
 
+/** The value input for one row — textarea, true/false select, or text/number input. */
+function PropertyValueControl({ entry, readOnly, onValueChange }: PropertyValueControlProps) {
+  if (entry.type === "pre" || entry.type === "sql") {
+    return (
+      <textarea
+        id={entry.rowId}
+        aria-label="Value"
+        value={entry.value}
+        rows={Math.min(12, Math.max(3, entry.value.split("\n").length))}
+        readOnly={readOnly}
+        disabled={readOnly}
+        onChange={(e) => onValueChange(e.target.value)}
+        className={cn(TEXTAREA_BASE_CLASS, "font-mono whitespace-pre")}
+        spellCheck={false}
+      />
+    );
+  }
+  if (entry.type === "boolean") {
+    return (
+      <select
+        id={entry.rowId}
+        aria-label="Value"
+        value={entry.value === "true" ? "true" : "false"}
+        disabled={readOnly}
+        onChange={(e) => onValueChange(e.target.value)}
+        className={cn(SELECT_CLASS, "w-full")}
+      >
+        <option value="false">false</option>
+        <option value="true">true</option>
+      </select>
+    );
+  }
+  return (
+    <Input
+      id={entry.rowId}
+      aria-label="Value"
+      type={entry.type === "number" ? "number" : "text"}
+      value={entry.value}
+      readOnly={readOnly}
+      disabled={readOnly}
+      onChange={(e) => onValueChange(e.target.value)}
+    />
+  );
+}
+
+interface PropertyRowProps {
+  entry: PropertyEntry;
+  readOnly: boolean;
+  layout: PropertyFormLayout;
+  onValueChange: (next: string) => void;
+}
+
 /**
- * One label/type/value row — shared by edit and display modes. Pure
- * presentation: receives the entry + `readOnly` and forwards value changes
- * via the callback. The label + type badge sit in a fixed-width LEFT column
- * with the input on the right, so each row is a single line (more vertical
- * room than a stacked label-over-input layout).
+ * One label/type/value row — shared by edit and display modes and by both
+ * layouts (see {@link PropertyFormLayout}). Pure presentation: receives the
+ * entry + `readOnly` and forwards value changes via the callback.
  */
-function PropertyRow({ entry, readOnly: formReadOnly, onValueChange }: PropertyRowProps) {
-  // A row can opt into read-only even in an editable form (e.g. a derived
-  // value like the CEL `Condition` field that mirrors a structured AST).
+function PropertyRow({ entry, readOnly: formReadOnly, layout, onValueChange }: PropertyRowProps) {
+  // A row can opt into read-only even in an editable form (a derived value).
   const readOnly = formReadOnly || entry.readOnly === true;
+  const control = (
+    <PropertyValueControl entry={entry} readOnly={readOnly} onValueChange={onValueChange} />
+  );
+
+  if (layout === "stacked") {
+    return (
+      <div className="flex flex-col gap-1.5" data-testid="property-row" data-source={entry.source}>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor={entry.rowId} className="min-w-0 break-words leading-tight">
+            {entry.label}
+          </Label>
+          <span className={cn(TYPE_BADGE_CLASS, "shrink-0")}>{entry.type}</span>
+        </div>
+        {control}
+      </div>
+    );
+  }
+
   return (
     <div
       className="flex items-start gap-3 rounded-md border p-2"
@@ -45,45 +122,15 @@ function PropertyRow({ entry, readOnly: formReadOnly, onValueChange }: PropertyR
         </Label>
         <span className={cn(TYPE_BADGE_CLASS, "self-start")}>{entry.type}</span>
       </div>
-      <div className="min-w-0 flex-1">
-        {entry.type === "pre" || entry.type === "sql" ? (
-          <textarea
-            id={entry.rowId}
-            aria-label="Value"
-            value={entry.value}
-            rows={Math.min(12, Math.max(3, entry.value.split("\n").length))}
-            readOnly={readOnly}
-            disabled={readOnly}
-            onChange={(e) => onValueChange(e.target.value)}
-            className={cn(TEXTAREA_BASE_CLASS, "font-mono whitespace-pre")}
-            spellCheck={false}
-          />
-        ) : entry.type === "boolean" ? (
-          <select
-            id={entry.rowId}
-            aria-label="Value"
-            value={entry.value === "true" ? "true" : "false"}
-            disabled={readOnly}
-            onChange={(e) => onValueChange(e.target.value)}
-            className={cn(SELECT_CLASS, "w-full")}
-          >
-            <option value="false">false</option>
-            <option value="true">true</option>
-          </select>
-        ) : (
-          <Input
-            id={entry.rowId}
-            aria-label="Value"
-            type={entry.type === "number" ? "number" : "text"}
-            value={entry.value}
-            readOnly={readOnly}
-            disabled={readOnly}
-            onChange={(e) => onValueChange(e.target.value)}
-          />
-        )}
-      </div>
+      <div className="min-w-0 flex-1">{control}</div>
     </div>
   );
+}
+
+interface PropertyEntryFormProps extends UsePropertiesFormReturn {
+  layout: PropertyFormLayout;
+  onSaved?: () => void;
+  onCancel?: () => void;
 }
 
 /**
@@ -97,42 +144,72 @@ function PropertyEntryForm({
   readOnly,
   updateEntryValue,
   handleSave,
+  condition,
+  layout,
   onSaved,
-}: UsePropertiesFormReturn & { onSaved?: () => void }) {
+  onCancel,
+}: PropertyEntryFormProps) {
+  const stacked = layout === "stacked";
   return (
     <form
-      className="flex min-h-0 flex-1 flex-col gap-4"
+      className={cn("flex min-h-0 flex-1 flex-col", !stacked && "gap-4")}
       onSubmit={(e) => {
         e.preventDefault();
         if (readOnly) return;
-        handleSave();
-        onSaved?.();
+        // A refused save (an unfinished condition rule) keeps the form open.
+        if (handleSave()) onSaved?.();
       }}
     >
       {/* Only the property rows scroll; the Save footer below stays pinned so
           it's reachable no matter how many rows the element has. */}
       <div
+        data-testid="property-rows"
         className={cn(
           "min-h-0 flex-1 overflow-y-auto",
           stackVariants({ direction: "col", gap: "md" }),
+          stacked && "p-3",
         )}
       >
-        {entries.map((entry) => (
-          <PropertyRow
-            key={entry.rowId}
-            entry={entry}
-            readOnly={readOnly}
-            onValueChange={(v) => updateEntryValue(entry.rowId, v)}
-          />
-        ))}
+        {entries.map((entry) =>
+          entry.source === "edge:condition" && condition ? (
+            <div key={entry.rowId} data-testid="property-row" data-source={entry.source}>
+              <ConditionBuilder state={condition} />
+            </div>
+          ) : (
+            <PropertyRow
+              key={entry.rowId}
+              entry={entry}
+              readOnly={readOnly}
+              layout={layout}
+              onValueChange={(v) => updateEntryValue(entry.rowId, v)}
+            />
+          ),
+        )}
       </div>
-      {!readOnly && (
-        <div className="shrink-0 border-t border-border bg-background pt-4">
-          <Button type="submit" className="w-full">
-            Save
-          </Button>
-        </div>
-      )}
+      {!readOnly &&
+        (stacked ? (
+          <div className="flex shrink-0 justify-end gap-2 border-t border-border bg-card px-3 py-2">
+            {onCancel && (
+              <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+                Cancel
+              </Button>
+            )}
+            <Button type="submit" size="sm">
+              Save
+            </Button>
+          </div>
+        ) : (
+          <div className="flex shrink-0 gap-2 border-t border-border bg-background pt-4">
+            {onCancel && (
+              <Button type="button" variant="outline" className="flex-1" onClick={onCancel}>
+                Cancel
+              </Button>
+            )}
+            <Button type="submit" className="flex-1">
+              Save
+            </Button>
+          </div>
+        ))}
     </form>
   );
 }
@@ -144,24 +221,54 @@ function PropertyEntryForm({
  */
 type PropertyFormMode = "edit" | "display";
 
-export interface PropertiesFormProps {
+interface PropertyFormShellProps {
+  mode: PropertyFormMode;
+  /** Row layout — `"inline"` (default) or `"stacked"`, see {@link PropertyFormLayout}. */
+  layout?: PropertyFormLayout;
+  /** Called after a successful Save (e.g. to close the form). */
+  onSaved?: () => void;
+  /** When set, a Cancel button renders next to Save and calls this. */
+  onCancel?: () => void;
+}
+
+export interface PropertiesFormProps extends PropertyFormShellProps {
   node: FixedLayoutNode;
-  mode: PropertyFormMode;
-  /** Called after a successful Save (e.g. to close the drawer). */
-  onSaved?: () => void;
 }
 
-export function PropertiesForm({ node, mode, onSaved }: PropertiesFormProps) {
-  return <PropertyEntryForm {...usePropertiesForm({ node, mode })} onSaved={onSaved} />;
+export function PropertiesForm({
+  node,
+  mode,
+  layout = "inline",
+  onSaved,
+  onCancel,
+}: PropertiesFormProps) {
+  return (
+    <PropertyEntryForm
+      {...usePropertiesForm({ node, mode })}
+      layout={layout}
+      onSaved={onSaved}
+      onCancel={onCancel}
+    />
+  );
 }
 
-export interface EdgePropertiesFormProps {
+export interface EdgePropertiesFormProps extends PropertyFormShellProps {
   edge: FlowEdge;
-  mode: PropertyFormMode;
-  /** Called after a successful Save (e.g. to close the drawer). */
-  onSaved?: () => void;
 }
 
-export function EdgePropertiesForm({ edge, mode, onSaved }: EdgePropertiesFormProps) {
-  return <PropertyEntryForm {...useEdgePropertiesForm({ edge, mode })} onSaved={onSaved} />;
+export function EdgePropertiesForm({
+  edge,
+  mode,
+  layout = "inline",
+  onSaved,
+  onCancel,
+}: EdgePropertiesFormProps) {
+  return (
+    <PropertyEntryForm
+      {...useEdgePropertiesForm({ edge, mode })}
+      layout={layout}
+      onSaved={onSaved}
+      onCancel={onCancel}
+    />
+  );
 }

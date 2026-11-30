@@ -1,4 +1,10 @@
 export { conditionToCel } from "./condition-to-cel";
+export {
+  conditionToText,
+  conditionToTokens,
+  CONDITION_OPERATOR_PHRASES,
+  type ConditionTextToken,
+} from "./condition-to-text";
 export { flattenHierarchy } from "./flatten-hierarchy";
 export { computeAutoFitViewport } from "./compute-viewport";
 export { deriveFlowState } from "./derive-flow-state";

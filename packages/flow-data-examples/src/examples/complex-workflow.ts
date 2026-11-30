@@ -470,9 +470,9 @@ export const complexWorkflow: FlowDataExample = {
       { id: "e2", source: "validate", target: "auth", type: "success" },
       { id: "e3", source: "auth", target: "auth-fail", type: "failed" },
       // Edges carry a structured `data.condition` AST (the `condition.json`
-      // shape: single-key operator objects). The editor compiles it to a CEL
-      // string and shows it as a read-only "Condition" field in the Properties
-      // panel; the server evaluates the same AST to pick the branch.
+      // shape: single-key operator objects). The editor's edge form edits it
+      // in the condition builder (rule cards, read back as a sentence and as
+      // CEL); the server evaluates the same AST to pick the branch.
       {
         id: "e4",
         source: "auth",

@@ -13,29 +13,25 @@ pnpm add com.db.tws.xsight.flow.editor com.db.tws.xsight.flow.core com.db.tws.xs
 ## Usage
 
 ```tsx
-import {
-  EditorProvider,
-  FlowCanvas,
-  EditorToolbar,
-  EditorSidebar,
-} from "com.db.tws.xsight.flow.editor";
+import { EditorProvider, FlowCanvas, EditorToolbar } from "com.db.tws.xsight.flow.editor";
 
 export function IframeApp() {
   return (
     <EditorProvider>
       <EditorToolbar />
-      <EditorSidebar />
       <FlowCanvas />
     </EditorProvider>
   );
 }
 ```
 
+Selecting a node or edge opens its Properties form right next to it — editable in edit mode, read-only otherwise. `FlowCanvas` mounts it; there is no separate panel to render.
+
 ## What's inside
 
 - **Providers**: `EditorProvider`, `EditorContext`
-- **Components**: `EditorToolbar`, `EditorSidebar`, `FlowCanvas`
-- **Hooks**: `useInternalFlow`, `useEditor`, `useHistory`, `useEditMode`, `useEditorToolbar`, `useEditorSidebar`
+- **Components**: `EditorToolbar`, `FlowCanvas`, `PropertiesPopover` (the Properties form anchored next to the selected node/edge, movable and resizable — `FlowCanvas` mounts it for you). An edge's form includes the **condition builder** for `data.condition`: one wrapping line of rule chips (field · operator · value) joined by AND / OR pills, nested groups in parentheses, a live plain-English + CEL preview; Save refuses an unfinished rule.
+- **Hooks**: `useInternalFlow`, `useEditor`, `useHistory`, `useEditMode`, `useEditorToolbar`, `usePropertiesPopover`
 - **Stores** (Valtio): `flowState`, `editorState`, `historyState` + associated action functions
 - **Composite actions**: `deleteNodeWithHistory`, `syncFromIframe`, `startEditMode`, `cancelEditMode`, `saveEditMode`
 - **Services**: `MessageReceiverService`, `flowMessageSchema` (Zod), `ConsoleAuditService`

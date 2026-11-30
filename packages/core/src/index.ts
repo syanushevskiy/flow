@@ -1,6 +1,10 @@
 export { RING_TYPES } from "./types";
 export {
   conditionToCel,
+  conditionToText,
+  conditionToTokens,
+  CONDITION_OPERATOR_PHRASES,
+  type ConditionTextToken,
   flattenHierarchy,
   computeAutoFitViewport,
   deriveFlowState,

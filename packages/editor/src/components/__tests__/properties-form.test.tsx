@@ -179,6 +179,92 @@ describe("PropertiesForm — edit mode", () => {
     expect(event.payload.node.data).toMatchObject({ count: 42 });
   });
 
+  describe("NODE_UPDATED changes", () => {
+    const rowBySource = (source: string) =>
+      screen.getAllByTestId("property-row").find((r) => r.getAttribute("data-source") === source)!;
+    const rowByLabel = (label: string) =>
+      screen.getAllByTestId("property-row").find((r) => within(r).queryByText(label))!;
+    const setValue = (row: HTMLElement, value: string) =>
+      fireEvent.change(within(row).getByLabelText("Value"), { target: { value } });
+    const save = () => fireEvent.click(screen.getByRole("button", { name: "Save" }));
+    const changesOf = (sendEvent: ReturnType<typeof vi.fn>) =>
+      (sendEvent.mock.calls[0][0] as FlowEvent<"NODE_UPDATED">).payload.changes;
+
+    it("reports exactly the changed fields, previous → value, in form order", () => {
+      const { sendEvent } = renderForm(makeNode({ data: { region: "EU", weight: 3 } }));
+      setValue(rowByLabel("region"), "US");
+      setValue(rowBySource("top:title"), "Renamed");
+      save();
+      expect(changesOf(sendEvent)).toEqual([
+        { field: "title", label: "Title", previous: "Node 1", value: "Renamed" },
+        { field: "data", key: "region", label: "region", previous: "EU", value: "US" },
+      ]);
+    });
+
+    it("reports typed values for typed data (a number stays a number)", () => {
+      const { sendEvent } = renderForm(makeNode({ data: { weight: 3 } }));
+      setValue(rowByLabel("weight"), "42");
+      save();
+      expect(changesOf(sendEvent)).toEqual([
+        { field: "data", key: "weight", label: "weight", previous: 3, value: 42 },
+      ]);
+    });
+
+    it("reports a structured entry's value, not its wrapper", () => {
+      const { sendEvent } = renderForm(
+        makeNode({ data: { id: { label: "Action ID", value: "v1", type: "text" } } }),
+      );
+      setValue(rowByLabel("Action ID"), "v2");
+      save();
+      expect(changesOf(sendEvent)).toEqual([
+        { field: "data", key: "id", label: "Action ID", previous: "v1", value: "v2" },
+      ]);
+    });
+
+    it("reports a cleared subtitle as unset", () => {
+      const { sendEvent } = renderForm(makeNode({ subTitle: "Sub" }));
+      setValue(rowBySource("top:subTitle"), "");
+      save();
+      expect(changesOf(sendEvent)).toEqual([
+        { field: "subTitle", label: "Subtitle", previous: "Sub", value: undefined },
+      ]);
+    });
+
+    it("reports nothing for a save without edits", () => {
+      const { sendEvent } = renderForm(makeNode());
+      save();
+      expect(sendEvent).toHaveBeenCalledTimes(1);
+      expect(changesOf(sendEvent)).toEqual([]);
+    });
+
+    it("reports nothing for a field retyped to its original value", () => {
+      const { sendEvent } = renderForm(makeNode());
+      setValue(rowBySource("top:title"), "Changed");
+      setValue(rowBySource("top:title"), "Node 1");
+      save();
+      expect(changesOf(sendEvent)).toEqual([]);
+    });
+
+    it("keeps an untouched object-valued data entry verbatim and does not report it", () => {
+      const limits = { min: 1, max: 9 };
+      const { sendEvent } = renderForm(makeNode({ data: { limits, region: "EU" } }));
+      setValue(rowByLabel("region"), "US");
+      save();
+      // The text round-trip would have turned it into a JSON string.
+      expect(flowState.nodes.find((n) => n.id === "n1")!.data).toMatchObject({ limits });
+      expect(changesOf(sendEvent).map((c) => c.key)).toEqual(["region"]);
+    });
+
+    it("sends a plain, postMessage-cloneable node", () => {
+      const { sendEvent } = renderForm(makeNode());
+      setValue(rowBySource("top:title"), "Renamed");
+      save();
+      const { payload } = sendEvent.mock.calls[0][0] as FlowEvent<"NODE_UPDATED">;
+      // structuredClone throws DataCloneError on a valtio proxy anywhere inside.
+      expect(() => structuredClone(payload)).not.toThrow();
+    });
+  });
+
   it("pins Save outside the scrollable rows region so it stays visible", () => {
     renderForm(makeNode());
     const save = screen.getByRole("button", { name: "Save" });

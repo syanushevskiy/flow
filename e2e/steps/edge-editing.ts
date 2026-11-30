@@ -6,10 +6,11 @@ const { When: when, Then: then } = createBdd();
 
 /**
  * Steps for `edge-editing.feature`. An edge label renders as an
- * `EdgeLabelRenderer` overlay carrying `data-testid="edge-label"`; the
- * Properties panel (a right-side drawer, `role="dialog"`) surfaces the
+ * `EdgeLabelRenderer` overlay carrying `data-testid="edge-label"`; in edit
+ * mode the properties form is the popover anchored at the edge
+ * (`data-testid="properties-popover"`, `role="dialog"`), which surfaces the
  * editable label as a row with `data-source="edge:label"` and an input
- * labelled "Value". The form's Save button lives inside that dialog —
+ * labelled "Value". The form's Save button lives inside that popover —
  * distinct from the toolbar Save (which sits in `role="toolbar"`).
  */
 
@@ -33,15 +34,16 @@ when("I set the edge Label field to {string}", async ({ page }, value: string) =
 });
 
 when("I save the edge properties", async ({ page }) => {
-  // Scope to the Properties drawer so we hit the form's Save, not the toolbar's.
-  await getEditorFrame(page).getByRole("dialog").getByRole("button", { name: "Save" }).click();
-  // Saving closes the drawer (and its modal overlay).
-  await expect(getEditorFrame(page).getByRole("dialog")).toHaveCount(0, { timeout: 5000 });
+  const form = getEditorFrame(page).getByTestId("properties-popover");
+  // Scope to the popover so we hit the form's Save, not the toolbar's.
+  await form.getByRole("button", { name: "Save", exact: true }).click();
+  // Saving closes the form.
+  await expect(form).toHaveCount(0, { timeout: 5000 });
 });
 
 when("I close the properties panel", async ({ page }) => {
-  // Esc closes the drawer (clears selection); the modal overlay otherwise
-  // blocks interaction with the canvas behind it.
+  // Esc closes the properties form (popover in edit mode, drawer in display
+  // mode) and clears the selection.
   await getEditorFrame(page).getByRole("dialog").press("Escape");
   await expect(getEditorFrame(page).getByRole("dialog")).toHaveCount(0, { timeout: 5000 });
 });
