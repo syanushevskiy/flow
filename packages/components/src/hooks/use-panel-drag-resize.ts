@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import {
   fitRectInside,
   type AnchorAlign,
@@ -58,7 +58,7 @@ export function canvasBoundary(panel: HTMLElement): BoundaryRect | null {
 
 /**
  * How much of a width/height change shifts an anchored panel's top-left
- * corner. The anchoring wrapper (`NodeToolbar` / `EdgeToolbar`) translates
+ * corner. The anchoring wrapper (`CanvasAnchor`, `NodeToolbar`, `EdgeToolbar`) translates
  * the panel by a percentage of its own size — `-50%` across for a centred
  * panel, `-100%` up for one opened above its anchor — so growing it moves
  * that corner by the same fraction. A corner-grip resize adds the fraction
@@ -112,7 +112,9 @@ interface Gesture extends GestureOrigin {
  * - **Expand** grows the panel to {@link PANEL_EXPANDED_SIZE} (never bigger
  *   than the boundary), then shifts it so all of it is on screen; collapsing
  *   restores the size and offset it had.
- * - **Reset** returns to the content-driven size at the anchored spot.
+ * - **Reset** returns to the content-driven size at the spot it opened at.
+ * - **Opening** — a panel that would hang past a canvas edge slides onto
+ *   the canvas before its first paint (see the effect for when).
  *
  * None of these can take the panel outside its boundary (the canvas, by
  * default), so its header — the handle to drag it back — never ends up
@@ -139,6 +141,31 @@ export function usePanelDragResize({
     offset: PanelOffset;
     size: PanelSize | null;
   } | null>(null);
+  /** Where the panel opened — and where Reset puts it back (see the effect below). */
+  const openingOffset = useRef<PanelOffset>({ x: 0, y: 0 });
+
+  // Before the first paint, slide the panel just enough to be all on the
+  // canvas — once, on mount:
+  // - sideways, when a wide panel would hang past the left or right edge
+  //   (its anchor's alignment only picks the best of three spots);
+  // - up or down, only when the canvas is too short for it on either side
+  //   of its anchor. It then overlaps its node rather than open with its
+  //   header — title, move grip, close — or its Save row cut off. With
+  //   room, the anchoring already sized it to fit, and nothing moves.
+  useLayoutEffect(() => {
+    const el = panelRef.current;
+    const bounds = el ? getBoundary(el) : null;
+    if (!el || !bounds) return;
+    const box = el.getBoundingClientRect();
+    const { dx, dy } = fitRectInside(
+      { left: box.left, top: box.top, width: box.width, height: box.height },
+      bounds,
+      PANEL_BOUNDARY_MARGIN,
+    );
+    if (dx === 0 && dy === 0) return;
+    openingOffset.current = { x: dx, y: dy };
+    setOffset(openingOffset.current);
+  }, []);
 
   const clampSize = (next: PanelSize, max: PanelSize = maxSize): PanelSize => ({
     width: Math.round(clamp(next.width, minSize.width, Math.min(max.width, maxSize.width))),
@@ -302,7 +329,7 @@ export function usePanelDragResize({
 
   const reset = () => {
     gesture.current = null;
-    setOffset({ x: 0, y: 0 });
+    setOffset(openingOffset.current);
     setSize(null);
     setBeforeExpand(null);
   };

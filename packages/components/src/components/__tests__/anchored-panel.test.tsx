@@ -38,6 +38,106 @@ describe("AnchoredPanel", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("caps its content-driven width at maxSize, so it fits a narrow canvas", () => {
+    mount({ maxSize: { width: 500, height: 400 } });
+    expect(panel().style.maxWidth).toBe("500px");
+  });
+
+  describe("opening on a canvas", () => {
+    /**
+     * Opens a 260×160 panel in a 1000×700 canvas where its anchoring puts
+     * its top-left corner at (left, top) — jsdom lays nothing out, so the
+     * boxes are faked, the panel's following its offset transform.
+     */
+    const openAt = (left: number, top: number) => {
+      const rects = vi
+        .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+        .mockImplementation(function (this: HTMLElement) {
+          if (this.classList.contains("react-flow")) {
+            return {
+              left: 0,
+              top: 0,
+              right: 1000,
+              bottom: 700,
+              width: 1000,
+              height: 700,
+            } as DOMRect;
+          }
+          const shift = /translate\((-?[\d.]+)px, (-?[\d.]+)px\)/.exec(this.style.transform);
+          const x = left + (shift ? Number(shift[1]) : 0);
+          const y = top + (shift ? Number(shift[2]) : 0);
+          return {
+            left: x,
+            top: y,
+            width: 260,
+            height: 160,
+            right: x + 260,
+            bottom: y + 160,
+          } as DOMRect;
+        });
+      render(
+        <div className="react-flow">
+          <AnchoredPanel title="Edit node" movable resizable anchorSide="bottom">
+            <p>body</p>
+          </AnchoredPanel>
+        </div>,
+      );
+      return rects;
+    };
+
+    it("stays exactly where its anchor puts it when it fits", () => {
+      const rects = openAt(300, 200);
+      try {
+        expect(panel().style.transform).toBe("");
+      } finally {
+        rects.mockRestore();
+      }
+    });
+
+    it("slides sideways onto the canvas when it would hang past an edge", () => {
+      // Centred on an anchor 40px from the left edge: it would start at -90.
+      const rects = openAt(-90, 200);
+      try {
+        // -90 → the 8px margin.
+        expect(panel().style.transform).toBe("translate(98px, 0px)");
+      } finally {
+        rects.mockRestore();
+      }
+    });
+
+    it("slides up when the canvas is too short for it below its node — Save row on screen", () => {
+      const rects = openAt(300, 650);
+      try {
+        // Bottom at 810 → 700 - 8: up by 118.
+        expect(panel().style.transform).toBe("translate(0px, -118px)");
+      } finally {
+        rects.mockRestore();
+      }
+    });
+
+    it("slides down when it opened above its node past the top — header on screen", () => {
+      const rects = openAt(300, -58);
+      try {
+        expect(panel().style.transform).toBe("translate(0px, 66px)");
+      } finally {
+        rects.mockRestore();
+      }
+    });
+
+    it("goes back to where it opened when reset, not off the canvas", () => {
+      const rects = openAt(-90, 650);
+      try {
+        expect(panel().style.transform).toBe("translate(98px, -118px)");
+        drag(header(), [100, 560], [160, 500]);
+        expect(panel().style.transform).not.toBe("translate(98px, -118px)");
+        fireEvent.doubleClick(header());
+        expect(panel().style.transform).toBe("translate(98px, -118px)");
+      } finally {
+        rects.mockRestore();
+      }
+    });
+  });
+
   it("offers no move/resize affordances unless asked", () => {
     mount();
     expect(screen.queryByRole("button", { name: "Move panel" })).not.toBeInTheDocument();
@@ -268,6 +368,16 @@ describe("AnchoredPanel", () => {
       const move = screen.getByRole("button", { name: "Move panel" });
       fireEvent.keyDown(move, { key: "ArrowUp", shiftKey: true });
       expect(el.getBoundingClientRect().top).toBe(CANVAS.top + 8);
+    });
+
+    it("expands to the size it is given, when the canvas has room", () => {
+      const el = mountInCanvas(
+        { anchorSide: "bottom", expandedSize: { width: 900, height: 600 } },
+        [500, 50],
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Expand panel" }));
+      expect(el.style.width).toBe("900px");
+      expect(el.style.height).toBe("600px");
     });
 
     it("a corner-grip resize stops at the canvas edge", () => {

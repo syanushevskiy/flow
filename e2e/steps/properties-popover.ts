@@ -19,8 +19,12 @@ const { When: when, Then: then } = createBdd();
  * the instant the canvas settles.
  */
 
-/** Rendered popover width (`w-80`) — it must not scale with the canvas zoom. */
-const POPOVER_WIDTH = 320;
+/**
+ * Default popover width (`w-[50rem]`, 800px) — it must not scale with the
+ * canvas zoom. A canvas narrower than that plus its 8px margins caps it.
+ */
+const POPOVER_WIDTH = 800;
+const CANVAS_MARGIN = 8;
 /**
  * Largest gap allowed between the anchor and the popover, in screen px: the
  * anchor offsets are 12px (node) / 20px (edge point) plus sub-pixel rounding.
@@ -80,20 +84,33 @@ async function dragPopoverHeader(page: Page, dx: number, dy: number) {
 }
 
 /**
- * Asserts the popover is attached to `anchor`: it opens on its recorded
- * side within {@link MAX_GAP} of the anchor (plus `slack` for anchors that
- * are a point inside a box — an edge midpoint) and overlaps it horizontally.
+ * Asserts the popover is attached to `anchor`: it overlaps it horizontally
+ * and opens on its recorded side within {@link MAX_GAP} of it (plus
+ * `slack` for anchors that are a point inside a box — an edge midpoint).
+ *
+ * Where the canvas is too short to hold the popover on that side, it
+ * slides onto the canvas instead, over its anchor — then it must be all
+ * on the canvas, header and Save row included.
  */
 async function expectPopoverNextTo(page: Page, anchor: () => Promise<Box>, slack = 0) {
   await expect(async () => {
     const side = await popover(page).getAttribute("data-side");
     const p = await boxOf(popover(page));
     const a = await anchor();
-    const gap = side === "top" ? a.y - (p.y + p.height) : p.y - (a.y + a.height);
-    expect(gap, `gap between popover (${side}) and its anchor`).toBeGreaterThanOrEqual(-1);
-    expect(gap, `gap between popover (${side}) and its anchor`).toBeLessThanOrEqual(
-      MAX_GAP + slack,
-    );
+    const pane = await paneBox(page);
+    const room = side === "top" ? a.y - pane.y : pane.y + pane.height - (a.y + a.height);
+    if (room - MAX_GAP - slack >= p.height) {
+      const gap = side === "top" ? a.y - (p.y + p.height) : p.y - (a.y + a.height);
+      expect(gap, `gap between popover (${side}) and its anchor`).toBeGreaterThanOrEqual(-1);
+      expect(gap, `gap between popover (${side}) and its anchor`).toBeLessThanOrEqual(
+        MAX_GAP + slack,
+      );
+    } else {
+      expect(p.y, "header on the canvas").toBeGreaterThanOrEqual(pane.y);
+      expect(p.y + p.height, "Save row on the canvas").toBeLessThanOrEqual(
+        pane.y + pane.height + 1,
+      );
+    }
     expect(p.x, "popover starts left of the anchor's right edge").toBeLessThanOrEqual(
       a.x + a.width + 1,
     );
@@ -247,7 +264,9 @@ then("the properties popover should open above node {string}", async ({ page }, 
 then("the properties popover should keep its on-screen width", async ({ page }) => {
   await expect(async () => {
     const p = await boxOf(popover(page));
-    expect(Math.abs(p.width - POPOVER_WIDTH)).toBeLessThanOrEqual(2);
+    const pane = await paneBox(page);
+    const expected = Math.min(POPOVER_WIDTH, pane.width - 2 * CANVAS_MARGIN);
+    expect(Math.abs(p.width - expected)).toBeLessThanOrEqual(2);
   }).toPass({ timeout: 5000 });
 });
 

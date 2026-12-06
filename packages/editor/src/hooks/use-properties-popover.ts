@@ -12,8 +12,14 @@ import { useEditor } from "./use-editor";
 import { useInternalFlow } from "./use-flow";
 import { resetSelection } from "../stores/selection.store";
 
-/** Rendered width of the popover (`w-80`) — feeds the alignment decision. */
-export const PROPERTIES_POPOVER_WIDTH = 320;
+/**
+ * Default width of the popover, in rem — 800px at the browser's default
+ * 16px root size, scaling with the user's font-size setting. The panel's
+ * class (`w-[50rem]`) must say the same.
+ */
+export const PROPERTIES_POPOVER_WIDTH_REM = 50;
+/** The size the expand toggle grows the popover to — never past the canvas. */
+export const PROPERTIES_POPOVER_EXPANDED_SIZE: PanelSize = { width: 1200, height: 800 };
 /** Gap between a node's box and the popover, in screen px. */
 export const NODE_POPOVER_OFFSET = 12;
 /**
@@ -36,6 +42,15 @@ const DEFAULT_PLACEMENT: AnchorPlacement = { side: "bottom", align: "center", ma
 
 const nodeName = (node: FixedLayoutNode | undefined, fallback: string): string =>
   node?.title || fallback;
+
+/** {@link PROPERTIES_POPOVER_WIDTH_REM} in px, at the document's root font size. */
+function popoverWidthPx(): number {
+  const rootFontSize =
+    typeof window === "undefined"
+      ? Number.NaN
+      : Number.parseFloat(window.getComputedStyle(document.documentElement).fontSize);
+  return PROPERTIES_POPOVER_WIDTH_REM * (Number.isFinite(rootFontSize) ? rootFontSize : 16);
+}
 
 /**
  * Screen-space rect of what the popover attaches to, relative to the
@@ -145,20 +160,22 @@ export function usePropertiesPopover() {
     if (!rect || !state.width || !state.height) {
       return { placement: DEFAULT_PLACEMENT, maxSize: undefined };
     }
+    // The form is never wider than the canvas — not when it opens, not
+    // when it is resized or expanded.
+    const maxSize = {
+      width: state.width - 2 * CANVAS_MARGIN,
+      height: state.height - 2 * CANVAS_MARGIN,
+    };
     return {
       placement: chooseAnchorPlacement(
         rect,
         { width: state.width, height: state.height },
         {
-          panelWidth: PROPERTIES_POPOVER_WIDTH,
+          panelWidth: Math.min(popoverWidthPx(), maxSize.width),
           offset: kind === "node" ? NODE_POPOVER_OFFSET : EDGE_POPOVER_OFFSET,
         },
       ),
-      // Resizing / expanding never makes the form bigger than the canvas.
-      maxSize: {
-        width: state.width - 2 * CANVAS_MARGIN,
-        height: state.height - 2 * CANVAS_MARGIN,
-      },
+      maxSize,
     };
   }, [kind, id, store]);
 

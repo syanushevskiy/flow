@@ -35,8 +35,14 @@ export interface AnchoredPanelProps extends Omit<HTMLAttributes<HTMLDivElement>,
    */
   anchorSide?: AnchorSide;
   anchorAlign?: AnchorAlign;
-  /** Largest size a resize or the expand toggle can reach (e.g. the canvas size). */
+  /**
+   * Largest size a resize or the expand toggle can reach (e.g. the canvas
+   * size). Also caps the content-driven width, so a wide panel on a narrow
+   * canvas shrinks to fit.
+   */
   maxSize?: PanelSize;
+  /** The size the expand toggle grows the panel to (never past `maxSize` or the canvas). */
+  expandedSize?: PanelSize;
 }
 
 /** Two short diagonal strokes — the conventional corner-resize affordance. */
@@ -56,7 +62,7 @@ function ResizeGripIcon() {
 
 /**
  * Card shell for a panel that floats next to something on the canvas — a
- * node (inside a `NodeToolbar`) or an edge (inside an `EdgeToolbar`).
+ * node or an edge (inside a `CanvasAnchor`, a `NodeToolbar` or an `EdgeToolbar`).
  * Same surface as the on-node context preview: a non-modal `dialog` with a
  * pinned header and a flexible body. Optionally {@link AnchoredPanelProps.movable}
  * and {@link AnchoredPanelProps.resizable} (logic in `usePanelDragResize`).
@@ -78,6 +84,7 @@ export const AnchoredPanel = forwardRef<HTMLDivElement, AnchoredPanelProps>(
       anchorSide,
       anchorAlign,
       maxSize,
+      expandedSize,
       className,
       style,
       children,
@@ -86,12 +93,19 @@ export const AnchoredPanel = forwardRef<HTMLDivElement, AnchoredPanelProps>(
     ref,
   ) => {
     const titleId = useId();
-    const panel = usePanelDragResize({ side: anchorSide, align: anchorAlign, maxSize });
+    const panel = usePanelDragResize({
+      side: anchorSide,
+      align: anchorAlign,
+      maxSize,
+      expandedSize,
+    });
     const { offset, size } = panel;
 
     const geometry: CSSProperties = {
       // A user-chosen size replaces the content-driven width/height budget.
-      ...(size ? { width: size.width, height: size.height } : { maxHeight }),
+      ...(size
+        ? { width: size.width, height: size.height }
+        : { maxHeight, maxWidth: maxSize?.width }),
       ...(offset.x !== 0 || offset.y !== 0
         ? { transform: `translate(${offset.x}px, ${offset.y}px)` }
         : {}),

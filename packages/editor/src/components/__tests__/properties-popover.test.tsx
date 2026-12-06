@@ -82,7 +82,7 @@ describe("PropertiesPopover", () => {
       const panel = popover()!;
       expect(panel).toHaveAccessibleName("Node properties");
       expect(panel).toHaveAttribute("data-readonly", "true");
-      expect(panel.closest(".react-flow__node-toolbar")).toHaveAttribute("data-id", "a");
+      expect(panel.closest(".react-flow__canvas-anchor")).toHaveAttribute("data-id", "a");
       expect(titleInput()).toHaveValue("Node A");
       expect(titleInput()).toBeDisabled();
       expect(screen.queryByRole("button", { name: "Save" })).not.toBeInTheDocument();
@@ -143,9 +143,25 @@ describe("PropertiesPopover", () => {
     expect(panel).toHaveAttribute("data-anchor-id", "a");
     expect(screen.getByDisplayValue("Node A")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
-    // Anchored through React Flow's NodeToolbar, inside the canvas overlay layer.
-    expect(panel.closest(".react-flow__node-toolbar")).toHaveAttribute("data-id", "a");
-    expect(container.querySelector(".react-flow__renderer")).toContainElement(panel);
+    // Anchored to the node in the canvas's top layer: inside the React Flow
+    // root, outside the renderer — so above the canvas panels, which React
+    // Flow stacks over its whole renderer.
+    const anchor = panel.closest(".react-flow__canvas-anchor");
+    expect(anchor).toHaveAttribute("data-kind", "node");
+    expect(anchor).toHaveAttribute("data-id", "a");
+    expect(container.querySelector(".react-flow")).toContainElement(panel);
+    expect(container.querySelector(".react-flow__renderer")).not.toContainElement(panel);
+  });
+
+  it("opens 50rem wide, never wider than the canvas", () => {
+    setMode("edit");
+    selectNode("a");
+    mount();
+    const panel = popover()!;
+    expect(panel).toHaveClass("w-[50rem]");
+    // jsdom has no layout, so the canvas reports no size: no cap is set.
+    // (In a browser the cap is the canvas width minus its margins.)
+    expect(panel.style.width).toBe("");
   });
 
   it("opens at the selected edge with its label and the endpoints as subtitle", () => {
@@ -155,7 +171,9 @@ describe("PropertiesPopover", () => {
     const panel = popover()!;
     expect(panel).toHaveAccessibleName("Edit edge");
     expect(panel).toHaveAttribute("data-anchor-kind", "edge");
-    expect(panel.closest(".react-flow__edge-toolbar")).toHaveAttribute("data-id", "e1");
+    const anchor = panel.closest(".react-flow__canvas-anchor");
+    expect(anchor).toHaveAttribute("data-kind", "edge");
+    expect(anchor).toHaveAttribute("data-id", "e1");
     expect(screen.getByText("Node A → Node B")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Approve")).toBeInTheDocument();
   });

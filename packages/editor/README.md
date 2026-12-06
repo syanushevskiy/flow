@@ -25,7 +25,7 @@ export function IframeApp() {
 }
 ```
 
-Selecting a node or edge opens its Properties form right next to it — editable in edit mode, read-only otherwise. `FlowCanvas` mounts it; there is no separate panel to render.
+Selecting a node or edge opens its Properties form right next to it — 50rem (800px) wide, never wider than the canvas, drawn above the canvas controls; editable in edit mode, read-only otherwise. `FlowCanvas` mounts it; there is no separate panel to render.
 
 ## What's inside
 

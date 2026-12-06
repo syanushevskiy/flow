@@ -236,6 +236,13 @@ export {
 // Canvas-anchored panels (a form/card floating next to a node or edge)
 export { AnchoredPanel, type AnchoredPanelProps } from "./components/anchored-panel";
 export {
+  CanvasAnchor,
+  CANVAS_ANCHOR_Z_INDEX,
+  canvasAnchorTransform,
+  type CanvasAnchorProps,
+  type CanvasAnchorTarget,
+} from "./components/canvas-anchor";
+export {
   usePanelDragResize,
   canvasBoundary,
   PANEL_BOUNDARY_MARGIN,
