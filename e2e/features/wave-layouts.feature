@@ -78,7 +78,7 @@ Feature: Progress wave — layouts, ring styles and edge routing
   Scenario: With right-angled edges the wave follows every bend at one speed
     When I select the "Progress Wave (Hierarchy)" example from the dropdown
     And I click the "Send" button
-    And I click the "Edge routing" button in the editor canvas
+    And I click the "Orthogonal" button in the editor canvas
     Then the edge routing should be "Orthogonal"
     And the wave should travel every stretch at the same speed
     And each stretch of the wave should begin where the previous one ends

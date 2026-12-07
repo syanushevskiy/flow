@@ -1,15 +1,10 @@
 import { ArrowRight, ArrowDown } from "lucide-react";
 import type { LayoutDirection } from "com.db.tws.xsight.flow.core";
-import { Button } from "../button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip";
+import { SegmentedChoice, type SegmentedOption } from "./segmented-choice";
 
-const DIRECTIONS: ReadonlyArray<{
-  value: LayoutDirection;
-  label: string;
-  Icon: typeof ArrowRight;
-}> = [
-  { value: "horizontal", label: "Horizontal", Icon: ArrowRight },
-  { value: "vertical", label: "Vertical", Icon: ArrowDown },
+const DIRECTIONS: ReadonlyArray<SegmentedOption<LayoutDirection>> = [
+  { value: "horizontal", label: "Horizontal", name: "Horizontal layout", Icon: ArrowRight },
+  { value: "vertical", label: "Vertical", name: "Vertical layout", Icon: ArrowDown },
 ];
 
 export interface DirectionToggleProps {
@@ -19,33 +14,18 @@ export interface DirectionToggleProps {
 }
 
 /**
- * Icon-only toggle. The aria-label (`"Horizontal layout"` /
- * `"Vertical layout"`) is what e2e selectors target and what screen
- * readers announce, so dropping the visible text label is purely a
- * width optimisation — keeps the LayoutControls panel from overlapping
- * canvas content in small viewports.
+ * Which way the flow is laid out: `→ Horizontal` / `↓ Vertical`. The
+ * buttons are named `"Horizontal layout"` / `"Vertical layout"` — what
+ * screen readers announce and e2e steps press — and carry `aria-pressed`.
  */
 export function DirectionToggle({ direction, onDirectionChange, disabled }: DirectionToggleProps) {
   return (
-    <div className="flex gap-1">
-      {DIRECTIONS.map(({ value, label, Icon }) => (
-        <Tooltip key={value}>
-          <TooltipTrigger asChild>
-            <Button
-              variant={direction === value ? "default" : "ghost"}
-              size="icon"
-              disabled={disabled}
-              aria-label={`${label} layout`}
-              aria-pressed={direction === value}
-              onClick={() => onDirectionChange(value)}
-              className="h-8 w-8"
-            >
-              <Icon className="h-4 w-4" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>{label} layout</TooltipContent>
-        </Tooltip>
-      ))}
-    </div>
+    <SegmentedChoice
+      label="Layout direction"
+      options={DIRECTIONS}
+      value={direction}
+      onChange={onDirectionChange}
+      disabled={disabled}
+    />
   );
 }

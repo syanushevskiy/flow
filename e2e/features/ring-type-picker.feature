@@ -1,7 +1,7 @@
 Feature: Ring-type picker (global override)
 
   As a flow editor user
-  I want a global ring-type picker in LayoutControls
+  I want a global ring-type picker in the View options menu
   So that I can switch every ring-bearing node between outer and inset
   style live without reloading the flow
 

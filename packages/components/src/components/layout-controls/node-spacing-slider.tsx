@@ -1,5 +1,5 @@
 import { MIN_NODE_SPACING } from "com.db.tws.xsight.flow.core";
-import { ToolbarSlider } from "./toolbar-slider";
+import { OptionSlider } from "./option-slider";
 
 /** Practical upper bound — laid-out elements would otherwise scroll off-canvas. */
 export const MAX_NODE_SPACING = 240;
@@ -13,25 +13,24 @@ export interface NodeSpacingSliderProps {
   disabled?: boolean;
 }
 
+/** Gap ELK leaves between nodes, in px — printed as `"120 px"`. */
 export function NodeSpacingSlider({
   nodeSpacing,
   onNodeSpacingChange,
   disabled,
 }: NodeSpacingSliderProps) {
   return (
-    <ToolbarSlider
+    <OptionSlider
       label="Node spacing"
-      tooltip="Node spacing (px)"
       value={nodeSpacing}
       min={MIN_NODE_SPACING}
       max={MAX_NODE_SPACING}
       step={NODE_SPACING_STEP}
-      readout={String(nodeSpacing)}
+      readout={`${nodeSpacing} px`}
       valueText={`${nodeSpacing} pixels`}
       onValueChange={onNodeSpacingChange}
       disabled={disabled}
-      trackClassName="w-[80px]"
-      readoutClassName="w-6"
+      readoutClassName="w-12"
     />
   );
 }

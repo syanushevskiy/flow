@@ -17,6 +17,17 @@ export {
   ruleChipVariants,
   valueKindToggleVariants,
 } from "./lib/styles/condition-builder";
+export {
+  canvasButtonVariants,
+  segmentedVariants,
+  segmentVariants,
+  switchThumbVariants,
+  switchTrackVariants,
+  viewMenuHeadingVariants,
+  viewMenuPanelVariants,
+  viewOptionNoteVariants,
+  viewOptionRowVariants,
+} from "./lib/styles/view-options";
 
 // Components
 export { ThemeProvider, useTheme } from "./components/theme-provider";
@@ -27,11 +38,16 @@ export { Separator } from "./components/separator";
 export { Slider } from "./components/slider";
 export { ZoomSlider } from "./components/zoom-slider";
 export {
-  LayoutControls,
+  ViewOptionsMenu,
   MAX_NODE_SPACING,
   NODE_SPACING_STEP,
-  type LayoutControlsProps,
-} from "./components/layout-controls";
+  type ViewOptionsMenuProps,
+} from "./components/view-options-menu";
+export {
+  SegmentedChoice,
+  type SegmentedChoiceProps,
+  type SegmentedOption,
+} from "./components/layout-controls/segmented-choice";
 export { ParentFlowPill, type ParentFlowPillProps } from "./components/parent-flow-pill";
 export { ContextFocusPill, type ContextFocusPillProps } from "./components/context-focus-pill";
 export { IrisOverlay, type IrisOverlayProps, type IrisPhase } from "./components/iris-overlay";
@@ -70,6 +86,7 @@ export {
 } from "./components/layout-controls/dark-mode-toggle";
 export {
   CometAnimationToggle,
+  animationHoldNote,
   type CometAnimationToggleProps,
 } from "./components/layout-controls/comet-animation-toggle";
 export {

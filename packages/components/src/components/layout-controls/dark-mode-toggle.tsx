@@ -1,6 +1,12 @@
 import { Moon, Sun } from "lucide-react";
-import { Button } from "../button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../tooltip";
+import { SegmentedChoice, type SegmentedOption } from "./segmented-choice";
+
+type Theme = "light" | "dark";
+
+const THEMES: ReadonlyArray<SegmentedOption<Theme>> = [
+  { value: "light", label: "Light", Icon: Sun },
+  { value: "dark", label: "Dark", Icon: Moon },
+];
 
 export interface DarkModeToggleProps {
   darkMode?: boolean;
@@ -8,22 +14,15 @@ export interface DarkModeToggleProps {
   disabled?: boolean;
 }
 
+/** The editor's theme — `☀ Light` / `☾ Dark`, in a group named `"Theme"`. */
 export function DarkModeToggle({ darkMode, onDarkModeChange, disabled }: DarkModeToggleProps) {
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          disabled={disabled}
-          aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
-          aria-pressed={!!darkMode}
-          onClick={() => onDarkModeChange(!darkMode)}
-        >
-          {darkMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>{darkMode ? "Light mode" : "Dark mode"}</TooltipContent>
-    </Tooltip>
+    <SegmentedChoice
+      label="Theme"
+      options={THEMES}
+      value={darkMode ? "dark" : "light"}
+      onChange={(theme) => onDarkModeChange(theme === "dark")}
+      disabled={disabled}
+    />
   );
 }

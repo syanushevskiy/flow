@@ -8,6 +8,7 @@ import {
   Panel,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { Search } from "lucide-react";
 import {
   nodeTypesWithFallback,
   edgeTypes,
@@ -16,7 +17,9 @@ import {
   AppendixContext,
   NodeSearchDialog,
   ZoomSlider,
-  LayoutControls,
+  ViewOptionsMenu,
+  canvasButtonVariants,
+  cn,
   ParentFlowPill,
   ContextFocusPill,
   IrisOverlay,
@@ -130,25 +133,51 @@ function FlowCanvasInner() {
                   onlyRenderVisibleElements
                 >
                   <ZoomSlider position="bottom-center" />
-                  <LayoutControls
+                  {/* Top-right: Search nodes, then the View menu with every
+                      layout / appearance / animation setting. While the menu
+                      is open the panel rises above the Properties form
+                      (`CANVAS_ANCHOR_Z_INDEX`), so the two never interleave.
+                      The `!` is load-bearing: React Flow's stylesheet sets
+                      the panel's z-index at equal specificity and loads after
+                      Tailwind, so an unmarked z-* silently loses. */}
+                  <Panel
                     position="top-right"
-                    direction={layout.direction}
-                    onDirectionChange={layout.onDirectionChange}
-                    nodeSpacing={layout.nodeSpacing}
-                    onNodeSpacingChange={layout.onNodeSpacingChange}
-                    edgeRouting={layout.edgeRouting}
-                    onEdgeRoutingChange={layout.onEdgeRoutingChange}
-                    ringType={layout.ringType}
-                    onRingTypeChange={layout.onRingTypeChange}
-                    darkMode={layout.darkMode}
-                    onDarkModeChange={layout.onDarkModeChange}
-                    cometAnimation={layout.cometAnimation}
-                    onCometAnimationChange={layout.onCometAnimationChange}
-                    animationPaused={animationPaused}
-                    waveSize={layout.waveSize}
-                    onWaveSizeChange={layout.onWaveSizeChange}
-                    disabled={layout.pending}
-                  />
+                    className="flex items-start gap-2 has-[[data-view-menu-open]]:z-20!"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => search.onOpenChange(true)}
+                      className={cn(canvasButtonVariants(), "text-muted-foreground")}
+                      // The visible words, so the name matches what is read
+                      // on screen (WCAG 2.5.3); the ⌘K hint is decorative.
+                      aria-label="Search nodes"
+                      aria-keyshortcuts="Meta+K Control+K"
+                    >
+                      <Search className="h-4 w-4" aria-hidden />
+                      <span>Search nodes</span>
+                      <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
+                        {shortcutKey()}
+                      </kbd>
+                    </button>
+                    <ViewOptionsMenu
+                      direction={layout.direction}
+                      onDirectionChange={layout.onDirectionChange}
+                      nodeSpacing={layout.nodeSpacing}
+                      onNodeSpacingChange={layout.onNodeSpacingChange}
+                      edgeRouting={layout.edgeRouting}
+                      onEdgeRoutingChange={layout.onEdgeRoutingChange}
+                      ringType={layout.ringType}
+                      onRingTypeChange={layout.onRingTypeChange}
+                      darkMode={layout.darkMode}
+                      onDarkModeChange={layout.onDarkModeChange}
+                      cometAnimation={layout.cometAnimation}
+                      onCometAnimationChange={layout.onCometAnimationChange}
+                      animationPaused={animationPaused}
+                      waveSize={layout.waveSize}
+                      onWaveSizeChange={layout.onWaveSizeChange}
+                      disabled={layout.pending}
+                    />
+                  </Panel>
                   <MiniMap />
                   <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
                   {parentFlow.parent && (
@@ -169,26 +198,6 @@ function FlowCanvasInner() {
                       onBack={contextFocus.onBack}
                     />
                   )}
-                  {/* Anchored top-right, pushed below the LayoutControls
-                      toolbar that shares the corner (same-position panels
-                      overlap by default). The `!` is load-bearing: React
-                      Flow's stylesheet sets `margin: 15px` on every panel
-                      at equal specificity and loads after Tailwind, so an
-                      unmarked mt-* silently loses and the panel lands back
-                      on the toolbar's line. */}
-                  <Panel position="top-right" className="mt-16!">
-                    <button
-                      type="button"
-                      onClick={() => search.onOpenChange(true)}
-                      className="inline-flex items-center gap-2 rounded-md border bg-background px-3 py-1.5 text-sm text-muted-foreground shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label="Open node search"
-                    >
-                      <span>Search nodes</span>
-                      <kbd className="pointer-events-none inline-flex h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium text-muted-foreground">
-                        {shortcutKey()}
-                      </kbd>
-                    </button>
-                  </Panel>
                   <NodeSearchDialog open={search.open} onOpenChange={search.onOpenChange} />
                   {/* The Properties form, anchored next to the selected
                       node/edge — editable in edit mode, read-only otherwise. */}

@@ -87,5 +87,5 @@ Feature: Progress wave — how it looks
     When I select the "Progress Wave (Hierarchy)" example from the dropdown
     And I click the "Send" button
     Then the wave core on the ring of "Sending Email" should be darker than its body
-    When I click the "Switch to dark mode" button in the editor canvas
+    When I click the "Dark" button in the editor canvas
     Then the wave core on the ring of "Sending Email" should be brighter than its body

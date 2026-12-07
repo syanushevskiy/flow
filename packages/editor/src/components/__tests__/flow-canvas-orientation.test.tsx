@@ -65,6 +65,10 @@ describe("FlowCanvas — direction → handle orientation wiring", () => {
       expect(container.querySelector(".react-flow__handle-left")).toBeInTheDocument(),
     );
 
+    // The direction lives in the View options menu.
+    await act(async () => {
+      await user.click(getByLabelText("View options"));
+    });
     await act(async () => {
       await user.click(getByLabelText("Vertical layout"));
     });
@@ -84,6 +88,9 @@ describe("FlowCanvas — direction → handle orientation wiring", () => {
     await waitFor(() =>
       expect(container.querySelector(".react-flow__handle-left")).toBeInTheDocument(),
     );
+    await act(async () => {
+      await user.click(getByLabelText("View options"));
+    });
     await act(async () => {
       await user.click(getByLabelText("Vertical layout"));
     });

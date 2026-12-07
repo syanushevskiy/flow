@@ -17,7 +17,7 @@ Feature: Progress wave — controls and preferences
     When I select the "Progress Wave (Hierarchy)" example from the dropdown
     And I click the "Send" button
     Then the progress wave should cover 4 edges and 4 rings
-    When I click the "Disable wave animation" button in the editor canvas
+    When I turn the wave animation off
     Then the editor should show no progress wave
     And I should see at least 4 status rings in the editor
 
@@ -25,9 +25,9 @@ Feature: Progress wave — controls and preferences
     When I select the "Progress Wave (Hierarchy)" example from the dropdown
     And I click the "Send" button
     And I remember the wave
-    And I click the "Disable wave animation" button in the editor canvas
+    And I turn the wave animation off
     Then the editor should show no progress wave
-    When I click the "Enable wave animation" button in the editor canvas
+    When I turn the wave animation on
     Then the wave timing should be unchanged
 
   Scenario: Turning the animation off also stills the marching dashes
@@ -35,7 +35,7 @@ Feature: Progress wave — controls and preferences
     And I click the "Send" button
     Then the dashes on the edge from "Process Data" to "Sending Email" should be marching
     And the dashes on the edge from "Sending Email" to "Complete" should be marching
-    When I click the "Disable wave animation" button in the editor canvas
+    When I turn the wave animation off
     Then the dashes on the edge from "Process Data" to "Sending Email" should be still
     And the dashes on the edge from "Sending Email" to "Complete" should be still
 
@@ -89,7 +89,7 @@ Feature: Progress wave — controls and preferences
     When I select the "Progress Wave (Hierarchy)" example from the dropdown
     And I click the "Send" button
     Then the wave size slider should be enabled
-    When I click the "Disable wave animation" button in the editor canvas
+    When I turn the wave animation off
     Then the wave size slider should be disabled
 
   Scenario: A host can set the wave size in the flow config

@@ -1,6 +1,7 @@
 import { expect, type FrameLocator } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { getEditorFrame } from "../helpers/iframe";
+import { inViewMenu } from "../helpers/view-menu";
 
 const { When: when, Then: then } = createBdd();
 
@@ -87,27 +88,30 @@ then("the viewport transform should differ from {string}", async ({ page }, key:
 // ELK anchors the first node at x=0,y=0 regardless of spacing — assert on a
 // downstream node so a spacing change is reliably visible in the DOM.
 when("I set the layout node spacing slider to its maximum", async ({ page }) => {
-  const iframe = getEditorFrame(page);
-  // Several sliders live on the canvas (zoom, node spacing, wave size).
-  // Find this one the way assistive tech does: by the name on its thumb.
-  const thumb = iframe.getByRole("slider", { name: "Node spacing" });
-  await thumb.focus();
-  await thumb.press("End");
+  // The slider lives in the View options menu. Several sliders live on the
+  // canvas (zoom, node spacing, wave size) — find this one the way
+  // assistive tech does: by the name on its thumb.
+  await inViewMenu(page, async (menu) => {
+    const thumb = menu.getByRole("slider", { name: "Node spacing" });
+    await thumb.focus();
+    await thumb.press("End");
+  });
 });
 
 then("the layout node spacing readout should show {int}", async ({ page }, value: number) => {
-  const iframe = getEditorFrame(page);
-  // The numeric label next to the slider mirrors layoutState.nodeSpacing.
-  // Asserting on it covers slider → store → UI wiring without depending on
-  // ELK's async re-layout (which makes node-transform assertions flaky
-  // under parallel load).
-  await expect
-    .poll(
-      async () => {
-        const thumb = iframe.getByRole("slider", { name: "Node spacing" });
-        return Number(await thumb.getAttribute("aria-valuenow")) || 0;
-      },
-      { timeout: 5000 },
-    )
-    .toBe(value);
+  // The slider's value mirrors layoutState.nodeSpacing. Asserting on it
+  // covers slider → store → UI wiring without depending on ELK's async
+  // re-layout (which makes node-transform assertions flaky under
+  // parallel load).
+  await inViewMenu(page, async (menu) => {
+    await expect
+      .poll(
+        async () => {
+          const thumb = menu.getByRole("slider", { name: "Node spacing" });
+          return Number(await thumb.getAttribute("aria-valuenow")) || 0;
+        },
+        { timeout: 5000 },
+      )
+      .toBe(value);
+  });
 });

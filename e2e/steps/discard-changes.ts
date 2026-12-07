@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { getEditorFrame } from "../helpers/iframe";
+import { inViewMenu, viewMenuTrigger } from "../helpers/view-menu";
 
 const { When: when, Then: then } = createBdd();
 
@@ -40,15 +41,24 @@ then("the editor should warn about unsaved edit-mode work", async ({ page }) => 
   await expect(iframe.getByTestId("discard-edit-mode-warning")).toBeVisible({ timeout: 5000 });
 });
 
-// Layout-direction controls live on the React Flow canvas (top-right Panel),
-// not inside the editor toolbar — match against the iframe at large.
+// Canvas buttons live on the React Flow canvas, not in the editor toolbar:
+// on the canvas itself (Zoom in, Fit view, …) or inside its View options
+// menu (Vertical layout, Orthogonal, Dark, …). A button not on the canvas
+// is pressed in the menu, which is opened for it and closed again after.
 when("I click the {string} button in the editor canvas", async ({ page }, name: string) => {
   const iframe = getEditorFrame(page);
-  await iframe.getByRole("button", { name, exact: true }).click();
+  await expect(viewMenuTrigger(page)).toBeVisible();
+  const onCanvas = iframe.getByRole("button", { name, exact: true });
+  if (await onCanvas.isVisible()) {
+    await onCanvas.click();
+    return;
+  }
+  await inViewMenu(page, (menu) => menu.getByRole("button", { name, exact: true }).click());
 });
 
 then("the {string} layout button should be active", async ({ page }, label: string) => {
-  const iframe = getEditorFrame(page);
-  const button = iframe.getByRole("button", { name: `${label} layout`, exact: true });
-  await expect(button).toHaveAttribute("aria-pressed", "true", { timeout: 5000 });
+  await inViewMenu(page, async (menu) => {
+    const button = menu.getByRole("button", { name: `${label} layout`, exact: true });
+    await expect(button).toHaveAttribute("aria-pressed", "true", { timeout: 5000 });
+  });
 });

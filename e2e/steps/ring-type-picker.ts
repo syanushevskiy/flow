@@ -2,14 +2,16 @@ import { expect } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import type { Page } from "@playwright/test";
 import { getEditorFrame } from "../helpers/iframe";
+import { inViewMenu } from "../helpers/view-menu";
 
 const { When: when, Then: then } = createBdd();
 
 /**
- * Steps for the ring-type picker in LayoutControls. The picker is a
- * native `<select aria-label="Ring type">` rendered inside the iframe;
- * flipping it triggers a re-layout and changes the offset at which the
- * status-ring SVG is positioned relative to the node body.
+ * Steps for the ring-type picker in the View options menu ("Status
+ * rings"): a group named "Ring type" of two toggle buttons, `Outer` and
+ * `Inset`, the current one pressed. Flipping it triggers a re-layout and
+ * changes the offset at which the status-ring SVG is positioned relative
+ * to the node body.
  *
  *  - Outer ring: SVG style includes `top: -22px; left: -22px`
  *    (RING_GAP + RING_STROKE).
@@ -17,7 +19,8 @@ const { When: when, Then: then } = createBdd();
  *    (RING_STROKE / 2).
  */
 
-const RING_TYPE_SELECT = 'select[aria-label="Ring type"]';
+/** `"outer"` → `"Outer"` — the option's visible name. */
+const optionName = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 // Scope strictly to status-ring SVGs — nodes can also contain decorative
 // SVGs (Lucide icons on `subflow` nodes, status badges, …) that don't
 // carry an inline `top:` style. `data-status-ring` is stamped on the
@@ -31,20 +34,23 @@ async function waitForRingSvg(page: Page) {
 }
 
 when(/^I choose "(outer|inset)" in the ring-type picker$/, async ({ page }, value: string) => {
-  const iframe = await waitForRingSvg(page);
-  const picker = iframe.locator(RING_TYPE_SELECT);
-  await expect(picker).toBeVisible({ timeout: 5000 });
-  await picker.selectOption(value);
+  await waitForRingSvg(page);
+  await inViewMenu(page, async (menu) => {
+    const picker = menu.getByRole("group", { name: "Ring type", exact: true });
+    await picker.getByRole("button", { name: optionName(value), exact: true }).click();
+  });
   // No fixed settle: ELK re-runs on the next frame and every downstream
   // assertion (picker value, ring offset) auto-retries until the new
   // layout lands, so gating here on wall-clock would only add slack.
 });
 
 then(/^the ring-type picker shows "(outer|inset)"$/, async ({ page }, expected: string) => {
-  const iframe = getEditorFrame(page);
-  const picker = iframe.locator(RING_TYPE_SELECT);
-  await expect(picker).toBeVisible({ timeout: 5000 });
-  await expect(picker).toHaveValue(expected);
+  await inViewMenu(page, async (menu) => {
+    const picker = menu.getByRole("group", { name: "Ring type", exact: true });
+    await expect(picker.getByRole("button", { pressed: true })).toHaveText(optionName(expected), {
+      timeout: 5000,
+    });
+  });
 });
 
 then("the status rings should stand clear of their nodes", async ({ page }) => {

@@ -1,7 +1,8 @@
 import { expect } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { createBdd } from "playwright-bdd";
 import { getEditorFrame, waitForLayoutSettled } from "../helpers/iframe";
+import { inViewMenu } from "../helpers/view-menu";
 import {
   JOIN_TOLERANCE_PX,
   TIME_TOLERANCE_S,
@@ -576,61 +577,86 @@ then(
 );
 
 // ── Controls and preferences ──────────────────────────────────────────────
+//
+// Every control below lives in the canvas's View options menu; each step
+// opens the menu, works in it, and closes it again.
 
 /** The slider's thumb — the element that carries its name and value for assistive tech. */
-const waveSizeSlider = (page: Page) =>
-  getEditorFrame(page).getByRole("slider", { name: "Wave size" });
+const waveSizeSlider = (menu: Locator) => menu.getByRole("slider", { name: "Wave size" });
 
-const animationToggle = (page: Page) =>
-  getEditorFrame(page).getByRole("button", { name: /(Disable|Enable) wave animation/ });
+/** The "Wave animation" switch — checked while the animation is switched on. */
+const animationSwitch = (menu: Locator) =>
+  menu.getByRole("switch", { name: "Wave animation", exact: true });
 
-then("the wave size should read {string}", async ({ page }, text: string) => {
-  // What a screen reader announces, and what is printed next to the slider.
-  await expect(waveSizeSlider(page)).toHaveAttribute("aria-valuetext", text);
-  await expect(
-    getEditorFrame(page).locator("[data-slider-readout]").filter({ hasText: "%" }),
-  ).toHaveText(text);
+when(/^I turn the wave animation (off|on)$/, async ({ page }, state: string) => {
+  await inViewMenu(page, async (menu) => {
+    const toggle = animationSwitch(menu);
+    const wanted = state === "on" ? "true" : "false";
+    if ((await toggle.getAttribute("aria-checked")) !== wanted) await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-checked", wanted);
+  });
 });
 
-when(/^I set the wave size slider to its (maximum|minimum)$/, async ({ page }, end: string) => {
-  // The toolbar is disabled while a layout pass is in flight, and a key
-  // press on a disabled slider is silently dropped — wait until it is live.
+then("the wave size should read {string}", async ({ page }, text: string) => {
+  await inViewMenu(page, async (menu) => {
+    // What a screen reader announces, and what is printed next to the slider.
+    await expect(waveSizeSlider(menu)).toHaveAttribute("aria-valuetext", text);
+    await expect(menu.locator("[data-slider-readout]").filter({ hasText: "%" })).toHaveText(text);
+  });
+});
+
+/**
+ * Presses `key` on the wave-size slider. Its settings are disabled while a
+ * layout pass is in flight, and a key press on a disabled slider is
+ * silently dropped — so wait until it is live.
+ */
+async function pressOnWaveSizeSlider(page: Page, key: string) {
   await waitForLayoutSettled(page);
-  await expect(waveSizeSlider(page)).not.toHaveAttribute("data-disabled", "");
+  await inViewMenu(page, async (menu) => {
+    await expect(waveSizeSlider(menu)).not.toHaveAttribute("data-disabled", "");
+    await waveSizeSlider(menu).focus();
+    await waveSizeSlider(menu).press(key);
+  });
+}
+
+when(/^I set the wave size slider to its (maximum|minimum)$/, async ({ page }, end: string) => {
   // Home / End jump a slider to its ends.
-  await waveSizeSlider(page).focus();
-  await waveSizeSlider(page).press(end === "maximum" ? "End" : "Home");
+  await pressOnWaveSizeSlider(page, end === "maximum" ? "End" : "Home");
 });
 
 when("I nudge the wave size slider up one step", async ({ page }) => {
-  await waitForLayoutSettled(page);
-  await expect(waveSizeSlider(page)).not.toHaveAttribute("data-disabled", "");
-  await waveSizeSlider(page).focus();
-  await waveSizeSlider(page).press("ArrowRight");
+  await pressOnWaveSizeSlider(page, "ArrowRight");
 });
 
 /** How far off the exact middle the thumb may sit, in px — sub-pixel layout rounding. */
 const SLIDER_CENTRING_TOLERANCE_PX = 1;
 
 then("the wave size slider should rest in the middle of its track", async ({ page }) => {
-  await expect
-    .poll(() =>
-      waveSizeSlider(page).evaluate((thumb) => {
-        // The thumb sits in a positioning wrapper inside the slider's track.
-        const track = thumb.parentElement!.parentElement!.getBoundingClientRect();
-        const box = thumb.getBoundingClientRect();
-        return Math.abs(box.left + box.width / 2 - (track.left + track.width / 2));
-      }),
-    )
-    .toBeLessThanOrEqual(SLIDER_CENTRING_TOLERANCE_PX);
+  await inViewMenu(page, async (menu) => {
+    await expect
+      .poll(() =>
+        waveSizeSlider(menu).evaluate((thumb) => {
+          // The thumb sits in a positioning wrapper inside the slider's track.
+          const track = thumb.parentElement!.parentElement!.getBoundingClientRect();
+          const box = thumb.getBoundingClientRect();
+          return Math.abs(box.left + box.width / 2 - (track.left + track.width / 2));
+        }),
+      )
+      .toBeLessThanOrEqual(SLIDER_CENTRING_TOLERANCE_PX);
+  });
 });
 
 then(/^the wave size slider should be (enabled|disabled)$/, async ({ page }, state: string) => {
-  if (state === "disabled") await expect(waveSizeSlider(page)).toHaveAttribute("data-disabled", "");
-  else await expect(waveSizeSlider(page)).not.toHaveAttribute("data-disabled", "");
+  await inViewMenu(page, async (menu) => {
+    if (state === "disabled") {
+      await expect(waveSizeSlider(menu)).toHaveAttribute("data-disabled", "");
+    } else {
+      await expect(waveSizeSlider(menu)).not.toHaveAttribute("data-disabled", "");
+    }
+  });
 });
 
-/** Scenario wording → how the toggle marks the reason, and what its tooltip says. */
+/** Scenario wording → how the switch marks the reason, and what the note under it says. */
 const ANIMATION_HOLDS = {
   "because too many nodes are running": { mark: "busy", says: "too many nodes are running" },
   "for reduced motion": { mark: "reduced-motion", says: "reduced motion" },
@@ -640,19 +666,24 @@ then(
   /^the animation toggle should explain that the animation is paused (because too many nodes are running|for reduced motion)$/,
   async ({ page }, reason: keyof typeof ANIMATION_HOLDS) => {
     const { mark, says } = ANIMATION_HOLDS[reason];
-    // Still switched on — it is held still, not turned off.
-    await expect(animationToggle(page)).toHaveAttribute("aria-pressed", "true");
-    await expect(animationToggle(page)).toHaveAttribute("data-animation-paused", mark);
-    await animationToggle(page).hover();
-    await expect(
-      getEditorFrame(page).getByRole("tooltip").filter({ hasText: "Wave animation paused" }),
-    ).toContainText(says);
+    await inViewMenu(page, async (menu) => {
+      const toggle = animationSwitch(menu);
+      // Still switched on — it is held still, not turned off.
+      await expect(toggle).toHaveAttribute("aria-checked", "true");
+      await expect(toggle).toHaveAttribute("data-animation-paused", mark);
+      // The reason is written under the switch, and is its description.
+      await expect(toggle).toHaveAccessibleDescription(/^Paused —/);
+      await expect(toggle).toHaveAccessibleDescription(new RegExp(says));
+    });
   },
 );
 
 then("the animation toggle should not say the animation is paused", async ({ page }) => {
   await waveIsDrawnSomewhere(page);
-  await expect(animationToggle(page)).not.toHaveAttribute("data-animation-paused", /.+/);
+  await inViewMenu(page, async (menu) => {
+    await expect(animationSwitch(menu)).not.toHaveAttribute("data-animation-paused", /.+/);
+    await expect(menu.getByText(/^Paused —/)).toHaveCount(0);
+  });
 });
 
 /** Where React Flow placed a node — its inline `transform`, in flow coordinates. */
@@ -727,8 +758,9 @@ then(
 );
 
 then("the edge routing should be {string}", async ({ page }, routing: string) => {
-  await expect(getEditorFrame(page).getByRole("button", { name: "Edge routing" })).toHaveAttribute(
-    "aria-valuetext",
-    routing,
-  );
+  // The View menu's "Edge routing" group presses the current strategy.
+  await inViewMenu(page, async (menu) => {
+    const group = menu.getByRole("group", { name: "Edge routing", exact: true });
+    await expect(group.getByRole("button", { pressed: true })).toHaveText(routing);
+  });
 });

@@ -1,5 +1,5 @@
 import { WAVE_SIZE } from "com.db.tws.xsight.flow.core";
-import { ToolbarSlider } from "./toolbar-slider";
+import { OptionSlider } from "./option-slider";
 
 export interface WaveSizeSliderProps {
   /** Current wave size, as a multiple of the designed size (`1`). */
@@ -12,13 +12,13 @@ export interface WaveSizeSliderProps {
 const asPercent = (waveSize: number): string => `${Math.round(waveSize * 100)}%`;
 
 /**
- * Toolbar slider for how big the progress wave is drawn — thinner and
- * shorter to the left, bolder and longer to the right. Purely visual: it
- * never re-runs the layout.
+ * How big the progress wave is drawn — thinner and shorter to the left,
+ * bolder and longer to the right. Purely visual: it never re-runs the
+ * layout.
  */
 export function WaveSizeSlider({ waveSize, onWaveSizeChange, disabled }: WaveSizeSliderProps) {
   return (
-    <ToolbarSlider
+    <OptionSlider
       label="Wave size"
       value={waveSize}
       min={WAVE_SIZE.min}
@@ -27,8 +27,7 @@ export function WaveSizeSlider({ waveSize, onWaveSizeChange, disabled }: WaveSiz
       readout={asPercent(waveSize)}
       onValueChange={onWaveSizeChange}
       disabled={disabled}
-      trackClassName="w-[64px]"
-      readoutClassName="w-8"
+      readoutClassName="w-12"
     />
   );
 }
