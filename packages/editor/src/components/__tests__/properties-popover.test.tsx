@@ -240,6 +240,20 @@ describe("PropertiesPopover", () => {
     expect(popover()).not.toBeInTheDocument();
   });
 
+  it("a press on a node's action buttons dismisses it, so the Actions menu never opens under it", async () => {
+    setMode("edit");
+    selectNode("a");
+    const { container } = mount();
+    // Stands for a node's footer (`NodeActions`), whose buttons stop the
+    // press before React Flow sees it.
+    const footer = document.createElement("div");
+    footer.setAttribute("data-node-actions", "");
+    container.querySelector(".react-flow__node")!.appendChild(footer);
+    await step(() => fireEvent.pointerDown(footer));
+    expect(selectionState.selectedNodeId).toBeNull();
+    expect(popover()).not.toBeInTheDocument();
+  });
+
   it("a press inside the popover keeps it open", async () => {
     setMode("edit");
     selectNode("a");

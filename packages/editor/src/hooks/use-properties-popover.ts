@@ -198,10 +198,11 @@ export function usePropertiesPopover() {
     const onPointerDown = (e: PointerEvent) => {
       const element = e.target instanceof Element ? e.target : null;
       if (!element || element.closest(`[${PROPERTIES_POPOVER_ATTR}]`)) return;
-      // The context chip stops propagation, so React Flow never sees that
-      // press — close here, or the chip's preview would open over the form.
-      const onContextUi = element.closest("[data-context-ui]") !== null;
-      if (!onContextUi && element.closest(".react-flow")) return;
+      // The context chip and a node's action buttons stop propagation, so
+      // React Flow never sees those presses — close here, or the chip's
+      // preview / the Actions menu would open under the form.
+      const onNodeUi = element.closest("[data-context-ui], [data-node-actions]") !== null;
+      if (!onNodeUi && element.closest(".react-flow")) return;
       resetSelection();
     };
     document.addEventListener("keydown", onKeyDown);

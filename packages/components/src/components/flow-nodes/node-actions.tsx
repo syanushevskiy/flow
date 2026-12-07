@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, type MouseEvent, type PointerEvent } from "react";
 import { Settings, Plus, Eye, Send, Activity, MoreHorizontal } from "lucide-react";
 import type { FlowMode, FlowNodeAction } from "com.db.tws.xsight.flow.api";
 import { cn } from "../../lib/cn";
@@ -7,6 +7,21 @@ import { useActionsDropdown } from "./hooks/use-actions-dropdown";
 
 const btnClass =
   "flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors";
+
+/**
+ * A node's buttons are commands for the host, not a way to pick the node:
+ * a press on one stops here, so it never selects the node and opens its
+ * Properties form — which would cover the Actions menu (the form is drawn
+ * above the whole graph). Same as the context chip. The footer carries
+ * `data-node-actions`, so an already open form closes on such a press.
+ */
+const keepOffNode = (e: PointerEvent | MouseEvent) => e.stopPropagation();
+
+/** A click handler that runs `handler` without the click selecting the node. */
+const onlyThis = (handler?: () => void) => (e: MouseEvent) => {
+  e.stopPropagation();
+  handler?.();
+};
 
 /** Resolve an icon name to a sized lucide element, or `null` if unknown. */
 function resolveIcon(name?: string) {
@@ -27,7 +42,8 @@ export function ActionButton({ action, onClick }: ActionButtonProps) {
   return (
     <button
       type="button"
-      onClick={() => onClick(action.actionId)}
+      onPointerDown={keepOffNode}
+      onClick={onlyThis(() => onClick(action.actionId))}
       className={btnClass}
       aria-label={action.label}
     >
@@ -52,7 +68,8 @@ export function ActionsDropdown({ actions, onClick }: ActionsDropdownProps) {
       <button
         ref={triggerRef}
         type="button"
-        onClick={toggle}
+        onPointerDown={keepOffNode}
+        onClick={onlyThis(toggle)}
         className={btnClass}
         aria-label="Actions"
         aria-haspopup="menu"
@@ -73,10 +90,11 @@ export function ActionsDropdown({ actions, onClick }: ActionsDropdownProps) {
                 key={action.actionId}
                 type="button"
                 role="menuitem"
-                onClick={() => {
+                onPointerDown={keepOffNode}
+                onClick={onlyThis(() => {
                   onClick(action.actionId);
                   close();
-                }}
+                })}
                 className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-xs text-popover-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
                 aria-label={action.label}
               >
@@ -135,6 +153,7 @@ export const NodeActions = forwardRef<HTMLDivElement, NodeActionsProps>(
       return (
         <div
           ref={ref}
+          data-node-actions
           className={cn("nodrag flex items-center justify-between border-t px-3 py-2", className)}
         >
           <ActionButton action={first} onClick={handleClick} />
@@ -147,13 +166,15 @@ export const NodeActions = forwardRef<HTMLDivElement, NodeActionsProps>(
     return (
       <div
         ref={ref}
+        data-node-actions
         className={cn("nodrag flex items-center justify-between border-t px-3 py-2", className)}
       >
         {mode === "edit" && (
           <>
             <button
               type="button"
-              onClick={onSettingsClick}
+              onPointerDown={keepOffNode}
+              onClick={onlyThis(onSettingsClick)}
               className={btnClass}
               aria-label="Settings"
             >
@@ -162,7 +183,8 @@ export const NodeActions = forwardRef<HTMLDivElement, NodeActionsProps>(
             </button>
             <button
               type="button"
-              onClick={onLinkStageClick}
+              onPointerDown={keepOffNode}
+              onClick={onlyThis(onLinkStageClick)}
               className={btnClass}
               aria-label="Link stage"
             >
@@ -172,20 +194,33 @@ export const NodeActions = forwardRef<HTMLDivElement, NodeActionsProps>(
           </>
         )}
         {mode === "read" && (
-          <button type="button" onClick={onDisplayClick} className={btnClass} aria-label="Display">
+          <button
+            type="button"
+            onPointerDown={keepOffNode}
+            onClick={onlyThis(onDisplayClick)}
+            className={btnClass}
+            aria-label="Display"
+          >
             <Eye className="h-3 w-3" />
             Display
           </button>
         )}
         {mode === "submit" && (
           <>
-            <button type="button" onClick={onSubmitClick} className={btnClass} aria-label="Submit">
+            <button
+              type="button"
+              onPointerDown={keepOffNode}
+              onClick={onlyThis(onSubmitClick)}
+              className={btnClass}
+              aria-label="Submit"
+            >
               <Send className="h-3 w-3" />
               Submit
             </button>
             <button
               type="button"
-              onClick={onMonitorClick}
+              onPointerDown={keepOffNode}
+              onClick={onlyThis(onMonitorClick)}
               className={btnClass}
               aria-label="Monitor"
             >

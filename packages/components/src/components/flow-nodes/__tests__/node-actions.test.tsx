@@ -1,3 +1,4 @@
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { NodeActions, ActionButton, ActionsDropdown } from "../node-actions";
@@ -96,6 +97,55 @@ describe("NodeActions (customActions)", () => {
   it("falls back to mode buttons when customActions is an empty array", () => {
     render(<NodeActions customActions={[]} mode="read" />);
     expect(screen.getByLabelText("Display")).toBeInTheDocument();
+  });
+});
+
+describe("NodeActions — presses stay off the node", () => {
+  // A press that reached the node would select it and open its Properties
+  // form, which is drawn above the graph — over the Actions menu.
+  const renderInNode = (ui: ReactElement) => {
+    const onNodeClick = vi.fn();
+    const onNodePointerDown = vi.fn();
+    render(
+      <div onClick={onNodeClick} onPointerDown={onNodePointerDown}>
+        {ui}
+      </div>,
+    );
+    return { onNodeClick, onNodePointerDown };
+  };
+
+  it("custom actions, the Actions trigger and its items run without reaching the node", () => {
+    const onActionClick = vi.fn();
+    const actions = [
+      { actionId: "approve", label: "Approve" },
+      { actionId: "reject", label: "Reject" },
+      { actionId: "escalate", label: "Escalate" },
+    ];
+    const node = renderInNode(
+      <NodeActions customActions={actions} onActionClick={onActionClick} />,
+    );
+    for (const name of ["Approve", "Actions", "Reject"]) {
+      fireEvent.pointerDown(screen.getByLabelText(name));
+      fireEvent.click(screen.getByLabelText(name));
+    }
+    expect(onActionClick.mock.calls).toEqual([["approve"], ["reject"]]);
+    expect(node.onNodeClick).not.toHaveBeenCalled();
+    expect(node.onNodePointerDown).not.toHaveBeenCalled();
+  });
+
+  it("mode buttons run without reaching the node", () => {
+    const onSettingsClick = vi.fn();
+    const node = renderInNode(<NodeActions mode="edit" onSettingsClick={onSettingsClick} />);
+    fireEvent.pointerDown(screen.getByLabelText("Settings"));
+    fireEvent.click(screen.getByLabelText("Settings"));
+    expect(onSettingsClick).toHaveBeenCalledTimes(1);
+    expect(node.onNodeClick).not.toHaveBeenCalled();
+    expect(node.onNodePointerDown).not.toHaveBeenCalled();
+  });
+
+  it("marks the footer so an open Properties form can close on such a press", () => {
+    const { container } = render(<NodeActions mode="read" />);
+    expect(container.querySelector("[data-node-actions]")).not.toBeNull();
   });
 });
 
