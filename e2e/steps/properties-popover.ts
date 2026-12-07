@@ -84,33 +84,47 @@ async function dragPopoverHeader(page: Page, dx: number, dy: number) {
 }
 
 /**
- * Asserts the popover is attached to `anchor`: it overlaps it horizontally
- * and opens on its recorded side within {@link MAX_GAP} of it (plus
+ * Asserts the popover's vertical attachment to `anchor` on its recorded
+ * `side`. Normally it sits beside the anchor, within {@link MAX_GAP} (plus
  * `slack` for anchors that are a point inside a box — an edge midpoint).
  *
- * Where the canvas is too short to hold the popover on that side, it
- * slides onto the canvas instead, over its anchor — then it must be all
- * on the canvas, header and Save row included.
+ * A canvas too short to hold it there makes it slide over its anchor when
+ * it opens, so its header and Save row stay on screen — allowed only when
+ * the room on that side really is too small, and it must still overlap
+ * the anchor. (It keeps that offset as the canvas pans and zooms, so it
+ * may then leave the canvas; "fully inside the canvas" is its own step.)
+ */
+async function expectAttachedOnSide(page: Page, side: string | null, p: Box, a: Box, slack = 0) {
+  const pane = await paneBox(page);
+  const gap = side === "top" ? a.y - (p.y + p.height) : p.y - (a.y + a.height);
+  if (gap >= -1) {
+    expect(gap, `gap between popover (${side}) and its anchor`).toBeLessThanOrEqual(
+      MAX_GAP + slack,
+    );
+    return;
+  }
+  const room = side === "top" ? a.y - pane.y : pane.y + pane.height - (a.y + a.height);
+  expect(room, `room ${side === "top" ? "above" : "below"} the anchor`).toBeLessThan(
+    p.height + MAX_GAP + slack,
+  );
+  expect(p.y, "popover starts above the anchor's bottom edge").toBeLessThanOrEqual(
+    a.y + a.height + 1,
+  );
+  expect(p.y + p.height, "popover ends below the anchor's top edge").toBeGreaterThanOrEqual(
+    a.y - 1,
+  );
+}
+
+/**
+ * Asserts the popover is attached to `anchor`: it overlaps it horizontally
+ * and is attached on its recorded side (see {@link expectAttachedOnSide}).
  */
 async function expectPopoverNextTo(page: Page, anchor: () => Promise<Box>, slack = 0) {
   await expect(async () => {
     const side = await popover(page).getAttribute("data-side");
     const p = await boxOf(popover(page));
     const a = await anchor();
-    const pane = await paneBox(page);
-    const room = side === "top" ? a.y - pane.y : pane.y + pane.height - (a.y + a.height);
-    if (room - MAX_GAP - slack >= p.height) {
-      const gap = side === "top" ? a.y - (p.y + p.height) : p.y - (a.y + a.height);
-      expect(gap, `gap between popover (${side}) and its anchor`).toBeGreaterThanOrEqual(-1);
-      expect(gap, `gap between popover (${side}) and its anchor`).toBeLessThanOrEqual(
-        MAX_GAP + slack,
-      );
-    } else {
-      expect(p.y, "header on the canvas").toBeGreaterThanOrEqual(pane.y);
-      expect(p.y + p.height, "Save row on the canvas").toBeLessThanOrEqual(
-        pane.y + pane.height + 1,
-      );
-    }
+    await expectAttachedOnSide(page, side, p, a, slack);
     expect(p.x, "popover starts left of the anchor's right edge").toBeLessThanOrEqual(
       a.x + a.width + 1,
     );
@@ -157,6 +171,14 @@ when(
     await propertyField(page, label).fill(value);
   },
 );
+
+when("I click at the end of the properties {string} field", async ({ page }, label: string) => {
+  // A click past the text puts the caret after its last character on every
+  // platform — unlike End, which on macOS scrolls instead of moving it.
+  const field = propertyField(page, label);
+  const box = await boxOf(field);
+  await field.click({ position: { x: box.width - 6, y: box.height / 2 } });
+});
 
 when(
   "I press {string} in the properties {string} field",
@@ -256,8 +278,7 @@ then("the properties popover should open above node {string}", async ({ page }, 
   await expect(async () => {
     const p = await boxOf(popover(page));
     const node = await boxOf(nodeById(page, id));
-    expect(p.y + p.height).toBeLessThanOrEqual(node.y + 1);
-    expect(node.y - (p.y + p.height)).toBeLessThanOrEqual(MAX_GAP);
+    await expectAttachedOnSide(page, "top", p, node);
   }).toPass({ timeout: 5000 });
 });
 

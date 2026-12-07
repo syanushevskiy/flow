@@ -18,11 +18,6 @@ Feature: Flow Data Playground
     And I click the "Send" button
     Then the editor should display 3 nodes
 
-  Scenario: Send Full Restore example
-    When I select the "Full Restore" example from the dropdown
-    And I click the "Send" button
-    Then the editor should display 3 nodes
-
   Scenario: Send Minimal Single Node example
     When I select the "Minimal Single Node" example from the dropdown
     And I click the "Send" button

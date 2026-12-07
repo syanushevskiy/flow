@@ -30,7 +30,12 @@ Feature: Node selection state
     When I click the React Flow pane
     Then no node should be selected in the editor
 
+  # Clicking a node opens its 800px-wide Properties form. On the default
+  # window the canvas is only ~330px tall, so the form slides up over the
+  # row of nodes to keep its Save row on screen — and covers the second
+  # node. A taller window leaves the form room below the row.
   Scenario: Clicking a second node moves the selection
+    Given the browser window is 1280 by 1000 pixels
     When I click the first node
     Then exactly 1 node should be selected in the editor
     When I click the second node

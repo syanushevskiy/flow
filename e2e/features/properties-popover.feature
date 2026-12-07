@@ -97,7 +97,11 @@ Feature: Edit-mode properties form anchored next to the edited element
 
   # ── Moving with the canvas ────────────────────────────────────────────
 
+  # On the default window the canvas is only ~330px tall: the first form
+  # slides up over the row of nodes to keep its Save row on screen, and
+  # covers "validate". A taller window leaves it room below the row.
   Scenario: Clicking another node moves the form to that node
+    Given the browser window is 1280 by 1000 pixels
     When I click the node "start"
     And I click the node "validate"
     Then the properties popover should be anchored to node "validate"
@@ -128,7 +132,7 @@ Feature: Edit-mode properties form anchored next to the edited element
 
   Scenario: Backspace inside the form edits the text and never deletes the node
     When I click the node "start"
-    And I press "End" in the properties "Title" field
+    And I click at the end of the properties "Title" field
     And I press "Backspace" in the properties "Title" field
     Then the properties "Title" field should show "On Form Submi"
     And the editor should display 3 nodes

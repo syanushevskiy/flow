@@ -9,18 +9,25 @@ Feature: Reflector Example
     And the editor iframe is ready
     And I am recording console messages
 
-  Scenario: Unknown node types render as regular nodes
+  # The Reflector example: two nodes with host-specific types
+  # ("jdbc-data-pump", "sftp-file-download"), two with an empty type, three
+  # edges chaining them, and one edge to a node "Stop" that does not exist.
+
+  Scenario: Unknown and empty node types render as regular nodes
     When I select the "Reflector" example from the dropdown
     And I click the "Send" button
-    Then the editor should display 2 nodes
+    Then the editor should display 4 nodes
     And the node titled "Extract Audit Logs" should be visible
     And the node titled "Extract Transfer Files" should be visible
+    And the node titled "Empty Type A" should be visible
+    And the node titled "Empty Type B" should be visible
     And every node should render with the regular node chrome
+    And a console warning containing "reset to" should be logged
 
   Scenario: A dangling edge is ignored and a console warning is logged
     When I select the "Reflector" example from the dropdown
     And I click the "Send" button
-    Then the editor should display 2 nodes
-    And the editor should display 1 edge
+    Then the editor should display 4 nodes
+    And the editor should display 3 edges
     And a console warning containing "Ignoring edge" should be logged
     And a console warning containing "Stop" should be logged
