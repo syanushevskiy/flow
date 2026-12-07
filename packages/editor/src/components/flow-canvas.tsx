@@ -1,12 +1,5 @@
 import { useMemo } from "react";
-import {
-  ReactFlow,
-  ReactFlowProvider,
-  MiniMap,
-  Background,
-  BackgroundVariant,
-  Panel,
-} from "@xyflow/react";
+import { ReactFlow, ReactFlowProvider, Background, BackgroundVariant, Panel } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Search } from "lucide-react";
 import {
@@ -16,7 +9,7 @@ import {
   HandleOrientationContext,
   AppendixContext,
   NodeSearchDialog,
-  ZoomSlider,
+  CanvasNavigation,
   ViewOptionsMenu,
   canvasButtonVariants,
   cn,
@@ -132,7 +125,16 @@ function FlowCanvasInner() {
                   // a node scrolls in, so off-screen-at-mount nodes stay correct.
                   onlyRenderVisibleElements
                 >
-                  <ZoomSlider position="bottom-center" />
+                  {/* Bottom-left: zoom out · zoom level menu · zoom in · fit ·
+                      minimap toggle, with the minimap (off by default)
+                      opening above it. Settings live top-right, navigation
+                      bottom-left — the right edge stays free for the View
+                      menu that drops down it. */}
+                  <CanvasNavigation
+                    position="bottom-left"
+                    showMinimap={layout.showMinimap}
+                    onShowMinimapChange={layout.onShowMinimapChange}
+                  />
                   {/* Top-right: Search nodes, then the View menu with every
                       layout / appearance / animation setting. While the menu
                       is open the panel rises above the Properties form
@@ -178,7 +180,6 @@ function FlowCanvasInner() {
                       disabled={layout.pending}
                     />
                   </Panel>
-                  <MiniMap />
                   <Background variant={BackgroundVariant.Dots} gap={12} size={1} />
                   {parentFlow.parent && (
                     <ParentFlowPill

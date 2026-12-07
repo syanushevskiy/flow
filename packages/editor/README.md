@@ -27,7 +27,7 @@ export function IframeApp() {
 
 Selecting a node or edge opens its Properties form right next to it — 50rem (800px) wide, never wider than the canvas, drawn above the canvas controls; editable in edit mode, read-only otherwise. `FlowCanvas` mounts it; there is no separate panel to render.
 
-The canvas's top-right corner holds **Search nodes** (⌘K / Ctrl K) and a **View** button: a menu with every display setting — layout direction, node spacing, edge routing, theme, status-ring style, wave animation and wave size.
+The canvas's top-right corner holds **Search nodes** (⌘K / Ctrl K) and a **View** button: a menu with every display setting — layout direction, node spacing, edge routing, theme, status-ring style, wave animation and wave size. Its bottom-left corner holds the **navigation bar**: zoom out · zoom level (a menu: zoom in / out, to 100%, to fit, to selection, minimap) · zoom in · fit · minimap toggle. Shortcuts: `+` `−` zoom, `⇧0` 100%, `⇧1` fit, `⇧2` selection, `M` minimap (off by default; opens above the bar).
 
 ## What's inside
 

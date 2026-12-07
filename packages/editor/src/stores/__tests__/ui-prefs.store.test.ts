@@ -5,6 +5,7 @@ import {
   setCometAnimation,
   setDarkMode,
   setRingType,
+  setShowMinimap,
   setWaveSize,
   togglePanel,
   setShowAppendix,
@@ -26,6 +27,12 @@ describe("ui-prefs.store", () => {
     expect(uiPrefsState.expandedPanels).toEqual(["properties"]);
     expect(uiPrefsState.showAppendix).toBe(false);
     expect(uiPrefsState.nodeAppendixOverrides.size).toBe(0);
+  });
+
+  it("hides the minimap until it is asked for", () => {
+    expect(uiPrefsState.showMinimap).toBe(false);
+    setShowMinimap(true);
+    expect(uiPrefsState.showMinimap).toBe(true);
   });
 
   describe("showAppendix", () => {
@@ -172,8 +179,11 @@ describe("ui-prefs.store", () => {
       toggleNodeAppendix("n1");
       setCometAnimation(false);
       setWaveSize(2);
+      setShowMinimap(true);
 
       resetUiPrefs();
+
+      expect(uiPrefsState.showMinimap).toBe(false);
 
       expect(uiPrefsState.darkMode).toBe(false);
       expect(uiPrefsState.ringType).toBeNull();

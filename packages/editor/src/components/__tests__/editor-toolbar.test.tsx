@@ -29,7 +29,8 @@ describe("EditorToolbar", () => {
     expect(screen.getByLabelText("Discard changes")).toBeInTheDocument();
     expect(screen.getByLabelText("Edit mode")).toBeInTheDocument();
     // Tool/zoom/history buttons were intentionally removed from the toolbar —
-    // zoom + fit live in the ZoomSlider panel; pan/select/undo/redo are out.
+    // zoom + fit live in the canvas's navigation bar (CanvasNavigation,
+    // bottom-left); pan/select/undo/redo are out.
     expect(screen.queryByLabelText("Select")).toBeNull();
     expect(screen.queryByLabelText("Pan")).toBeNull();
     expect(screen.queryByLabelText("Undo")).toBeNull();

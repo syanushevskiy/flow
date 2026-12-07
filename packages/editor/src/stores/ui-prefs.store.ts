@@ -18,6 +18,11 @@ export interface UiPrefsState {
    * size. Always inside the `WAVE_SIZE` range — {@link setWaveSize} clamps.
    */
   waveSize: number;
+  /**
+   * Whether the canvas shows its minimap (above the navigation bar).
+   * Off by default; the user's choice holds across flow loads.
+   */
+  showMinimap: boolean;
   expandedPanels: string[];
   /** When true, every BaseNode renders its NodeAppendix slot. Default false. */
   showAppendix: boolean;
@@ -33,10 +38,15 @@ export const uiPrefsState = proxy<UiPrefsState>({
   ringType: null,
   cometAnimation: true,
   waveSize: WAVE_SIZE.default,
+  showMinimap: false,
   expandedPanels: ["properties"],
   showAppendix: false,
   nodeAppendixOverrides: proxyMap<string, boolean>(),
 });
+
+export function setShowMinimap(showMinimap: boolean) {
+  uiPrefsState.showMinimap = showMinimap;
+}
 
 export function setShowAppendix(showAppendix: boolean) {
   uiPrefsState.showAppendix = showAppendix;
@@ -96,6 +106,7 @@ export function resetUiPrefs() {
   uiPrefsState.ringType = null;
   uiPrefsState.cometAnimation = true;
   uiPrefsState.waveSize = WAVE_SIZE.default;
+  uiPrefsState.showMinimap = false;
   uiPrefsState.expandedPanels = ["properties"];
   uiPrefsState.showAppendix = false;
   uiPrefsState.nodeAppendixOverrides.clear();

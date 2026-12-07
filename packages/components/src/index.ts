@@ -18,6 +18,12 @@ export {
   valueKindToggleVariants,
 } from "./lib/styles/condition-builder";
 export {
+  canvasMinimapVariants,
+  canvasNavButtonVariants,
+  canvasNavDividerVariants,
+  canvasNavigationVariants,
+} from "./lib/styles/canvas-navigation";
+export {
   canvasButtonVariants,
   segmentedVariants,
   segmentVariants,
@@ -37,6 +43,12 @@ export { Label } from "./components/label";
 export { Separator } from "./components/separator";
 export { Slider } from "./components/slider";
 export { ZoomSlider } from "./components/zoom-slider";
+export { CanvasNavigation, type CanvasNavigationProps } from "./components/canvas-navigation";
+export {
+  NAVIGATION_SHORTCUTS,
+  navigationActionFor,
+  type NavigationAction,
+} from "./components/canvas-navigation/navigation-shortcuts";
 export {
   ViewOptionsMenu,
   MAX_NODE_SPACING,
@@ -143,6 +155,7 @@ export {
   DropdownMenuItem,
   DropdownMenuGroup,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
 } from "./components/dropdown-menu";
 
 // Flow node primitives & building blocks (React Flow)

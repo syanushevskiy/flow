@@ -8,6 +8,7 @@ import {
   setCometAnimation,
   setDarkMode,
   setRingType,
+  setShowMinimap,
   setWaveSize,
   uiPrefsState,
 } from "../stores/ui-prefs.store";
@@ -72,8 +73,8 @@ const SPACING_DEBOUNCE_MS = 150;
  *  - spacing / edge routing / ring type toggled → reason
  *    `"prefs-change"` — re-layout only, no chrome
  *
- * Dark mode, the animation toggle and the wave-size slider do NOT
- * trigger re-layout (purely visual).
+ * Dark mode, the animation toggle, the wave-size slider and the minimap
+ * toggle do NOT trigger re-layout (purely visual).
  */
 export function useLayoutControls() {
   const layoutSnap = useSnapshot(layoutState);
@@ -171,6 +172,8 @@ export function useLayoutControls() {
     onCometAnimationChange: setCometAnimation,
     waveSize: uiPrefsSnap.waveSize,
     onWaveSizeChange: setWaveSize,
+    showMinimap: uiPrefsSnap.showMinimap,
+    onShowMinimapChange: setShowMinimap,
     pending,
   };
 }
