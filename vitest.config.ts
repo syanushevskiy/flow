@@ -44,6 +44,7 @@ export default defineConfig({
       "com.db.tws.xsight.flow.core": resolve(__dirname, "packages/core/src"),
       "com.db.tws.xsight.flow.api": resolve(__dirname, "packages/api/src"),
       "com.db.tws.xsight.flow.components": resolve(__dirname, "packages/components/src"),
+      "com.db.tws.xsight.flow.client-core": resolve(__dirname, "packages/client-core/src"),
       "com.db.tws.xsight.flow.client": resolve(__dirname, "packages/client/src"),
       "com.db.tws.xsight.flow.editor": resolve(__dirname, "packages/editor/src"),
       "com.db.tws.xsight.flow.fetch": resolve(__dirname, "packages/flow-fetch/src"),

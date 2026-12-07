@@ -105,6 +105,14 @@ function Controls() {
 }
 ```
 
+### `packages/client-core` — Framework-Agnostic Host Library
+
+The host library for hosts that are not React — a legacy Angular 11 app, current Angular, or a plain page. Its only internal dependency is `api`, for types, and those are inlined into its `.d.ts` at build time, so it has no runtime dependencies at all.
+
+- **`createFlowEditor({ container, src, allowedOrigins })`** — creates the editor's `<iframe>` in `container` and returns a handle: `ready` (resolves on `FLOW_LOADED`), `loadFlow`, `setExecutionState`, `on(type, handler)` typed per event, `onAny`, `destroy`. Flows and execution state sent before the editor is ready are held (the latest of each) and delivered in that order once it is. Messages go only to the origin of `src`; events are accepted only from that iframe and an allowed origin.
+- **Built for the oldest host**: ES2018 output (ES modules + CommonJS) so webpack 4 parses it, and a self-contained `.d.ts` that TypeScript 4.1 reads — `scripts/legacy-dts.mjs` rewrites the one newer export form and fails the build on any other.
+- **Angular**: no compiled Angular library (one could not serve both Angular 11's View Engine and Angular 16+). Instead `examples/angular-11` and `examples/angular-latest` hold a component each that apps copy in and compile themselves.
+
 ### `packages/editor` — Editor Internals (iframe-side)
 
 The full editor runtime that runs inside the iframe. Depends on `api`, `core`, `components`, `flow-schema`, `valtio-logger`, and valtio.
@@ -215,11 +223,12 @@ Key rules:
 - `api` is the leaf dependency — it has zero runtime code and depends on no other internal package. It is the canonical home of the shared contract types.
 - `core` depends only on `api` (for the contract types) and has zero React/UI dependencies.
 - `client` is the host-side library — depends on `api` and `core` only.
+- `client-core` is the framework-agnostic host library — depends on `api` only, for types inlined at build time.
 - `editor` is the iframe-side runtime — depends on `api`, `core`, `components`, `flow-schema`, and `valtio-logger`.
 - `components` depends on `api` and `core`.
 - `flow-schema` depends on `core` and `api`; `flow-fetch` depends on `api` and `flow-schema`; `valtio-logger` has no internal dependencies.
 - **Circular dependencies are prohibited.**
-- `client` and `editor` never depend on each other — this is the microfrontend boundary.
+- `client`, `client-core` and `editor` never depend on each other — this is the microfrontend boundary.
 
 ---
 

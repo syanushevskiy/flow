@@ -11,6 +11,13 @@ export default tseslint.config(
     ignores: ["**/dist/**", "**/node_modules/**", ".features-gen/**"],
   },
   {
+    // Build scripts run in Node, not the browser.
+    files: ["**/scripts/**/*.mjs"],
+    languageOptions: {
+      globals: { console: "readonly", process: "readonly", URL: "readonly" },
+    },
+  },
+  {
     rules: {
       "@typescript-eslint/no-unused-vars": [
         "error",

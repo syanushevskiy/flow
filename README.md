@@ -19,6 +19,7 @@ Flow provides the building blocks for embeddable flow editors: typed domain mode
 | `com.db.tws.xsight.flow.core`          | Domain models, types, pure transformation functions                        |
 | `com.db.tws.xsight.flow.api`           | Type contracts between host app and editor iframe                          |
 | `com.db.tws.xsight.flow.client`        | Host-side SDK — `FlowProvider`, `FlowEditor`, `useFlow()`                  |
+| `com.db.tws.xsight.flow.client-core`   | Framework-agnostic host SDK — `createFlowEditor()`; Angular 11 and later   |
 | `com.db.tws.xsight.flow.components`    | Shared UI component library (React Flow nodes/edges, shadcn/ui primitives) |
 | `com.db.tws.xsight.flow.editor`        | Editor internals — stores, services, providers (published for reference)   |
 | `com.db.tws.xsight.flow.data-examples` | Example `FlowData` fixtures for testing and playgrounds                    |

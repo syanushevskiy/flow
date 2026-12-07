@@ -9,6 +9,8 @@ export type {
   FlowNodeBaseStatus,
   FlowNodeBase,
   NodeForm,
+  NodeFormSchema,
+  NodeFormUiSchema,
   ContextDisplay,
   ContextDisplayColumn,
   FlowNode,

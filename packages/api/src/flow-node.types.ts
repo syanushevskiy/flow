@@ -1,4 +1,4 @@
-import type { RJSFSchema, UiSchema } from "@rjsf/utils";
+import type { JSONSchema7 } from "json-schema";
 
 /**
  * Operating mode that determines which action buttons a flow (and every
@@ -24,8 +24,20 @@ export interface FlowNodeAction {
 export type FlowNodeBaseStatus = "success" | "running" | "failed" | string;
 
 /**
- * Schema-driven definition of a node's structured properties, using
- * react-jsonschema-form (rjsf) types. `schema` is the JSON Schema for the
+ * JSON Schema (draft 7) for a node's properties — the same shape as
+ * react-jsonschema-form's `RJSFSchema` (draft 7 plus any extra keyword), so
+ * an `RJSFSchema` value fits here unchanged.
+ */
+export type NodeFormSchema = JSONSchema7 & { [keyword: string]: unknown };
+
+/** react-jsonschema-form rendering hints, keyed by property name (`"ui:widget"` and so on). */
+export interface NodeFormUiSchema {
+  [key: string]: unknown;
+}
+
+/**
+ * Schema-driven definition of a node's structured properties, in the shape
+ * react-jsonschema-form (rjsf) reads. `schema` is the JSON Schema for the
  * properties; `uiSchema` carries rjsf rendering hints. The node's appendix is
  * derived from this. Designed to grow (e.g. a future `formData`).
  *
@@ -33,12 +45,13 @@ export type FlowNodeBaseStatus = "success" | "running" | "failed" | string;
  * rjsf renderer (so a host can let users add ad-hoc fields) — this package
  * does not interpret it.
  *
- * Types only: `@rjsf/utils` is imported via `import type` and erased at
- * build time, so `api` ships no rjsf runtime code.
+ * Plain JSON Schema types (`@types/json-schema`), not rjsf's own: rjsf's
+ * types need React's, and a host on another framework (Angular) must be able
+ * to compile against these without installing React.
  */
 export interface NodeForm {
-  schema: RJSFSchema;
-  uiSchema?: UiSchema;
+  schema: NodeFormSchema;
+  uiSchema?: NodeFormUiSchema;
 }
 
 /**
