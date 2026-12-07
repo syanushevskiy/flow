@@ -46,6 +46,18 @@ function readStored(element: StoredElement, { field, key }: ChangeTarget): unkno
   return isAppendixEntryShape(stored) ? stored.value : stored;
 }
 
+/**
+ * A plain copy of a stored value, safe to post to the host. The element the
+ * form was opened on is a render snapshot, whose nested objects (an edge's
+ * condition AST, a node's data object) are tracking proxies — and
+ * postMessage's structured clone throws on a proxy, so an EDGE_UPDATED
+ * carrying one never arrives.
+ */
+const plainCopy = (value: unknown): unknown =>
+  value !== null && typeof value === "object"
+    ? (JSON.parse(JSON.stringify(value)) as unknown)
+    : value;
+
 /** Value equality for stored values: primitives by identity, objects by content. */
 function sameValue(a: unknown, b: unknown): boolean {
   if (Object.is(a, b)) return true;
@@ -58,7 +70,8 @@ function sameValue(a: unknown, b: unknown): boolean {
  * per form row whose STORED value differs between the element before the
  * save and the element the store returned after it — so a row that was
  * retyped to the same value, or a blank subtitle that stays unset, reports
- * nothing. Rows are reported in form order.
+ * nothing. Rows are reported in form order, with plain copies of the
+ * values (see {@link plainCopy}).
  */
 export function collectPropertyChanges(
   entries: readonly PropertyEntry[],
@@ -71,6 +84,8 @@ export function collectPropertyChanges(
     const previous = readStored(before, target);
     const value = readStored(after, target);
     if (sameValue(previous, value)) return [];
-    return [{ ...target, label: entry.label, previous, value }];
+    return [
+      { ...target, label: entry.label, previous: plainCopy(previous), value: plainCopy(value) },
+    ];
   });
 }

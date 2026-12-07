@@ -231,6 +231,25 @@ describe("EdgePropertiesForm — EDGE_UPDATED changes", () => {
     ]);
   });
 
+  it("reports a cleared condition in a payload the host can receive", () => {
+    // The form gets the edge from a render snapshot, whose nested objects are
+    // tracking proxies — postMessage's structured clone throws on those.
+    const condition = { expression: { equals: ["order", "type"] as [string, string] } };
+    const { sendEvent } = renderForm(makeEdge({ data: { condition: new Proxy(condition, {}) } }));
+    fireEvent.click(screen.getByRole("button", { name: "Clear condition" }));
+    save();
+    expect(changesOf(sendEvent)).toEqual([
+      {
+        field: "data",
+        key: "condition",
+        label: "Condition",
+        previous: condition,
+        value: undefined,
+      },
+    ]);
+    expect(() => structuredClone(sendEvent.mock.calls[0][0])).not.toThrow();
+  });
+
   it("never reports an untouched condition or the hidden routing", () => {
     const condition = { expression: { equals: ["approved", "status"] as [string, string] } };
     const { sendEvent } = renderForm(
